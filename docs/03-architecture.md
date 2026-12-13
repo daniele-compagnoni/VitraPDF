@@ -81,7 +81,16 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 
 Desk results are real files in a private workspace folder, which is why they can be dragged straight into Explorer. Unsaved results survive a restart.
 
-## 5. Data
+## 5. App shell
+
+- A second copy of the app hands its files to the first over a named pipe, limited to the current user, and exits before loading any UI.
+- UI errors go to one guard, which logs them and offers to carry on. **Queue UI work with `App.Post`, not `TryEnqueue`:** an error in a bare queued callback ends the process with no log. A custom synchronisation context does the same for code after `await`.
+- Logs never contain file names or paths.
+- "Open with" registration is per user and the app never makes itself the default. The MSIX package takes over in Phase 11.
+- Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index; the app project copies them.
+- `VITRAPDF_DATA` moves the data folder, so tests do not touch real settings. In debug builds, `VITRAPDF_CRASH_TEST` = `event`, `async` or `queued` shows the crash screen.
+
+## 6. Data
 
 Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equivalent).
 
@@ -100,7 +109,7 @@ A document is identified by its PDF ID plus a content fingerprint, with the path
 
 Settings and library can be exported and imported as a backup.
 
-## 6. Testing
+## 7. Testing
 
 - A corpus of awkward PDFs: huge, broken, encrypted, signed, scanned, forms, right-to-left, mixed page sizes. Personal documents never go into the repository.
 - Round-trip tests: after every operation, reopen the output and check pages, text and metadata.

@@ -1,0 +1,50 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace VitraPdf.Core;
+
+public enum ThemeChoice
+{
+    System,
+    Light,
+    Dark,
+}
+
+public sealed record AppSettings
+{
+    public ThemeChoice Theme { get; init; } = ThemeChoice.System;
+
+    /// <summary>Use the Windows accent colour in place of the VitraPDF ink.</summary>
+    public bool UseWindowsAccent { get; init; }
+}
+
+/// <summary>Settings as a small JSON file. A missing or damaged file gives the defaults.</summary>
+public sealed class SettingsStore(string folder)
+{
+    public string FilePath { get; } = Path.Combine(folder, "settings.json");
+
+    public AppSettings Load()
+    {
+        try
+        {
+            return JsonSerializer.Deserialize(File.ReadAllText(FilePath), SettingsJson.Default.AppSettings) ?? new AppSettings();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new AppSettings();
+        }
+    }
+
+    /// <summary>Writes beside the target and swaps, so a crash cannot leave half a file.</summary>
+    public void Save(AppSettings settings)
+    {
+        Directory.CreateDirectory(folder);
+        var temporary = FilePath + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(settings, SettingsJson.Default.AppSettings));
+        File.Move(temporary, FilePath, overwrite: true);
+    }
+}
+
+[JsonSourceGenerationOptions(WriteIndented = true, UseStringEnumConverter = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJson : JsonSerializerContext;

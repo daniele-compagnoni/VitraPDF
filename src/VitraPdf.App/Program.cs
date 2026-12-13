@@ -1,0 +1,131 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Serilog;
+using VitraPdf.Core;
+
+namespace VitraPdf.App;
+
+public static partial class Program
+{
+    private static readonly object Gate = new();
+    private static readonly List<string[]> Waiting = [];
+    private static Action<string[]>? _deliver;
+
+    /// <summary>Settings, logs and later the library. VITRAPDF_DATA moves it, for testing.</summary>
+    internal static string DataFolder { get; } =
+        Environment.GetEnvironmentVariable("VITRAPDF_DATA")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VitraPDF");
+
+    internal static string LogFolder => Path.Combine(DataFolder, "logs");
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        var files = LaunchArguments.PdfFiles(args, Environment.CurrentDirectory);
+        var name = $"VitraPDF-{Process.GetCurrentProcess().SessionId}-{(uint)DataFolder.ToUpperInvariant().Aggregate(17, (h, c) => h * 31 + c):x8}";
+
+        using var instance = SingleInstance.TryClaim(name);
+        if (instance is null && SingleInstance.Send(name, files, id => AllowSetForegroundWindow(id))) return 0;
+
+        StartLogging();
+        // If the other copy did not answer, carry on as a normal window rather than do nothing.
+        instance?.Listen(Receive);
+        Receive(files);
+
+        WinRT.ComWrappersSupport.InitializeComWrappers();
+        Application.Start(_ =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new GuardedContext(DispatcherQueue.GetForCurrentThread()));
+            new App();
+        });
+
+        Log.Information("Closed");
+        Log.CloseAndFlush();
+        return 0;
+    }
+
+    /// <summary>Called once the window exists; files that arrived earlier are delivered first.</summary>
+    internal static void Deliver(Action<string[]> handler)
+    {
+        lock (Gate)
+        {
+            _deliver = handler;
+            Waiting.ForEach(handler);
+            Waiting.Clear();
+        }
+    }
+
+    private static void Receive(string[] files)
+    {
+        lock (Gate)
+        {
+            if (_deliver is null) Waiting.Add(files);
+            else _deliver(files);
+        }
+    }
+
+    private static void StartLogging()
+    {
+        Log.Logger = new LoggerConfiguration()
+            .WriteTo.File(Path.Combine(LogFolder, "vitrapdf-.log"), rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7,
+                formatProvider: System.Globalization.CultureInfo.InvariantCulture)
+            .CreateLogger();
+        // File names and paths are deliberately not logged.
+        Log.Information("Started {Version} on {Windows}", typeof(Program).Assembly.GetName().Version, Environment.OSVersion.Version);
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Fatal error");
+            CrashMarker.Leave();
+            Log.CloseAndFlush();
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error(e.Exception, "Unobserved task error");
+            e.SetObserved();
+        };
+    }
+
+    [LibraryImport("user32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow(int processId);
+}
+
+/// <summary>
+/// Sends the code after every await through the error guard. With the stock context, an error
+/// thrown there ends the process at once, with no log and no crash screen.
+/// </summary>
+internal sealed class GuardedContext(DispatcherQueue queue) : SynchronizationContext
+{
+    public override void Post(SendOrPostCallback d, object? state) => ((App)Application.Current).Post(queue, () => d(state));
+
+    public override SynchronizationContext CreateCopy() => new GuardedContext(queue);
+}
+
+/// <summary>A file left behind by a crash, so the next start can say so.</summary>
+internal static class CrashMarker
+{
+    private static string FilePath => Path.Combine(Program.DataFolder, "crashed");
+
+    public static void Leave()
+    {
+        try
+        {
+            Directory.CreateDirectory(Program.DataFolder);
+            File.WriteAllText(FilePath, "");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning(error, "Could not record the crash");
+        }
+    }
+
+    public static bool Take()
+    {
+        if (!File.Exists(FilePath)) return false;
+        File.Delete(FilePath);
+        return true;
+    }
+}

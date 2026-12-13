@@ -4,5 +4,67 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="VitraPDF">
-    <Grid />
+
+    <Grid x:Name="Root" Background="Transparent" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Modifiers="Control" Key="O" Invoked="OnOpenKey" />
+            <KeyboardAccelerator Modifiers="Control" Key="W" Invoked="OnCloseKey" />
+            <KeyboardAccelerator Modifiers="Control" Key="Tab" Invoked="OnNextTabKey" />
+            <KeyboardAccelerator Modifiers="Control,Shift" Key="Tab" Invoked="OnPreviousTabKey" />
+        </Grid.KeyboardAccelerators>
+
+        <!-- Title bar: the mark, then the tabs, then room to drag the window. -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="V" FontFamily="Georgia" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" AutomationProperties.AccessibilityView="Raw" />
+            <TabView x:Name="Tabs" Grid.Column="1" VerticalAlignment="Bottom" CanDragTabs="False" CanReorderTabs="True"
+                     AddTabButtonClick="OnAddTab" TabCloseRequested="OnTabCloseRequested"
+                     SelectionChanged="OnTabSelected" TabItemsChanged="OnTabsChanged">
+                <TabView.TabStripFooter>
+                    <Grid x:Name="DragRegion" MinWidth="188" Height="40" Background="Transparent" />
+                </TabView.TabStripFooter>
+            </TabView>
+        </Grid>
+
+        <NavigationView x:Name="Rail" Grid.Row="1" PaneDisplayMode="LeftCompact" CompactPaneLength="48"
+                        IsPaneToggleButtonVisible="False" IsBackButtonVisible="Collapsed" IsSettingsVisible="True"
+                        ItemInvoked="OnRailInvoked">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="HomeItem" x:Uid="RailHome" Tag="home">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="RailLibrary" Tag="library">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8F1;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="RailDesk" Tag="desk">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xF0E2;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <InfoBar x:Name="CrashNotice" x:Uid="CrashNotice" Severity="Warning" IsOpen="False">
+                        <InfoBar.ActionButton>
+                            <Button x:Uid="OpenLogs" Click="OnOpenLogs" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                    <InfoBar x:Name="Notice" Severity="Informational" IsOpen="False" />
+                </StackPanel>
+                <ContentControl x:Name="Page" Grid.Row="1" IsTabStop="False"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Grid>
+        </NavigationView>
+    </Grid>
 </Window>

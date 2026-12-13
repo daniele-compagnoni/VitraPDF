@@ -12,7 +12,7 @@ Windows 11 in structure, warm paper in surface, deep ink as the accent. Glass (*
 | Primary text | `#1F1D1A` | `#ECE8DF` |
 | Secondary text | `#6B655C` | `#A8A196` |
 | Ink accent | `#2F4B8F` | `#8FA8E8` |
-| Unsaved | `#9A6A12` | `#E0B35A` |
+| Unsaved | `#8A5E0F` | `#E0B35A` |
 | Success | `#2E6B47` | `#7FC29B` |
 | Danger | `#A6362F` | `#EE8A80` |
 
@@ -20,7 +20,7 @@ Windows 11 in structure, warm paper in surface, deep ink as the accent. Glass (*
 - A setting switches the accent to your Windows accent colour.
 - High-contrast themes override all of the above with system colours.
 - Colour never carries meaning alone: unsaved cards also have a dot and a label.
-- Check contrast (4.5:1 for text) when the tokens are implemented.
+- Text colours keep 4.5:1 contrast on the desk and on panels; a test checks this. The first light "unsaved" amber, `#9A6A12`, reached only 4.15:1 on the desk and was darkened.
 
 ## 2. Type, shape, motion
 

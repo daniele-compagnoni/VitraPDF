@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="RailHome.Content" xml:space="preserve"><value>Home</value></data>
+  <data name="RailLibrary.Content" xml:space="preserve"><value>Library</value></data>
+  <data name="RailDesk.Content" xml:space="preserve"><value>Desk</value></data>
+  <data name="HomeEmpty.Text" xml:space="preserve"><value>Open a PDF, or drop one anywhere on this window.</value></data>
+  <data name="HomeOpen.Content" xml:space="preserve"><value>Open a PDF (Ctrl+O)</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>Your library will live here: watched folders, tags and search. It arrives in Phase 8.</value></data>
+  <data name="DeskEmpty" xml:space="preserve"><value>The Desk will live here: merge, split and mix documents. It arrives in Phase 6.</value></data>
+  <data name="ViewerLater" xml:space="preserve"><value>Pages will be drawn here from Phase 3.</value></data>
+  <data name="FileMissing" xml:space="preserve"><value>This file is no longer there.</value></data>
+  <data name="DropCaption" xml:space="preserve"><value>Open in new tab</value></data>
+  <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsAppearance.Text" xml:space="preserve"><value>Appearance</value></data>
+  <data name="SettingsTheme.Header" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsTheme.Description" xml:space="preserve"><value>Light, dark, or follow Windows. High contrast always follows Windows.</value></data>
+  <data name="ThemeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeSystem.Content" xml:space="preserve"><value>Follow Windows</value></data>
+  <data name="ThemeLight.Content" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark.Content" xml:space="preserve"><value>Dark</value></data>
+  <data name="SettingsAccent.Header" xml:space="preserve"><value>Use my Windows accent colour</value></data>
+  <data name="SettingsAccent.Description" xml:space="preserve"><value>Off keeps the VitraPDF ink blue.</value></data>
+  <data name="AccentSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Use my Windows accent colour</value></data>
+  <data name="SettingsOpening.Text" xml:space="preserve"><value>Opening files</value></data>
+  <data name="SettingsOpenWith.Header" xml:space="preserve"><value>Show VitraPDF in &quot;Open with&quot;</value></data>
+  <data name="SettingsOpenWith.Description" xml:space="preserve"><value>Adds VitraPDF to the choices for PDF files, for your account only.</value></data>
+  <data name="RegisterAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="RegisterRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="FileTypeName" xml:space="preserve"><value>PDF document</value></data>
+  <data name="SettingsDefault.Header" xml:space="preserve"><value>Open PDFs with VitraPDF by default</value></data>
+  <data name="SettingsDefault.Description" xml:space="preserve"><value>Windows lets only you choose this. Add VitraPDF above first.</value></data>
+  <data name="DefaultButton.Content" xml:space="preserve"><value>Choose in Windows Settings</value></data>
+  <data name="SettingsPrivacy.Text" xml:space="preserve"><value>Privacy and diagnostics</value></data>
+  <data name="SettingsLogs.Header" xml:space="preserve"><value>Log files</value></data>
+  <data name="SettingsLogs.Description" xml:space="preserve"><value>Kept on this PC for seven days, without file names. VitraPDF sends nothing anywhere.</value></data>
+  <data name="OpenLogs.Content" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="SettingsAbout.Text" xml:space="preserve"><value>About</value></data>
+  <data name="SettingsNotSaved" xml:space="preserve"><value>Your settings could not be saved.</value></data>
+  <data name="CrashNotice.Title" xml:space="preserve"><value>VitraPDF closed unexpectedly last time</value></data>
+  <data name="CrashNotice.Message" xml:space="preserve"><value>The log files may show why.</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="ErrorText" xml:space="preserve"><value>VitraPDF hit a problem. The details are in the log files on this PC.</value></data>
+  <data name="ErrorContinue" xml:space="preserve"><value>Keep going</value></data>
+  <data name="ErrorOpenLogs" xml:space="preserve"><value>Open log folder</value></data>
+  <data name="ErrorClose" xml:space="preserve"><value>Close VitraPDF</value></data>
+</root>
