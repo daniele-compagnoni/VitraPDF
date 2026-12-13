@@ -94,4 +94,26 @@ public sealed class LibraryTests : IDisposable
         Assert.Empty(store.Recent(10));
         Assert.Single(Directory.GetFiles(_folder, "library.db.damaged-*"));
     }
+
+    [Fact]
+    public void Desks_are_kept_as_they_were_left()
+    {
+        long first, second;
+        using (var store = new LibraryStore(_folder))
+        {
+            first = store.CreateDesk("Tax");
+            second = store.CreateDesk("Archive");
+            store.SaveDesk(first, "{\"Cards\":[]}", 10, -20, 0.5);
+            store.LoadDesk(first);
+        }
+
+        using var again = new LibraryStore(_folder);
+        Assert.Equal(["Archive", "Tax"], again.Desks().Select(d => d.Name));
+        Assert.Equal(first, again.LastDesk());
+        Assert.Equal(new SavedDesk(first, "Tax", "{\"Cards\":[]}", 10, -20, 0.5), again.LoadDesk(first));
+
+        again.RenameDesk(second, "Old");
+        again.DeleteDesk(first);
+        Assert.Equal(["Old"], again.Desks().Select(d => d.Name));
+    }
 }

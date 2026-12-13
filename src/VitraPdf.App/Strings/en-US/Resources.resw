@@ -10,7 +10,6 @@
   <data name="HomeEmpty.Text" xml:space="preserve"><value>Open a PDF, or drop one anywhere on this window.</value></data>
   <data name="HomeOpen.Content" xml:space="preserve"><value>Open a PDF (Ctrl+O)</value></data>
   <data name="LibraryEmpty" xml:space="preserve"><value>Your library will live here: watched folders, tags and search. It arrives in Phase 8.</value></data>
-  <data name="DeskEmpty" xml:space="preserve"><value>The Desk will live here: merge, split and mix documents. It arrives in Phase 6.</value></data>
   <data name="FileMissing" xml:space="preserve"><value>This file is no longer there.</value></data>
   <data name="DropCaption" xml:space="preserve"><value>Open in new tab</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
@@ -368,4 +367,58 @@
   <data name="EntryIn" xml:space="preserve"><value>Nest (Alt+Right)</value></data>
   <data name="EntryOut" xml:space="preserve"><value>Unnest (Alt+Left)</value></data>
   <data name="EntryDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeskBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Desk</value></data>
+  <data name="DeskMenuButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Desk options</value></data>
+  <data name="DeskMenuButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Desk options</value></data>
+  <data name="NewDesk.Text" xml:space="preserve"><value>New desk…</value></data>
+  <data name="RenameDesk.Text" xml:space="preserve"><value>Rename desk…</value></data>
+  <data name="DeleteDesk.Text" xml:space="preserve"><value>Delete desk…</value></data>
+  <data name="DeskAddFiles.Content" xml:space="preserve"><value>Add files</value></data>
+  <data name="DeskArrange.Content" xml:space="preserve"><value>Arrange</value></data>
+  <data name="DeskStackButton.Content" xml:space="preserve"><value>Stack</value></data>
+  <data name="DeskStackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Stack the selected cards (Ctrl+G)</value></data>
+  <data name="DeskZoomButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom</value></data>
+  <data name="DeskFitAll.Text" xml:space="preserve"><value>Fit everything (Ctrl+0)</value></data>
+  <data name="DeskActualSize.Text" xml:space="preserve"><value>Actual size (Ctrl+1)</value></data>
+  <data name="DeskZoomIn.Text" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="DeskZoomOut.Text" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="DeskHint.Text" xml:space="preserve"><value>Drag PDF files here from Explorer, drag a tab down, or choose Add files. Cards only point to your files, which stay where they are.</value></data>
+  <data name="DeskName" xml:space="preserve"><value>Desk {0}</value></data>
+  <data name="DeskNameBox" xml:space="preserve"><value>Desk or stack name</value></data>
+  <data name="NewDeskTitle" xml:space="preserve"><value>New desk</value></data>
+  <data name="RenameDeskTitle" xml:space="preserve"><value>Rename desk</value></data>
+  <data name="DeleteDeskTitle" xml:space="preserve"><value>Delete this desk?</value></data>
+  <data name="DeleteDeskText" xml:space="preserve"><value>"{0}" and its arrangement will be gone for good. Your files are not touched.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeskNotKept" xml:space="preserve"><value>The desk cannot be saved just now.</value></data>
+  <data name="StackName" xml:space="preserve"><value>Stack {0}</value></data>
+  <data name="StackCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="RenameStackTitle" xml:space="preserve"><value>Rename stack</value></data>
+  <data name="OnePage" xml:space="preserve"><value>{0} page</value></data>
+  <data name="PagesCount" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="CardProtected" xml:space="preserve"><value>Protected</value></data>
+  <data name="MenuOpen" xml:space="preserve"><value>Open (Enter)</value></data>
+  <data name="MenuSpread" xml:space="preserve"><value>Spread into pages</value></data>
+  <data name="MenuShowInFolder" xml:space="preserve"><value>Show in Explorer</value></data>
+  <data name="MenuStack" xml:space="preserve"><value>Stack (Ctrl+G)</value></data>
+  <data name="MenuUnstack" xml:space="preserve"><value>Unstack (Ctrl+Shift+G)</value></data>
+  <data name="MenuRenameStack" xml:space="preserve"><value>Rename stack…</value></data>
+  <data name="MenuAlign" xml:space="preserve"><value>Align</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Left edges</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Right edges</value></data>
+  <data name="AlignTop" xml:space="preserve"><value>Top edges</value></data>
+  <data name="AlignBottom" xml:space="preserve"><value>Bottom edges</value></data>
+  <data name="MenuArrange" xml:space="preserve"><value>Arrange in a grid</value></data>
+  <data name="MenuCopyFiles" xml:space="preserve"><value>Copy files (Ctrl+C)</value></data>
+  <data name="MenuRemove" xml:space="preserve"><value>Remove from desk (Delete)</value></data>
+  <data name="MenuAddFiles" xml:space="preserve"><value>Add files…</value></data>
+  <data name="MenuSelectAll" xml:space="preserve"><value>Select all (Ctrl+A)</value></data>
+  <data name="MenuFitAll" xml:space="preserve"><value>Fit everything (Ctrl+0)</value></data>
+  <data name="CannotSpread" xml:space="preserve"><value>This document cannot be spread: it is missing, protected or unreadable.</value></data>
+  <data name="TooManyToSpread" xml:space="preserve"><value>Documents with more than {0} pages are not spread out.</value></data>
+  <data name="NothingToGive" xml:space="preserve"><value>There is nothing that can be copied.</value></data>
+  <data name="FilesCopied" xml:space="preserve"><value>{0} file(s) copied. Paste them into a folder or a message.</value></data>
+  <data name="DropMoveHere" xml:space="preserve"><value>Move here</value></data>
+  <data name="DropAddToDesk" xml:space="preserve"><value>Add to desk</value></data>
+  <data name="TabAddToDesk" xml:space="preserve"><value>Add to Desk</value></data>
 </root>

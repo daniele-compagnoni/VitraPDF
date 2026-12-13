@@ -107,7 +107,7 @@ Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equiva
 | session | the tabs to reopen (built) |
 | tags, collections | organisation |
 | page_text (FTS5) | search index |
-| desks, desk_items, zones | Desk layouts |
+| desks | Each desk's name, view, and cards as JSON; zones join in Phase 7 |
 | recipes | saved merge and split setups |
 | signatures | saved signature appearances, encrypted with Windows DPAPI |
 

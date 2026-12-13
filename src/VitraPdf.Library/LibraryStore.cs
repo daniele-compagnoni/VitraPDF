@@ -14,6 +14,11 @@ public sealed record RecentDocument(long Id, string Path, int PageCount, int Pag
 
 public sealed record Bookmark(long Id, int Page, double Down, string Name, string Colour, string Note);
 
+public sealed record DeskName(long Id, string Name);
+
+/// <summary>A desk as it was left: what was on it, and where it was being looked at from.</summary>
+public sealed record SavedDesk(long Id, string Name, string State, double PanX, double PanY, double Zoom);
+
 /// <summary>
 /// What VitraPDF remembers about documents, in one SQLite file. Nothing here is ever written
 /// into the documents themselves. Safe to call from any thread.
@@ -60,6 +65,9 @@ public sealed class LibraryStore : IDisposable
                     id INTEGER PRIMARY KEY, document_id INTEGER NOT NULL REFERENCES documents (id), page INTEGER NOT NULL,
                     down REAL NOT NULL, name TEXT NOT NULL, colour TEXT NOT NULL, note TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS session (position INTEGER PRIMARY KEY, path TEXT NOT NULL, active INTEGER NOT NULL);
+                CREATE TABLE IF NOT EXISTS desks (
+                    id INTEGER PRIMARY KEY, name TEXT NOT NULL, state TEXT NOT NULL,
+                    pan_x REAL NOT NULL, pan_y REAL NOT NULL, zoom REAL NOT NULL, used TEXT NOT NULL);
                 PRAGMA user_version = 1;
                 """;
             command.ExecuteNonQuery();
@@ -218,6 +226,50 @@ public sealed class LibraryStore : IDisposable
             var rows = Query("SELECT path, active FROM session ORDER BY position", r => (Path: r.GetString(0), Active: r.GetInt32(1) != 0));
             return (rows.Select(r => r.Path).ToList(), rows.FindIndex(r => r.Active));
         }
+    }
+
+    public IReadOnlyList<DeskName> Desks()
+    {
+        lock (_gate)
+            return Query("SELECT id, name FROM desks ORDER BY name COLLATE NOCASE, id", r => new DeskName(r.GetInt64(0), r.GetString(1)));
+    }
+
+    public long CreateDesk(string name)
+    {
+        lock (_gate)
+            return (long)Scalar("INSERT INTO desks (name, state, pan_x, pan_y, zoom, used) VALUES ($a, '', 0, 0, 1, $b) RETURNING id", name, Now())!;
+    }
+
+    /// <summary>Reads a desk and remembers it as the one last used.</summary>
+    public SavedDesk? LoadDesk(long id)
+    {
+        lock (_gate)
+        {
+            Execute("UPDATE desks SET used = $b WHERE id = $a", id, Now());
+            return Query("SELECT id, name, state, pan_x, pan_y, zoom FROM desks WHERE id = $a",
+                r => new SavedDesk(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetDouble(3), r.GetDouble(4), r.GetDouble(5)), id).FirstOrDefault();
+        }
+    }
+
+    /// <returns>Null when there are no desks.</returns>
+    public long? LastDesk()
+    {
+        lock (_gate) return Scalar("SELECT id FROM desks ORDER BY used DESC, id DESC LIMIT 1") as long?;
+    }
+
+    public void SaveDesk(long id, string state, double panX, double panY, double zoom)
+    {
+        lock (_gate) Execute("UPDATE desks SET state = $b, pan_x = $c, pan_y = $d, zoom = $e WHERE id = $a", id, state, panX, panY, zoom);
+    }
+
+    public void RenameDesk(long id, string name)
+    {
+        lock (_gate) Execute("UPDATE desks SET name = $b WHERE id = $a", id, name);
+    }
+
+    public void DeleteDesk(long id)
+    {
+        lock (_gate) Execute("DELETE FROM desks WHERE id = $a", id);
     }
 
     private static string Now() => DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);

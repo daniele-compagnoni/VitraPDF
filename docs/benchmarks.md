@@ -2,6 +2,19 @@
 
 Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
 
+## Phase 6: the Desk
+
+Run on 13 December 2026, 2560 x 1600 at 240 Hz, with 200 page cards from a 756-page document, all on screen and dragged together for five seconds, three times.
+
+| Measure | Result |
+|---|---|
+| Frames per second while dragging (the display's limit is 240) | 237 |
+| Placing 200 cards | under 0.05 s |
+| Drawing their pictures | 0.7 s |
+| App memory, workers not counted | 240 to 300 MB |
+
+The benchmark drives the drag code itself, not a real mouse, and counts the app's own frames. Pan and zoom were not measured here (see the [Phase 1 spike](spikes.md)).
+
 ## Phase 5: editing
 
 Time to save, run on 13 December 2026 on a 22 MB document of 756 pages. Saving runs in the background and can be cancelled.

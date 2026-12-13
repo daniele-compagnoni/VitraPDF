@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VitraPdf.App.Views.DeskView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:desk="using:VitraPdf.Desk">
+
+    <UserControl.Resources>
+        <Style x:Key="CardStyle" TargetType="ContentControl">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
+                                BorderThickness="2" BorderBrush="Transparent">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SelectedCardStyle" TargetType="ContentControl">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
+                                BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BandStyle" TargetType="Rectangle">
+            <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeDashArray" Value="4 2" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="Root" KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Spacing="4" Padding="12,6">
+            <ComboBox x:Name="DeskBox" x:Uid="DeskBox" Width="200" SelectionChanged="OnDeskChosen" />
+            <Button x:Uid="DeskMenuButton">
+                <FontIcon Glyph="&#xE712;" FontSize="16" />
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Uid="NewDesk" Click="OnNewDesk" />
+                        <MenuFlyoutItem x:Uid="RenameDesk" Click="OnRenameDesk" />
+                        <MenuFlyoutItem x:Uid="DeleteDesk" Click="OnDeleteDesk" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+            <Button x:Uid="DeskAddFiles" Margin="12,0,0,0" Click="OnAddFiles" />
+            <Button x:Uid="DeskArrange" Click="OnArrange" />
+            <Button x:Name="StackButton" x:Uid="DeskStackButton" Click="OnStack" IsEnabled="False" />
+            <Button x:Name="UndoButton" x:Uid="UndoButton" Click="OnUndo" IsEnabled="False">
+                <FontIcon Glyph="&#xE7A7;" FontSize="16" />
+            </Button>
+            <Button x:Name="RedoButton" x:Uid="RedoButton" Click="OnRedo" IsEnabled="False">
+                <FontIcon Glyph="&#xE7A6;" FontSize="16" />
+            </Button>
+            <DropDownButton x:Name="ZoomButton" x:Uid="DeskZoomButton" Content="100%">
+                <DropDownButton.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Uid="DeskFitAll" Click="OnFitAll" />
+                        <MenuFlyoutItem x:Uid="DeskActualSize" Click="OnActualSize" />
+                        <MenuFlyoutItem x:Uid="DeskZoomIn" Click="OnZoomIn" />
+                        <MenuFlyoutItem x:Uid="DeskZoomOut" Click="OnZoomOut" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </StackPanel>
+
+        <InfoBar x:Name="Notice" Grid.Row="1" />
+
+        <desk:DeskCanvas x:Name="Surface" Grid.Row="2" Background="{ThemeResource DeskBrush}" AllowDrop="True"
+                         DragOver="OnSurfaceDragOver" Drop="OnSurfaceDrop" />
+        <TextBlock x:Name="Hint" x:Uid="DeskHint" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Margin="48" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center" IsHitTestVisible="False"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Grid>
+</UserControl>

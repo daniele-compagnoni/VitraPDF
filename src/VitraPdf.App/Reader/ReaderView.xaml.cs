@@ -107,6 +107,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
             return;
         }
 
+        if (_wantedPage >= 0) (_current, _startDown, _wantedPage) = (_wantedPage, 0, -1);
         _current = Math.Clamp(_current, 0, pages.Count - 1);
         Tools.IsHitTestVisible = true;
         Tools.Opacity = 1;
@@ -307,6 +308,15 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (PageBox.FocusState == FocusState.Unfocused) PageBox.Text = $"{page + 1}";
         SelectThumbnail();
         if (ShownSection == Section.Labels) FillInspector(); // it speaks of this page
+    }
+
+    private int _wantedPage = -1; // asked for before the document was ready
+
+    /// <summary>Goes to a page, now or once the document has opened.</summary>
+    internal void ShowPage(int page)
+    {
+        if (_layout is null || !_placed) _wantedPage = page;
+        else Show(new Place(Math.Clamp(page, 0, _pages.Count - 1), 0));
     }
 
     // ---- moving around ----

@@ -1,0 +1,410 @@
+using System.Diagnostics;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using VitraPdf.Core;
+using Windows.Foundation;
+using Windows.System;
+using Windows.UI.Core;
+
+namespace VitraPdf.Desk;
+
+/// <summary>
+/// An endless surface of cards: it selects, moves, pans and zooms. It owns nothing on the cards
+/// and changes nothing by itself; it says what was asked and is shown the result.
+/// </summary>
+public sealed partial class DeskCanvas : Grid
+{
+    public const double Smallest = 0.1, Largest = 4;
+    private const double Slop = 4; // how far a press may wander and still be a click
+
+    private enum Gesture { None, Press, Cards, Band, Pan }
+
+    private readonly Canvas _world = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+    private readonly Canvas _overlay = new() { IsHitTestVisible = false };
+    private readonly Rectangle _band = new() { Visibility = Visibility.Collapsed };
+    private readonly Dictionary<int, DeskCardView> _cards = [];
+    private readonly HashSet<int> _selected = [];
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _wheelRest;
+
+    private Gesture _gesture;
+    private Point _pressed, _panAtPress;
+    private HashSet<int> _selectedAtPress = [];
+    private DeskCardView? _grabbed;
+    private bool _rightButton, _narrowOnRelease;
+    private int _current; // the card the keyboard is on
+
+    public DeskCanvas()
+    {
+        Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // or presses on empty space go nowhere
+        _overlay.Children.Add(_band);
+        Children.Add(_world);
+        Children.Add(_overlay);
+
+        _wheelRest = DispatcherQueue.CreateTimer();
+        _wheelRest.Interval = TimeSpan.FromMilliseconds(150);
+        _wheelRest.IsRepeating = false;
+        _wheelRest.Tick += (_, _) =>
+        {
+            CommitCamera();
+            CameraChanged?.Invoke();
+        };
+
+        SizeChanged += (_, e) => Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        PointerPressed += OnPressed;
+        PointerMoved += OnMoved;
+        PointerReleased += OnReleased;
+        PointerCaptureLost += (_, _) => EndGesture(keep: true);
+        PointerWheelChanged += OnWheel;
+        DoubleTapped += (_, e) =>
+        {
+            if (CardAt(e.OriginalSource as DependencyObject) is { } card) Opened?.Invoke(card.Id);
+        };
+        KeyDown += OnKey;
+        ContextRequested += OnContextRequested;
+    }
+
+    /// <summary>The selected cards were dragged or nudged by this much, in desk units.</summary>
+    public event Action<double, double>? Moved;
+
+    public event Action? SelectionChanged;
+
+    public event Action<int>? Opened;
+
+    public event Action? RemoveAsked;
+
+    /// <summary>A menu was asked for, at this point of the canvas.</summary>
+    public event Action<Point>? MenuAsked;
+
+    /// <summary>The selection is being dragged off the desk, towards another program.</summary>
+    public event Action<DeskCardView, PointerPoint>? DraggedOut;
+
+    public event Action? CameraChanged;
+
+    public Style BandStyle
+    {
+        set => _band.Style = value;
+    }
+
+    public IReadOnlyCollection<int> Selection => _selected;
+
+    public IReadOnlyDictionary<int, DeskCardView> Cards => _cards;
+
+    // ---- what is shown ----
+
+    /// <summary>Shows exactly these cards, bottom first, at these places.</summary>
+    public void Show(IReadOnlyList<(DeskCardView View, double X, double Y)> cards)
+    {
+        EndGesture(keep: false);
+        var keep = cards.Select(c => c.View).ToHashSet();
+        foreach (var gone in _cards.Values.Where(v => !keep.Contains(v)).ToArray())
+        {
+            gone.SelectionAsked -= OnSelectionAsked;
+            gone.OpenAsked -= OnOpenAsked;
+            _world.Children.Remove(gone);
+            _cards.Remove(gone.Id);
+        }
+        for (int i = 0; i < cards.Count; i++)
+        {
+            var (view, x, y) = cards[i];
+            if (!_cards.ContainsKey(view.Id))
+            {
+                view.SelectionAsked += OnSelectionAsked;
+                view.OpenAsked += OnOpenAsked;
+                _cards.Add(view.Id, view);
+                _world.Children.Add(view);
+            }
+            view.MoveTo(x, y);
+            Canvas.SetZIndex(view, i);
+        }
+        _selected.RemoveWhere(id => !_cards.ContainsKey(id));
+        if (!_cards.ContainsKey(_current)) SetCurrent(cards.Count > 0 ? cards[0].View : null);
+        foreach (var view in _cards.Values) view.Selected = _selected.Contains(view.Id);
+    }
+
+    public void Select(IEnumerable<int> ids)
+    {
+        var wanted = ids.Where(_cards.ContainsKey).ToHashSet();
+        if (wanted.SetEquals(_selected)) return;
+        _selected.Clear();
+        _selected.UnionWith(wanted);
+        foreach (var view in _cards.Values) view.Selected = wanted.Contains(view.Id);
+        SelectionChanged?.Invoke();
+    }
+
+    private void Toggle(int id)
+    {
+        var next = _selected.ToHashSet();
+        if (!next.Remove(id)) next.Add(id);
+        Select(next);
+    }
+
+    private void OnSelectionAsked(DeskCardView card, bool add)
+    {
+        if (add) Toggle(card.Id);
+        else Select([card.Id]);
+        SetCurrent(card);
+    }
+
+    private void OnOpenAsked(DeskCardView card) => Opened?.Invoke(card.Id);
+
+    private void SetCurrent(DeskCardView? card)
+    {
+        if (_cards.TryGetValue(_current, out var old)) old.IsTabStop = false;
+        _current = card?.Id ?? 0;
+        if (card is not null) card.IsTabStop = true;
+    }
+
+    public DeskCardView? Current => _cards.GetValueOrDefault(_current);
+
+    // ---- gestures ----
+
+    private static bool Down(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+
+    private static DeskCardView? CardAt(DependencyObject? source)
+    {
+        for (; source is not null; source = VisualTreeHelper.GetParent(source))
+            if (source is DeskCardView card) return card;
+        return null;
+    }
+
+    private void OnPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (_gesture != Gesture.None) return;
+        var point = e.GetCurrentPoint(this);
+        var card = CardAt(e.OriginalSource as DependencyObject);
+        bool extend = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control) || e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift);
+        _pressed = point.Position;
+        _rightButton = point.Properties.IsRightButtonPressed;
+        _narrowOnRelease = false;
+        CommitCamera();
+        if (card is not null)
+        {
+            SetCurrent(card);
+            card.Focus(FocusState.Pointer);
+        }
+        else if (Current is { } current) current.Focus(FocusState.Pointer);
+
+        if (card is not null && e.KeyModifiers.HasFlag(VirtualKeyModifiers.Menu))
+        {
+            if (!card.Selected) Select([card.Id]);
+            DraggedOut?.Invoke(card, e.GetCurrentPoint(card));
+            e.Handled = true;
+            return;
+        }
+
+        bool touchOnDesk = card is null && e.Pointer.PointerDeviceType == PointerDeviceType.Touch;
+        if (point.Properties.IsMiddleButtonPressed || _rightButton || touchOnDesk)
+        {
+            if (_rightButton && card is not null && !card.Selected) Select([card.Id]);
+            if (_rightButton && card is null) Select([]);
+            _gesture = Gesture.Pan;
+            _panAtPress = new Point(_panX, _panY);
+        }
+        else if (card is null)
+        {
+            _gesture = Gesture.Band;
+            _selectedAtPress = extend ? [.. _selected] : [];
+            Select(_selectedAtPress);
+        }
+        else
+        {
+            if (extend) Toggle(card.Id);
+            else if (!card.Selected) Select([card.Id]);
+            else _narrowOnRelease = true; // a click without a drag selects just this one
+            if (!card.Selected) return;
+            _gesture = Gesture.Press;
+            _grabbed = card;
+        }
+        CapturePointer(e.Pointer);
+        e.Handled = true;
+    }
+
+    private void OnMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (_gesture == Gesture.None) return;
+        var position = e.GetCurrentPoint(this).Position;
+        double dx = position.X - _pressed.X, dy = position.Y - _pressed.Y;
+        bool far = Math.Abs(dx) > Slop || Math.Abs(dy) > Slop;
+
+        if (_gesture == Gesture.Press)
+        {
+            if (!far) return;
+            _gesture = Gesture.Cards;
+            BeginDrag();
+        }
+        switch (_gesture)
+        {
+            case Gesture.Cards:
+                // Leaving the desk turns a move into a drag to somewhere else.
+                if (position.X < 0 || position.Y < 0 || position.X > ActualWidth || position.Y > ActualHeight)
+                {
+                    var grabbed = _grabbed!;
+                    var pointer = e.GetCurrentPoint(grabbed);
+                    EndGesture(keep: false);
+                    ReleasePointerCapture(e.Pointer);
+                    DraggedOut?.Invoke(grabbed, pointer);
+                    return;
+                }
+                DragTo(dx / _zoom, dy / _zoom);
+                break;
+            case Gesture.Band:
+                UpdateBand(position);
+                break;
+            case Gesture.Pan:
+                if (far) _narrowOnRelease = true; // here: it was a drag, so no menu
+                SetCamera(_panAtPress.X + dx, _panAtPress.Y + dy, _zoom);
+                break;
+        }
+    }
+
+    private void OnReleased(object sender, PointerRoutedEventArgs e)
+    {
+        if (_gesture == Gesture.None) return;
+        bool click = _gesture == Gesture.Press && _narrowOnRelease;
+        bool menu = _gesture == Gesture.Pan && _rightButton && !_narrowOnRelease;
+        var grabbed = _grabbed;
+        var at = e.GetCurrentPoint(this).Position;
+        EndGesture(keep: true);
+        ReleasePointerCapture(e.Pointer);
+        if (click && grabbed is not null) Select([grabbed.Id]);
+        if (menu) MenuAsked?.Invoke(at);
+    }
+
+    private void EndGesture(bool keep)
+    {
+        var gesture = _gesture;
+        _gesture = Gesture.None;
+        _band.Visibility = Visibility.Collapsed;
+        if (gesture == Gesture.Cards) EndDrag(keep);
+        CommitCamera();
+        if (gesture == Gesture.Pan) CameraChanged?.Invoke();
+    }
+
+    private void UpdateBand(Point to)
+    {
+        var rect = new Rect(_pressed, to);
+        _band.Visibility = Visibility.Visible;
+        Canvas.SetLeft(_band, rect.X);
+        Canvas.SetTop(_band, rect.Y);
+        _band.Width = rect.Width;
+        _band.Height = rect.Height;
+
+        var from = ToDesk(new Point(rect.X, rect.Y));
+        var inside = new Rect(from.X, from.Y, rect.Width / _zoom, rect.Height / _zoom);
+        Select(_cards.Values.Where(card =>
+        {
+            var overlap = card.Bounds;
+            overlap.Intersect(inside);
+            return !overlap.IsEmpty || _selectedAtPress.Contains(card.Id);
+        }).Select(c => c.Id));
+    }
+
+    private void OnWheel(object sender, PointerRoutedEventArgs e)
+    {
+        if (_gesture != Gesture.None) return;
+        var point = e.GetCurrentPoint(this);
+        int delta = point.Properties.MouseWheelDelta;
+        if (e.KeyModifiers.HasFlag(VirtualKeyModifiers.Control)) ZoomAt(point.Position, Math.Pow(1.0015, delta));
+        else if (point.Properties.IsHorizontalMouseWheel) SetCamera(_panX - delta, _panY, _zoom);
+        else if (e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift)) SetCamera(_panX + delta, _panY, _zoom);
+        else SetCamera(_panX, _panY + delta, _zoom);
+        _wheelRest.Stop();
+        _wheelRest.Start();
+        e.Handled = true;
+    }
+
+    // ---- the keyboard ----
+
+    private void OnKey(object sender, KeyRoutedEventArgs e)
+    {
+        bool control = Down(VirtualKey.Control), shift = Down(VirtualKey.Shift);
+        var (dx, dy) = e.Key switch
+        {
+            VirtualKey.Left => (-1, 0),
+            VirtualKey.Right => (1, 0),
+            VirtualKey.Up => (0, -1),
+            VirtualKey.Down => (0, 1),
+            _ => (0, 0),
+        };
+        if (dx != 0 || dy != 0)
+        {
+            double step = shift ? 1 : DeskState.Gap;
+            if (control && _selected.Count > 0) Moved?.Invoke(dx * step, dy * step);
+            else Step(dx, dy, extend: shift);
+            if (Current is { } moved) Reveal(moved);
+        }
+        else if (e.Key == VirtualKey.Space && Current is { } toggled) Toggle(toggled.Id);
+        else if (e.Key == VirtualKey.Enter && Current is { } opened) Opened?.Invoke(opened.Id);
+        else if (e.Key == VirtualKey.Delete && _selected.Count > 0) RemoveAsked?.Invoke();
+        else if (e.Key == VirtualKey.Escape && _selected.Count > 0) Select([]);
+        else if (e.Key == VirtualKey.A && control) Select(_cards.Keys);
+        else if (e.Key is VirtualKey.Add || (int)e.Key == 187) ZoomBy(1.2);
+        else if (e.Key is VirtualKey.Subtract || (int)e.Key == 189) ZoomBy(1 / 1.2);
+        else return;
+        e.Handled = true;
+    }
+
+    /// <summary>To the nearest card in that direction.</summary>
+    private void Step(int dx, int dy, bool extend)
+    {
+        if (Current is not { } from) return;
+        DeskCardView? best = null;
+        double nearest = double.MaxValue;
+        foreach (var card in _cards.Values)
+        {
+            double along = (card.X - from.X) * dx + (card.Y - from.Y) * dy;
+            double across = Math.Abs((card.X - from.X) * dy) + Math.Abs((card.Y - from.Y) * dx);
+            if (card == from || along <= 0) continue;
+            double distance = along + 3 * across; // prefers a card straight ahead
+            if (distance < nearest) (best, nearest) = (card, distance);
+        }
+        if (best is null)
+        {
+            if (!extend) Select([from.Id]);
+            return;
+        }
+        SetCurrent(best);
+        best.Focus(FocusState.Keyboard);
+        Select(extend ? _selected.Append(from.Id).Append(best.Id) : [best.Id]);
+    }
+
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        e.Handled = true;
+        if (e.TryGetPosition(this, out _)) return; // the pointer's own menu comes from the gesture
+        if (Current is { } card)
+        {
+            if (!card.Selected && _selected.Count == 0) Select([card.Id]);
+            MenuAsked?.Invoke(new Point((card.X + 24) * _zoom + _panX, (card.Y + 24) * _zoom + _panY));
+        }
+        else MenuAsked?.Invoke(new Point(24, 24));
+    }
+
+    // ---- measuring ----
+
+    /// <summary>Drags every card in circles and reports frames per second, as a real drag would run.</summary>
+    public async Task<double> MeasureDragAsync(TimeSpan duration)
+    {
+        Select(_cards.Keys);
+        if (_cards.Count == 0) return 0;
+        BeginDrag();
+        int frames = 0;
+        var clock = Stopwatch.StartNew();
+        void Frame(object? sender, object e)
+        {
+            frames++;
+            double angle = clock.Elapsed.TotalSeconds * Math.PI;
+            DragTo(120 * Math.Cos(angle), 120 * Math.Sin(angle));
+        }
+        CompositionTarget.Rendering += Frame;
+        await Task.Delay(duration);
+        CompositionTarget.Rendering -= Frame;
+        double rate = frames / clock.Elapsed.TotalSeconds;
+        EndDrag(keep: false);
+        return rate;
+    }
+}

@@ -19,7 +19,8 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<string, ReaderView> _readers = [];
     private readonly HomeView _home;
     private readonly SettingsView _settingsView;
-    private readonly PlaceholderView _library, _desk;
+    private readonly PlaceholderView _library;
+    private readonly DeskView _desk;
     private bool _errorShown, _restoring;
     private AppWindowPresenter? _windowed; // what to go back to from full screen
 
@@ -47,7 +48,8 @@ public sealed partial class MainWindow : Window
         _settingsView.ClearHistoryRequested += (_, _) => ClearHistory();
         _settingsView.OpenLogsRequested += (_, _) => OpenFolder(Program.LogFolder);
         _library = new PlaceholderView("LibraryEmpty");
-        _desk = new PlaceholderView("DeskEmpty");
+        _desk = new DeskView();
+        _desk.OpenRequested += OpenAt;
 
         ApplyTheme(Program.Settings.Theme);
         ShowSpace("home");
@@ -186,6 +188,7 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         foreach (var reader in _readers.Values) reader.SaveState();
+        _desk.SaveNow();
         SaveSession();
         foreach (var reader in _readers.Values) reader.Dispose(); // removes the private copies
     }
@@ -283,6 +286,16 @@ public sealed partial class MainWindow : Window
         SaveSession();
     }
 
+    /// <summary>Opens a document from the desk, at one of its pages when given.</summary>
+    private void OpenAt(string file, int page)
+    {
+        Open([file]);
+        if (page >= 0 && Page.Content is ReaderView reader) reader.ShowPage(page);
+    }
+
+    private void OnTabDragStarting(TabView sender, TabViewTabDragStartingEventArgs args) =>
+        args.Data.SetData(DeskView.TabFormat, (string)args.Tab.Tag);
+
     /// <returns>The file's tab, made if it did not have one.</returns>
     private TabViewItem AddTab(string file)
     {
@@ -297,6 +310,13 @@ public sealed partial class MainWindow : Window
             Tag = path,
         };
         ToolTipService.SetToolTip(tab, path);
+        var toDesk = new MenuFlyoutItem { Text = Strings.Get("TabAddToDesk") };
+        toDesk.Click += (_, _) =>
+        {
+            _desk.Add([(string)tab.Tag]);
+            ShowSpace("desk");
+        };
+        tab.ContextFlyout = new MenuFlyout { Items = { toDesk } };
         Tabs.TabItems.Insert(index, tab);
         Log.Information("Opened a document; {Count} tabs", _documents.Paths.Count);
         return tab;
@@ -312,13 +332,19 @@ public sealed partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems) && !e.DataView.Contains(DeskView.CardsFormat)) return;
         e.AcceptedOperation = DataPackageOperation.Copy;
         e.DragUIOverride.Caption = Strings.Get("DropCaption");
     }
 
     private async void OnDrop(object sender, DragEventArgs e)
     {
+        // Cards from the desk open their own documents, not the copies made for other programs.
+        if (e.DataView.Contains(DeskView.CardsFormat))
+        {
+            if (await e.DataView.GetDataAsync(DeskView.CardsFormat) is string paths) Open(paths.Split('\n').Where(File.Exists).ToArray());
+            return;
+        }
         if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         var items = await e.DataView.GetStorageItemsAsync();
         Open(LaunchArguments.PdfFiles(items.Select(i => i.Path), Environment.CurrentDirectory));
