@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -421,4 +421,131 @@
   <data name="DropMoveHere" xml:space="preserve"><value>Move here</value></data>
   <data name="DropAddToDesk" xml:space="preserve"><value>Add to desk</value></data>
   <data name="TabAddToDesk" xml:space="preserve"><value>Add to Desk</value></data>
+  <data name="DeskZones.Content" xml:space="preserve"><value>Zones</value></data>
+  <data name="ZoneMergeItem.Text" xml:space="preserve"><value>Merge</value></data>
+  <data name="ZoneSplitItem.Text" xml:space="preserve"><value>Split</value></data>
+  <data name="ZoneTransformItem.Text" xml:space="preserve"><value>Transform</value></data>
+  <data name="ZoneOutTrayItem.Text" xml:space="preserve"><value>Out tray</value></data>
+  <data name="ZoneMerge" xml:space="preserve"><value>Merge</value></data>
+  <data name="ZoneSplit" xml:space="preserve"><value>Split</value></data>
+  <data name="ZoneTransform" xml:space="preserve"><value>Transform</value></data>
+  <data name="ZoneOutTray" xml:space="preserve"><value>Out tray</value></data>
+  <data name="ZoneOpenDesk" xml:space="preserve"><value>Open desk</value></data>
+  <data name="DropMerge" xml:space="preserve"><value>Merge here</value></data>
+  <data name="DropSplit" xml:space="preserve"><value>Split here</value></data>
+  <data name="DropTransform" xml:space="preserve"><value>Transform here</value></data>
+  <data name="DropOutTray" xml:space="preserve"><value>Save to folder</value></data>
+  <data name="ZoneCollapse" xml:space="preserve"><value>Collapse or open {0}</value></data>
+  <data name="ZoneHide" xml:space="preserve"><value>Hide {0}</value></data>
+  <data name="ZoneEmpty" xml:space="preserve"><value>Drag cards here</value></data>
+  <data name="OneItem" xml:space="preserve"><value>{0} item</value></data>
+  <data name="InZone" xml:space="preserve"><value>in {0}</value></data>
+  <data name="InZoneAt" xml:space="preserve"><value>in {0}, number {1}</value></data>
+  <data name="MenuMoveTo" xml:space="preserve"><value>Move to</value></data>
+  <data name="MenuSelectZone" xml:space="preserve"><value>Select its cards</value></data>
+  <data name="MenuChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="MenuOpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="MenuExpandZone" xml:space="preserve"><value>Open zone</value></data>
+  <data name="MenuCollapseZone" xml:space="preserve"><value>Collapse zone</value></data>
+  <data name="MenuHideZone" xml:space="preserve"><value>Hide zone</value></data>
+  <data name="MenuSaveResult" xml:space="preserve"><value>Save… (Ctrl+S)</value></data>
+  <data name="Unsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="UnsavedTip" xml:space="preserve"><value>Not saved yet. Save it, or drop it on the out tray.</value></data>
+  <data name="RunMerge" xml:space="preserve"><value>Merge</value></data>
+  <data name="RunSplit" xml:space="preserve"><value>Split</value></data>
+  <data name="RunTransform" xml:space="preserve"><value>Transform</value></data>
+  <data name="ZoneInputs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Files to merge, in order</value></data>
+  <data name="ZonePreview.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Pages of the result</value></data>
+  <data name="MergeInterleave.Content" xml:space="preserve"><value>Interleave pages (fronts and backs scanned apart)</value></data>
+  <data name="MergeOutline.Header" xml:space="preserve"><value>Bookmarks</value></data>
+  <data name="OutlineKeep.Content" xml:space="preserve"><value>Keep the files&apos; own</value></data>
+  <data name="OutlinePerFile.Content" xml:space="preserve"><value>One for each file</value></data>
+  <data name="OutlineNone.Content" xml:space="preserve"><value>None</value></data>
+  <data name="OutputNameBox.Header" xml:space="preserve"><value>Name of the result</value></data>
+  <data name="OutputNameBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>{first} is the first file&apos;s name, {date} today, {count} the number of files</value></data>
+  <data name="TitleBox.Header" xml:space="preserve"><value>Title (optional)</value></data>
+  <data name="AuthorBox.Header" xml:space="preserve"><value>Author (optional)</value></data>
+  <data name="OutputPassword.Header" xml:space="preserve"><value>Password (optional)</value></data>
+  <data name="SplitModeBox.Header" xml:space="preserve"><value>Split</value></data>
+  <data name="SplitEveryPages.Content" xml:space="preserve"><value>Every few pages</value></data>
+  <data name="SplitRanges.Content" xml:space="preserve"><value>By page ranges</value></data>
+  <data name="SplitBookmarks.Content" xml:space="preserve"><value>At bookmarks</value></data>
+  <data name="SplitSize.Content" xml:space="preserve"><value>By file size</value></data>
+  <data name="SplitOddEven.Content" xml:space="preserve"><value>Odd and even pages</value></data>
+  <data name="SplitPagesBox.Header" xml:space="preserve"><value>Pages in each file</value></data>
+  <data name="SplitRangesText.Header" xml:space="preserve"><value>A file for each range</value></data>
+  <data name="SplitRangesText.PlaceholderText" xml:space="preserve"><value>1-3, 4-end</value></data>
+  <data name="SplitSizeBox.Header" xml:space="preserve"><value>Largest size, MB</value></data>
+  <data name="SplitNameBox.Header" xml:space="preserve"><value>Names of the parts</value></data>
+  <data name="SplitNameBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>{first} is the file&apos;s name, {part} the number, {title} the bookmark, {date} today</value></data>
+  <data name="TransformTurn.Header" xml:space="preserve"><value>Turn every page</value></data>
+  <data name="TurnNone.Content" xml:space="preserve"><value>No</value></data>
+  <data name="TurnRight.Content" xml:space="preserve"><value>90° clockwise</value></data>
+  <data name="TurnHalf.Content" xml:space="preserve"><value>180°</value></data>
+  <data name="TurnLeft.Content" xml:space="preserve"><value>90° anticlockwise</value></data>
+  <data name="TransformClear.Content" xml:space="preserve"><value>Clear the document&apos;s metadata</value></data>
+  <data name="TitleBox2.Header" xml:space="preserve"><value>Set title</value></data>
+  <data name="AuthorBox2.Header" xml:space="preserve"><value>Set author</value></data>
+  <data name="SubjectBox.Header" xml:space="preserve"><value>Set subject</value></data>
+  <data name="KeywordsBox.Header" xml:space="preserve"><value>Set keywords</value></data>
+  <data name="OutputPassword2.Header" xml:space="preserve"><value>Protect with a password</value></data>
+  <data name="TrayChoose.Content" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="TrayOpenFolder.Content" xml:space="preserve"><value>Open folder</value></data>
+  <data name="TrayNoFolder" xml:space="preserve"><value>No folder chosen yet.</value></data>
+  <data name="TrayHelp" xml:space="preserve"><value>Cards dropped on the out tray are saved to this folder. Existing files are never replaced.</value></data>
+  <data name="RecipesButton.Content" xml:space="preserve"><value>Recipes</value></data>
+  <data name="SaveRecipe" xml:space="preserve"><value>Save these settings…</value></data>
+  <data name="DeleteRecipe" xml:space="preserve"><value>Delete recipe</value></data>
+  <data name="SaveRecipeTitle" xml:space="preserve"><value>Save recipe</value></data>
+  <data name="RecipeNameBox" xml:space="preserve"><value>Recipe name</value></data>
+  <data name="WorkingRing.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Working</value></data>
+  <data name="CancelWork.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Merging" xml:space="preserve"><value>Merging…</value></data>
+  <data name="Splitting" xml:space="preserve"><value>Splitting…</value></data>
+  <data name="SplittingPart" xml:space="preserve"><value>Writing part {0} of {1}…</value></data>
+  <data name="Transforming" xml:space="preserve"><value>Changing…</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Stopped. Nothing was added.</value></data>
+  <data name="WorkFailed" xml:space="preserve"><value>That did not work. Your files are unchanged.</value></data>
+  <data name="WriteFailed" xml:space="preserve"><value>{0} could not be written. Your files are unchanged.</value></data>
+  <data name="DamagedTitle" xml:space="preserve"><value>A file is damaged</value></data>
+  <data name="DamagedInput" xml:space="preserve"><value>An input of {0} had to be repaired while reading, so something may be missing from the result. Your files stay as they are.</value></data>
+  <data name="DamagedContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="MergeEmpty" xml:space="preserve"><value>Drag files into the Merge zone, or select cards and choose Move to, Merge.</value></data>
+  <data name="SplitEmpty" xml:space="preserve"><value>Drag files into the Split zone.</value></data>
+  <data name="TransformEmpty" xml:space="preserve"><value>Drag files into the Transform zone.</value></data>
+  <data name="ReadingFiles" xml:space="preserve"><value>Reading the files…</value></data>
+  <data name="InputMissing" xml:space="preserve"><value>{0} is no longer there.</value></data>
+  <data name="InputLocked" xml:space="preserve"><value>{0} needs its password. Type it in the list.</value></data>
+  <data name="InputUnreadable" xml:space="preserve"><value>{0} cannot be read.</value></data>
+  <data name="InputForbids" xml:space="preserve"><value>The restrictions on {0} do not allow this.</value></data>
+  <data name="PageGone" xml:space="preserve"><value>{0} no longer has that page.</value></data>
+  <data name="WrongRange" xml:space="preserve"><value>{0}: &quot;{1}&quot; is not a page or range it has.</value></data>
+  <data name="NoteSigned" xml:space="preserve"><value>{0} is signed. Its signature will not be valid in the result.</value></data>
+  <data name="NoteSignedCopy" xml:space="preserve"><value>A signature will not be valid in a changed copy.</value></data>
+  <data name="NoteRestricted" xml:space="preserve"><value>{0} has restrictions. The result keeps them.</value></data>
+  <data name="NoteOpenPassword" xml:space="preserve"><value>{0} needs a password to open. The result will not, unless you set one.</value></data>
+  <data name="MergeOne" xml:space="preserve"><value>{0} file makes 1 document of {1} pages.</value></data>
+  <data name="MergeMany" xml:space="preserve"><value>{0} files make 1 document of {1} pages.</value></data>
+  <data name="NoSplitBookmarks" xml:space="preserve"><value>{0} has no bookmarks to split at.</value></data>
+  <data name="SplitLater" xml:space="preserve"><value>The number of parts is known once they are made.</value></data>
+  <data name="SplitNoRanges" xml:space="preserve"><value>Type the ranges, such as 1-3, 4-end.</value></data>
+  <data name="SplitOne" xml:space="preserve"><value>Makes 1 new file.</value></data>
+  <data name="SplitMany" xml:space="preserve"><value>Makes {0} new files.</value></data>
+  <data name="TooManyParts" xml:space="preserve"><value>That would make {0} files; the most at once is {1}.</value></data>
+  <data name="TransformNothing" xml:space="preserve"><value>Choose what to change.</value></data>
+  <data name="TransformOne" xml:space="preserve"><value>Makes a changed copy of {0} document.</value></data>
+  <data name="TransformMany" xml:space="preserve"><value>Makes changed copies of {0} documents.</value></data>
+  <data name="TransformedName" xml:space="preserve"><value>{first} changed</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move {0} up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move {0} down</value></data>
+  <data name="RangeOf" xml:space="preserve"><value>Pages of {0}</value></data>
+  <data name="RangeHelp" xml:space="preserve"><value>Such as 1-3, 7, 12-end; also odd, even, reverse</value></data>
+  <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="TurnInput" xml:space="preserve"><value>Turn the pages of {0}</value></data>
+  <data name="InputPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordOf" xml:space="preserve"><value>Password of {0}</value></data>
+  <data name="SavedOne" xml:space="preserve"><value>Saved {0} file to {1}</value></data>
+  <data name="SavedMany" xml:space="preserve"><value>Saved {0} files to {1}</value></data>
+  <data name="SaveToFolderFailed" xml:space="preserve"><value>Could not save to {0}.</value></data>
+  <data name="DeleteDeskUnsaved" xml:space="preserve"><value>Unsaved results on it: {0}. They will be discarded.</value></data>
 </root>

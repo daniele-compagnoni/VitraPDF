@@ -5,7 +5,9 @@ namespace VitraPdf.Core;
 
 /// <summary>A document on the desk, or one page of it. The file itself is only referred to.</summary>
 /// <param name="Page">The page, counted from 0, or -1 for the whole document.</param>
-public sealed record DeskItem(string Path, int Page = -1);
+/// <param name="Range">Which pages a merge takes, as typed; empty for all of them.</param>
+/// <param name="Turn">Quarter turns clockwise a merge gives them.</param>
+public sealed record DeskItem(string Path, int Page = -1, string Range = "", int Turn = 0);
 
 /// <summary>Something that can be picked up: one item, or a stack of several that move as one.</summary>
 public sealed record DeskCard(int Id, double X, double Y, IReadOnlyList<DeskItem> Items, string Name = "")
@@ -20,7 +22,7 @@ public enum DeskEdge { Left, Right, Top, Bottom }
 /// What is on a desk. Later cards lie on top. Every change makes a new state, so undo is only
 /// going back to the one before; a change that does nothing returns the same state.
 /// </summary>
-public sealed record DeskState(IReadOnlyList<DeskCard> Cards)
+public sealed partial record DeskState(IReadOnlyList<DeskCard> Cards)
 {
     public const double CardWidth = 148, CardHeight = 232, Gap = 20;
 
@@ -37,23 +39,23 @@ public sealed record DeskState(IReadOnlyList<DeskCard> Cards)
         if (items.Count == 0) return this;
         int id = NextId;
         columns = Math.Max(columns, 1);
-        return new DeskState([.. Cards, .. items.Select((item, i) => new DeskCard(id + i,
-            x + i % columns * (CardWidth + Gap), y + i / columns * (CardHeight + Gap), [item]))]);
+        return this with { Cards = [.. Cards, .. items.Select((item, i) => new DeskCard(id + i,
+            x + i % columns * (CardWidth + Gap), y + i / columns * (CardHeight + Gap), [item]))] };
     }
 
     /// <summary>Takes cards off the desk. Files are not touched.</summary>
     public DeskState Remove(IReadOnlyCollection<int> ids)
     {
         var left = Cards.Where(c => !ids.Contains(c.Id)).ToArray();
-        return left.Length == Cards.Count ? this : new DeskState(left);
+        return left.Length == Cards.Count ? this : this with { Cards = left };
     }
 
     /// <summary>Moves cards together and leaves them on top.</summary>
     public DeskState Move(IReadOnlyCollection<int> ids, double dx, double dy)
     {
         if ((dx == 0 && dy == 0) || !Cards.Any(c => ids.Contains(c.Id))) return this;
-        return new DeskState([.. Cards.Where(c => !ids.Contains(c.Id)),
-            .. Cards.Where(c => ids.Contains(c.Id)).Select(c => c with { X = c.X + dx, Y = c.Y + dy })]);
+        return this with { Cards = [.. Cards.Where(c => !ids.Contains(c.Id)),
+            .. Cards.Where(c => ids.Contains(c.Id)).Select(c => c with { X = c.X + dx, Y = c.Y + dy })] };
     }
 
     /// <summary>Puts the chosen cards in one stack, where the first of them was.</summary>
@@ -62,7 +64,7 @@ public sealed record DeskState(IReadOnlyList<DeskCard> Cards)
         var chosen = ReadingOrder(Cards.Where(c => ids.Contains(c.Id))).ToArray();
         if (chosen.Length < 2) return this;
         var stack = new DeskCard(NextId, chosen[0].X, chosen[0].Y, chosen.SelectMany(c => c.Items).ToArray(), name);
-        return new DeskState([.. Cards.Where(c => !ids.Contains(c.Id)), stack]);
+        return this with { Cards = [.. Cards.Where(c => !ids.Contains(c.Id)), stack] };
     }
 
     /// <summary>Lays the members of the chosen stacks side by side, from where each stack was.</summary>
@@ -129,7 +131,7 @@ public sealed record DeskState(IReadOnlyList<DeskCard> Cards)
     private DeskState Change(Func<DeskCard, DeskCard> change)
     {
         var next = Cards.Select(change).ToArray();
-        return next.SequenceEqual(Cards) ? this : new DeskState(next);
+        return next.SequenceEqual(Cards) ? this : this with { Cards = next };
     }
 
     public string ToJson() => JsonSerializer.Serialize(this, DeskJson.Default.DeskState);
@@ -140,7 +142,12 @@ public sealed record DeskState(IReadOnlyList<DeskCard> Cards)
         try
         {
             var state = JsonSerializer.Deserialize(json, DeskJson.Default.DeskState);
-            return state?.Cards is null ? Empty : new DeskState(state.Cards.Where(c => c?.Items is { Count: > 0 }).ToArray());
+            if (state?.Cards is null) return Empty;
+            return state with
+            {
+                Cards = state.Cards.Where(c => c?.Items is { Count: > 0 }).ToArray(),
+                Zones = state.Zones?.Where(z => z is not null && Enum.IsDefined(z.Kind)).DistinctBy(z => z.Kind).ToArray() ?? [],
+            };
         }
         catch (JsonException)
         {
@@ -164,6 +171,9 @@ public sealed class DeskHistory(DeskState start)
     public bool CanUndo => _undo.Count > 0;
 
     public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>Replaces the current state without a step to undo, for what has happened outside the desk.</summary>
+    public void Amend(DeskState next) => Current = next;
 
     /// <returns>False when nothing changes.</returns>
     public bool Do(DeskState next)

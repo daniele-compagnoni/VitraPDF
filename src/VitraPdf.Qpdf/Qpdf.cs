@@ -67,6 +67,8 @@ internal sealed unsafe partial class Qpdf : IDisposable
     public void PushInheritedAttributes() { qpdf_push_inherited_attributes_to_page(_q); Check(); }
     /// <summary>Adds a page at the end. A page already in the document is added as a copy of itself.</summary>
     public void AddPage(Qpdf from, uint page) { qpdf_add_page(_q, from._q, page, 0); Check(); }
+    /// <summary>Brings an indirect object of another document over, with what it refers to.</summary>
+    public uint CopyFrom(Qpdf from, uint o) => Checked(qpdf_oh_copy_foreign_object(_q, from._q, o));
     public void RemovePage(uint page) { qpdf_remove_page(_q, page); Check(); }
 
     /// <summary>Turns every remaining reference to an object into null, so its content is not written.</summary>
@@ -218,6 +220,7 @@ internal sealed unsafe partial class Qpdf : IDisposable
     [LibraryImport(Dll)] private static partial void qpdf_oh_free_buffer(byte** buffer);
     [LibraryImport(Dll)] private static partial uint qpdf_oh_get_dict(nint q, uint o);
     [LibraryImport(Dll)] private static partial int qpdf_oh_is_stream(nint q, uint o);
+    [LibraryImport(Dll)] private static partial uint qpdf_oh_copy_foreign_object(nint q, nint other, uint o);
     [LibraryImport(Dll)] private static partial void qpdf_cleanup(ref nint q);
     [LibraryImport(Dll)] private static partial void qpdf_silence_errors(nint q);
     [LibraryImport(Dll)] private static partial void qpdf_set_suppress_warnings(nint q, int value);

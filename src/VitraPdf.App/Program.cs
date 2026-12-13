@@ -65,6 +65,9 @@ public static partial class Program
     /// <summary>Private copies of documents being edited.</summary>
     internal static string WorkFolder => Path.Combine(DataFolder, "work");
 
+    /// <summary>What the Desk has made and has not been saved elsewhere. It stays across restarts.</summary>
+    internal static string ResultsFolder => Path.Combine(DataFolder, "results");
+
     /// <summary>Draws pages in worker processes.</summary>
     internal static RenderPool Renderer { get; } = new(() => WorkerConnection.StartProcess(Environment.ProcessPath!, WorkerArgument));
 
@@ -90,7 +93,12 @@ public static partial class Program
         Settings = SettingsFile.Load();
         HasFiles = files.Length > 0;
         if (HasFiles) Renderer.Warm(); // start drawing while the window is still being built
-        _ = Task.Run(() => Library); // the window asks for last time's tabs as it opens
+        bool first = instance is not null;
+        _ = Task.Run(() =>
+        {
+            _ = Library; // the window asks for last time's tabs as it opens
+            if (first) ClearOldResults();
+        });
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(_ =>
@@ -136,6 +144,23 @@ public static partial class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Log.Warning("Old working copies could not be removed: {Error}", error.GetType().Name);
+        }
+    }
+
+    /// <summary>Results no desk shows any more are kept a while, in case, and then removed.</summary>
+    private static void ClearOldResults()
+    {
+        try
+        {
+            if (!Directory.Exists(ResultsFolder) || Library is not { } library) return;
+            var shown = library.DeskStates().SelectMany(state => DeskState.FromJson(state).Cards)
+                .SelectMany(card => card.Items).Select(item => item.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var file in Directory.EnumerateFiles(ResultsFolder))
+                if (!shown.Contains(file) && File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-14)) File.Delete(file);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            Log.Warning("Old results could not be removed: {Error}", error.GetType().Name);
         }
     }
 

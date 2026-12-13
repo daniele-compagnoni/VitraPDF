@@ -83,7 +83,9 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Signed documents are only ever changed by **incremental update**. qpdf rewrites whole files, so it is not used on them without a clear warning.
 - Changes made by another program are detected before saving.
 
-Desk results are real files in a private workspace folder, which is why they can be dragged straight into Explorer. Unsaved results survive a restart.
+Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days.
+
+Merge and split start from an empty document and insert the inputs into it, using the same code as page editing. Restrictions of an encrypted input are put on the result.
 
 ## 5. App shell
 
@@ -107,8 +109,8 @@ Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equiva
 | session | the tabs to reopen (built) |
 | tags, collections | organisation |
 | page_text (FTS5) | search index |
-| desks | Each desk's name, view, and cards as JSON; zones join in Phase 7 |
-| recipes | saved merge and split setups |
+| desks | Each desk's name, view, cards and zones as JSON |
+| recipes | Saved merge, split and transform settings. Never passwords |
 | signatures | saved signature appearances, encrypted with Windows DPAPI |
 
 A document is known by its path. A renamed or moved file is recognised by a fingerprint of its content (length and both ends), so it keeps its place and bookmarks. Clearing the history keeps bookmarks. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.

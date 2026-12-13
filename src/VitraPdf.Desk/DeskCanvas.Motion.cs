@@ -14,7 +14,7 @@ public sealed partial class DeskCanvas
     private double _zoom = 1, _panX, _panY;
     private bool _cameraLive;
     private CompositionPropertySet? _motion;
-    private readonly List<DeskCardView> _dragging = [];
+    private readonly List<Microsoft.UI.Xaml.FrameworkElement> _dragging = [];
     private Vector3 _dragBy;
 
     public double PanX => _panX;
@@ -89,15 +89,16 @@ public sealed partial class DeskCanvas
         CameraChanged?.Invoke();
     }
 
-    /// <summary>Brings every card into view, no larger than life.</summary>
+    /// <summary>Brings every card and zone into view, no larger than life.</summary>
     public void FitAll()
     {
-        if (_cards.Count == 0) Look(0, 0, 1);
+        var all = _cards.Values.Where(Visible).Select(c => c.Bounds).Concat(_zones.Values.Select(z => z.Bounds)).ToArray();
+        if (all.Length == 0) Look(0, 0, 1);
         else
         {
-            double left = _cards.Values.Min(c => c.X), top = _cards.Values.Min(c => c.Y);
-            double width = _cards.Values.Max(c => c.X) + DeskState.CardWidth - left;
-            double height = _cards.Values.Max(c => c.Y) + DeskState.CardHeight - top;
+            double left = all.Min(r => r.Left), top = all.Min(r => r.Top);
+            double width = all.Max(r => r.Right) - left;
+            double height = all.Max(r => r.Bottom) - top;
             double zoom = Math.Clamp(Math.Min((ActualWidth - 48) / width, (ActualHeight - 48) / height), Smallest, 1);
             Look((ActualWidth - width * zoom) / 2 - left * zoom, (ActualHeight - height * zoom) / 2 - top * zoom, zoom);
         }
@@ -105,10 +106,13 @@ public sealed partial class DeskCanvas
     }
 
     /// <summary>Scrolls just far enough to show a card.</summary>
-    public void Reveal(DeskCardView card)
+    public void Reveal(DeskCardView card) => Reveal(card.Bounds);
+
+    /// <summary>Scrolls just far enough to show an area of the desk.</summary>
+    public void Reveal(Rect area)
     {
-        double left = card.X * _zoom + _panX, top = card.Y * _zoom + _panY;
-        double width = DeskState.CardWidth * _zoom, height = DeskState.CardHeight * _zoom;
+        double left = area.X * _zoom + _panX, top = area.Y * _zoom + _panY;
+        double width = area.Width * _zoom, height = area.Height * _zoom;
         double dx = left < 8 ? 8 - left : Math.Min(Math.Max(ActualWidth - 8 - (left + width), 8 - left), 0);
         double dy = top < 8 ? 8 - top : Math.Min(Math.Max(ActualHeight - 8 - (top + height), 8 - top), 0);
         if (dx == 0 && dy == 0) return;
@@ -119,19 +123,25 @@ public sealed partial class DeskCanvas
     /// <summary>The desk coordinates of a point of the canvas.</summary>
     public Point ToDesk(Point point) => new((point.X - _panX) / _zoom, (point.Y - _panY) / _zoom);
 
-    private void BeginDrag()
+    /// <param name="zone">A zone that moves with the cards, staying under all of them.</param>
+    private void BeginDrag(IEnumerable<DeskCardView> cards, DeskZoneView? zone = null)
     {
         _dragBy = default;
         Motion.InsertVector3("Drag", default);
-        int top = _cards.Count;
-        foreach (var card in _cards.Values.Where(c => c.Selected).OrderBy(Microsoft.UI.Xaml.Controls.Canvas.GetZIndex))
+        int top = _cards.Count + _zones.Count;
+        var moving = cards.OrderBy(Microsoft.UI.Xaml.Controls.Canvas.GetZIndex).Cast<Microsoft.UI.Xaml.FrameworkElement>().ToList();
+        if (zone is not null) moving.Add(zone);
+        foreach (var element in moving)
         {
-            _dragging.Add(card);
-            Microsoft.UI.Xaml.Controls.Canvas.SetZIndex(card, ++top);
-            card.Lift(true);
+            _dragging.Add(element);
+            if (element is DeskCardView card)
+            {
+                Microsoft.UI.Xaml.Controls.Canvas.SetZIndex(card, ++top);
+                card.Lift(true);
+            }
             var follow = Follow("home + motion.Drag", "Translation");
-            follow.SetVector3Parameter("home", card.Translation);
-            card.StartAnimation(follow);
+            follow.SetVector3Parameter("home", element.Translation);
+            element.StartAnimation(follow);
         }
     }
 
@@ -142,16 +152,19 @@ public sealed partial class DeskCanvas
         Motion.InsertVector3("Drag", _dragBy);
     }
 
-    private void EndDrag(bool keep)
+    private void EndDrag(bool keep, DeskZoneView? zone = null)
     {
-        var cards = _dragging.ToArray();
+        var elements = _dragging.ToArray();
         _dragging.Clear();
-        foreach (var card in cards)
+        foreach (var element in elements)
         {
-            card.StopAnimation(Follow("home + motion.Drag", "Translation"));
-            card.Lift(false);
+            element.StopAnimation(Follow("home + motion.Drag", "Translation"));
+            if (element is DeskCardView card) card.Lift(false);
+            else if (element is DeskZoneView view) view.Translation = new((float)view.X, (float)view.Y, 0);
         }
-        // The owner records the move and shows the cards in their new places.
-        if (keep && (_dragBy.X != 0 || _dragBy.Y != 0)) Moved?.Invoke(_dragBy.X, _dragBy.Y);
+        // The owner records the move and shows things in their new places.
+        if (!keep || (_dragBy.X == 0 && _dragBy.Y == 0)) return;
+        if (zone is null) Moved?.Invoke(_dragBy.X, _dragBy.Y);
+        else ZoneMoved?.Invoke(zone.Kind, _dragBy.X, _dragBy.Y);
     }
 }

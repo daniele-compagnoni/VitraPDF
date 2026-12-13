@@ -23,10 +23,22 @@ public sealed partial class DeskView : UserControl
         InitializeComponent();
         Surface.BandStyle = (Style)Resources["BandStyle"];
         Surface.Moved += (dx, dy) => Change(state => state.Move(Surface.Selection, dx, dy));
-        Surface.SelectionChanged += () => StackButton.IsEnabled = Surface.Selection.Count > 1;
+        Surface.SelectionChanged += () =>
+        {
+            StackButton.IsEnabled = Surface.Selection.Count > 1;
+            ChooseZoneOfSelection();
+        };
         Surface.Opened += Open;
         Surface.RemoveAsked += RemoveChosen;
-        Surface.MenuAsked += ShowMenu;
+        Surface.MenuAsked += (at, zone) =>
+        {
+            if (zone is { } kind) ShowZoneMenu(kind, at);
+            else ShowMenu(at);
+        };
+        Surface.ZoneChosen += ChooseZone;
+        Surface.ZoneMoved += (kind, dx, dy) => Change(state => state.MoveZone(kind, dx, dy), deliver: false);
+        Surface.ZoneResized += (kind, width, height) => Change(state => state.ResizeZone(kind, width, height), deliver: false);
+        SetUpPanel();
         Surface.DraggedOut += DragOut;
         Surface.CameraChanged += () =>
         {
@@ -44,6 +56,7 @@ public sealed partial class DeskView : UserControl
         Accelerate(VirtualKey.G, VirtualKeyModifiers.Control, Stack);
         Accelerate(VirtualKey.G, VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift, Unstack);
         Accelerate(VirtualKey.C, VirtualKeyModifiers.Control, CopyFiles);
+        Accelerate(VirtualKey.S, VirtualKeyModifiers.Control, SaveChosen);
         Accelerate(VirtualKey.Number0, VirtualKeyModifiers.Control, Surface.FitAll);
         Accelerate(VirtualKey.Number1, VirtualKeyModifiers.Control, () => ZoomTo(1));
 
@@ -106,6 +119,7 @@ public sealed partial class DeskView : UserControl
         _history = new DeskHistory(saved is null || saved.State.Length == 0 ? DeskState.Empty : DeskState.FromJson(saved.State));
         ListDesks();
         Surface.Select([]);
+        _active = null;
         ShowState();
         Surface.Look(saved?.PanX ?? 0, saved?.PanY ?? 0, saved?.Zoom ?? 1);
         ShowZoom();
@@ -172,7 +186,10 @@ public sealed partial class DeskView : UserControl
     {
         if (_desk == 0 || DeskBox.SelectedItem is not ComboBoxItem { Content: string name }) return;
         // Cannot be undone, so it is asked about first.
-        var text = new TextBlock { Text = string.Format(Strings.Get("DeleteDeskText"), name), TextWrapping = TextWrapping.Wrap };
+        int unsaved = _history.Current.Cards.SelectMany(c => c.Items).Count(i => IsResult(i.Path));
+        var warning = string.Format(Strings.Get("DeleteDeskText"), name);
+        if (unsaved > 0) warning += " " + string.Format(Strings.Get("DeleteDeskUnsaved"), unsaved);
+        var text = new TextBlock { Text = warning, TextWrapping = TextWrapping.Wrap };
         if (!await AskAsync("DeleteDeskTitle", text, "Delete")) return;
 
         _saveSoon.Stop();
@@ -216,10 +233,10 @@ public sealed partial class DeskView : UserControl
         }
     }
 
-    private async Task<string?> AskNameAsync(string title, string value)
+    private async Task<string?> AskNameAsync(string title, string value, string label = "DeskNameBox")
     {
         var box = new TextBox { Text = value };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, Strings.Get("DeskNameBox"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, Strings.Get(label));
         box.Loaded += (_, _) => box.SelectAll();
         return await AskAsync(title, box, "Apply") && box.Text.Trim().Length > 0 ? box.Text.Trim() : null;
     }
@@ -233,9 +250,11 @@ public sealed partial class DeskView : UserControl
 
     // ---- changes ----
 
-    private void Change(Func<DeskState, DeskState> change)
+    /// <param name="deliver">Whether cards this brings into the out tray are saved. Not when the tray came to them.</param>
+    private void Change(Func<DeskState, DeskState> change, bool deliver = true)
     {
-        if (!_history.Do(change(_history.Current)))
+        var before = _history.Current;
+        if (!_history.Do(change(before)))
         {
             ShowState(); // puts back anything that was dragged nowhere
             return;
@@ -243,6 +262,7 @@ public sealed partial class DeskView : UserControl
         ShowState();
         SaveSoon();
         _ = RefreshCardsAsync();
+        if (deliver) DeliverArrivals(before, _history.Current);
     }
 
     private void Undo()
@@ -292,25 +312,10 @@ public sealed partial class DeskView : UserControl
 
     // ---- putting files on the desk ----
 
-    private async void OnAddFiles(object sender, RoutedEventArgs e)
-    {
-        if (XamlRoot is null || _asking) return;
-        _asking = true;
-        try
-        {
-            var picker = new FileOpenPicker(XamlRoot.ContentIslandEnvironment.AppWindowId);
-            picker.FileTypeFilter.Add(".pdf");
-            var picked = await picker.PickMultipleFilesAsync();
-            Add(picked.Select(f => f.Path).ToArray());
-        }
-        finally
-        {
-            _asking = false;
-        }
-    }
+    private async void OnAddFiles(object sender, RoutedEventArgs e) => Add(await PickFilesAsync());
 
-    /// <summary>Puts documents on the desk, at a point of it or in the first free place.</summary>
-    public void Add(IReadOnlyList<string> files, Windows.Foundation.Point? at = null)
+    /// <summary>Puts documents on the desk, at a point of it or in the first free place, or into a zone.</summary>
+    public void Add(IReadOnlyList<string> files, Windows.Foundation.Point? at = null, ZoneKind? into = null)
     {
         EnsureLoaded();
         if (files.Count == 0) return;
@@ -320,9 +325,13 @@ public sealed partial class DeskView : UserControl
         var place = at ?? (cards.Count == 0
             ? Surface.ToDesk(new Windows.Foundation.Point(24, 24))
             : new Windows.Foundation.Point(cards.Min(c => c.X), cards.Max(c => c.Y) + DeskState.CardHeight + DeskState.Gap));
-        int before = cards.Count;
-        Change(state => state.Add(items, place.X, place.Y, at is null ? Math.Max(Columns, 6) : Math.Min(items.Length, 6)));
-        var added = _history.Current.Cards.Skip(before).Select(c => c.Id).ToArray();
+        var known = cards.Select(c => c.Id).ToHashSet();
+        Change(state =>
+        {
+            var next = state.Add(items, place.X, place.Y, at is null ? Math.Max(Columns, 6) : Math.Min(items.Length, 6));
+            return into is { } kind ? next.MoveInto(kind, next.Cards.Select(c => c.Id).Where(id => !known.Contains(id)).ToArray()) : next;
+        });
+        var added = _history.Current.Cards.Select(c => c.Id).Where(id => !known.Contains(id)).ToArray();
         Surface.Select(added);
         if (added.Length > 0 && Surface.Cards.TryGetValue(added[0], out var first)) Surface.Reveal(first);
     }

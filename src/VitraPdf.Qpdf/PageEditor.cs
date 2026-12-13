@@ -11,7 +11,8 @@ public sealed record SourceFile(string Path, string? Password = null);
 /// <param name="AllowDamaged">Write even though qpdf had to repair the source. Never to replace the original.</param>
 public sealed record EditJob(string Source, string? Password, IReadOnlyList<SourceFile> Inserted, IReadOnlyList<PageSlot> Pages,
     string Output, bool AllowDamaged = false, DocumentProperties? Properties = null, SecurityChange? Security = null,
-    IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null);
+    IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null,
+    AssembleOptions? Assemble = null);
 
 public enum EditStatus
 {
@@ -34,7 +35,8 @@ public static class PageEditor
         var sources = new List<Qpdf>(); // must all stay open until the output is written
         try
         {
-            var pdf = Qpdf.Open(job.Source, job.Password);
+            // A new document is made from an empty one, with every input inserted into it.
+            var pdf = job.Assemble is null ? Qpdf.Open(job.Source, job.Password) : Qpdf.Empty();
             sources.Add(pdf);
             foreach (var file in job.Inserted) sources.Add(Qpdf.Open(file.Path, file.Password));
             foreach (var source in sources) source.PushInheritedAttributes();
@@ -48,14 +50,32 @@ public static class PageEditor
                 Structure.WriteOutline(pdf, OutlineEdit.Prune(job.Outline, job.Pages), entries, targets, job.Pages);
             if (job.Attachments is not null) Structure.WriteAttachments(pdf, job.Attachments);
             if (job.Labels is not null) Structure.WriteLabels(pdf, job.Labels);
-            if (job.Properties is not null) Properties.Write(pdf, job.Properties);
+            var security = job.Security;
+            if (job.Assemble is not null)
+            {
+                var bookmarks = Assembly.Bookmarks(sources, job.Pages, job.Assemble);
+                if (bookmarks.Count > 0)
+                {
+                    Structure.WriteOutline(pdf, bookmarks, [], [], job.Pages);
+                    pdf.Set(pdf.Root, "/PageMode", pdf.NewName("/UseOutlines"));
+                }
+                Assembly.FormDefaults(pdf, sources);
+                security = Assembly.Carry(security, sources);
+            }
+            if (job.Properties is not null)
+            {
+                Properties.Write(pdf, job.Properties);
+                // Writing replaces the whole of it, including what was just asked for.
+                if (job.Assemble is not null && pdf.Has(pdf.Root, "/Outlines"))
+                    pdf.Set(pdf.Root, "/PageMode", pdf.NewName("/UseOutlines"));
+            }
 
             bool damaged = false;
             foreach (var source in sources) damaged |= source.HadWarnings();
             if (damaged && !job.AllowDamaged) return EditStatus.Damaged;
 
-            pdf.Save(job.Output, job.Security);
-            return ReadsBack(job) ? EditStatus.Ok : EditStatus.Failed;
+            pdf.Save(job.Output, security);
+            return ReadsBack(job, security) ? EditStatus.Ok : EditStatus.Failed;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -72,13 +92,13 @@ public static class PageEditor
     }
 
     /// <summary>Opens what was written and counts its pages, before anyone trusts it.</summary>
-    private static bool ReadsBack(EditJob job)
+    private static bool ReadsBack(EditJob job, SecurityChange? security)
     {
-                var password = job.Security switch
+        var password = security switch
         {
             null => job.Password,
             { Remove: true } => null,
-            _ => job.Security.OwnerPassword,
+            _ => security.OwnerPassword,
         };
         using var written = Qpdf.Open(job.Output, password);
         return written.PageCount == job.Pages.Count;
@@ -116,6 +136,7 @@ public static class PageEditor
             pdf.Set(page, "/Rotate", pdf.NewInt(((now + slots[i].Turn * 90) % 360 + 360) % 360));
         }
 
+        var form = new FormAdopter(pdf);
         for (int source = 1; source < sources.Count; source++)
         {
             var positions = new Dictionary<int, int>(); // page of that file -> page of the result
@@ -124,7 +145,7 @@ public static class PageEditor
             foreach (var (from, to) in positions)
             {
                 Relink(sources[source], sources[source].Page(from), pdf, pdf.Page(to), others[source]!, positions);
-                AdoptFields(pdf, pdf.Page(to));
+                form.Adopt(pdf.Page(to));
             }
         }
 
@@ -175,29 +196,63 @@ public static class PageEditor
         }
     }
 
-    /// <summary>Copying a page brings its form fields' boxes but does not register the fields. Do that.</summary>
-    private static void AdoptFields(Qpdf pdf, uint page)
+    /// <summary>
+    /// Copying a page brings its form fields' boxes but does not register the fields. This does. Two
+    /// fields of one name would be a single field sharing one value, so a name already taken by
+    /// another file's field is given a number.
+    /// </summary>
+    private sealed class FormAdopter(Qpdf pdf)
     {
-        if (!pdf.Has(page, "/Annots")) return;
-        var annotations = pdf.Get(page, "/Annots");
-        for (int i = 0; i < pdf.Count(annotations); i++)
-        {
-            var field = pdf.Item(annotations, i);
-            if (!pdf.Has(field, "/Subtype") || pdf.Name(pdf.Get(field, "/Subtype")) != "/Widget") continue;
-            for (int depth = 0; depth < 32 && pdf.Has(field, "/Parent"); depth++) field = pdf.Get(field, "/Parent");
+        private HashSet<int>? _fields;
+        private readonly HashSet<string> _names = new(StringComparer.Ordinal);
 
-            if (!pdf.Has(pdf.Root, "/AcroForm"))
+        public void Adopt(uint page)
+        {
+            if (!pdf.Has(page, "/Annots")) return;
+            var annotations = pdf.Get(page, "/Annots");
+            for (int i = 0; i < pdf.Count(annotations); i++)
             {
-                var made = pdf.NewDictionary();
-                pdf.Set(made, "/Fields", pdf.NewArray());
-                pdf.Set(made, "/NeedAppearances", pdf.Parse("true"));
-                pdf.Set(pdf.Root, "/AcroForm", pdf.Indirect(made));
-            }
-            var form = pdf.Get(pdf.Root, "/AcroForm");
-            if (!pdf.Has(form, "/Fields")) pdf.Set(form, "/Fields", pdf.NewArray());
-            var fields = pdf.Get(form, "/Fields");
-            if (!Enumerable.Range(0, pdf.Count(fields)).Any(n => pdf.Id(pdf.Item(fields, n)) == pdf.Id(field)))
+                var field = pdf.Item(annotations, i);
+                if (!pdf.Has(field, "/Subtype") || pdf.Name(pdf.Get(field, "/Subtype")) != "/Widget") continue;
+                for (int depth = 0; depth < 32 && pdf.Has(field, "/Parent"); depth++) field = pdf.Get(field, "/Parent");
+
+                if (!pdf.Has(pdf.Root, "/AcroForm"))
+                {
+                    var made = pdf.NewDictionary();
+                    pdf.Set(made, "/Fields", pdf.NewArray());
+                    pdf.Set(made, "/NeedAppearances", pdf.Parse("true"));
+                    pdf.Set(pdf.Root, "/AcroForm", pdf.Indirect(made));
+                }
+                var form = pdf.Get(pdf.Root, "/AcroForm");
+                if (!pdf.Has(form, "/Fields")) pdf.Set(form, "/Fields", pdf.NewArray());
+                var fields = pdf.Get(form, "/Fields");
+
+                if (_fields is null)
+                {
+                    _fields = [];
+                    for (int n = 0; n < pdf.Count(fields); n++) Note(pdf.Item(fields, n));
+                }
+                if (_fields.Contains(pdf.Id(field))) continue;
+
+                if (pdf.Has(field, "/T"))
+                {
+                    var name = pdf.Utf8(pdf.Get(field, "/T"));
+                    if (_names.Contains(name))
+                    {
+                        int n = 2;
+                        while (_names.Contains($"{name}_{n}")) n++;
+                        pdf.Set(field, "/T", pdf.NewText($"{name}_{n}"));
+                    }
+                }
                 pdf.Append(fields, field);
+                Note(field);
+            }
+        }
+
+        private void Note(uint field)
+        {
+            _fields!.Add(pdf.Id(field));
+            if (pdf.Has(field, "/T")) _names.Add(pdf.Utf8(pdf.Get(field, "/T")));
         }
     }
 }

@@ -16,6 +16,9 @@ public sealed record Bookmark(long Id, int Page, double Down, string Name, strin
 
 public sealed record DeskName(long Id, string Name);
 
+/// <summary>A zone's settings, kept under a name to use again.</summary>
+public sealed record SavedRecipe(long Id, string Name, string Settings);
+
 /// <summary>A desk as it was left: what was on it, and where it was being looked at from.</summary>
 public sealed record SavedDesk(long Id, string Name, string State, double PanX, double PanY, double Zoom);
 
@@ -68,6 +71,9 @@ public sealed class LibraryStore : IDisposable
                 CREATE TABLE IF NOT EXISTS desks (
                     id INTEGER PRIMARY KEY, name TEXT NOT NULL, state TEXT NOT NULL,
                     pan_x REAL NOT NULL, pan_y REAL NOT NULL, zoom REAL NOT NULL, used TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS recipes (
+                    id INTEGER PRIMARY KEY, kind INTEGER NOT NULL, name TEXT NOT NULL COLLATE NOCASE, settings TEXT NOT NULL,
+                    UNIQUE (kind, name));
                 PRAGMA user_version = 1;
                 """;
             command.ExecuteNonQuery();
@@ -270,6 +276,32 @@ public sealed class LibraryStore : IDisposable
     public void DeleteDesk(long id)
     {
         lock (_gate) Execute("DELETE FROM desks WHERE id = $a", id);
+    }
+
+    /// <summary>What is on every desk, without counting that as using them.</summary>
+    public IReadOnlyList<string> DeskStates()
+    {
+        lock (_gate) return Query("SELECT state FROM desks", r => r.GetString(0));
+    }
+
+    public IReadOnlyList<SavedRecipe> Recipes(ZoneKind kind)
+    {
+        lock (_gate)
+            return Query("SELECT id, name, settings FROM recipes WHERE kind = $a ORDER BY name",
+                r => new SavedRecipe(r.GetInt64(0), r.GetString(1), r.GetString(2)), (int)kind);
+    }
+
+    /// <summary>A recipe of the same name is replaced.</summary>
+    public void SaveRecipe(ZoneKind kind, string name, string settings)
+    {
+        lock (_gate)
+            Execute("INSERT INTO recipes (kind, name, settings) VALUES ($a, $b, $c) ON CONFLICT (kind, name) DO UPDATE SET name = $b, settings = $c",
+                (int)kind, name, settings);
+    }
+
+    public void DeleteRecipe(long id)
+    {
+        lock (_gate) Execute("DELETE FROM recipes WHERE id = $a", id);
     }
 
     private static string Now() => DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);

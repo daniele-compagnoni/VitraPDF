@@ -72,6 +72,8 @@ public sealed partial class DeskView
                 menu.Items.Add(align);
                 menu.Items.Add(Item("MenuArrange", () => Change(state => state.Arrange(Surface.Selection, Columns))));
             }
+            if (chosen.SelectMany(c => c.Items).Any(i => IsResult(i.Path))) menu.Items.Add(Item("MenuSaveResult", SaveChosen));
+            menu.Items.Add(MoveToMenu(chosen.Select(c => c.Id).ToArray()));
             menu.Items.Add(Item("MenuCopyFiles", CopyFiles));
             menu.Items.Add(new MenuFlyoutSeparator());
             menu.Items.Add(Item("MenuRemove", RemoveChosen));
@@ -199,14 +201,20 @@ public sealed partial class DeskView
         bool back = _draggedOut is not null && e.DataView.Contains(CardsFormat);
         if (!back && !e.DataView.Contains(TabFormat) && !e.DataView.Contains(StandardDataFormats.StorageItems)) return;
         e.AcceptedOperation = e.AllowedOperations.HasFlag(DataPackageOperation.Copy) ? DataPackageOperation.Copy : DataPackageOperation.Move;
-        e.DragUIOverride.Caption = Strings.Get(back ? "DropMoveHere" : "DropAddToDesk");
+        var under = Surface.ToDesk(e.GetPosition(Surface));
+        Surface.LightUnder(under);
+        e.DragUIOverride.Caption = Surface.ZoneAt(under)?.DropText ?? Strings.Get(back ? "DropMoveHere" : "DropAddToDesk");
         e.Handled = true; // the window would open the files in tabs
     }
+
+    private void OnSurfaceDragLeave(object sender, DragEventArgs e) => Surface.LightUnder(null);
 
     private async void OnSurfaceDrop(object sender, DragEventArgs e)
     {
         e.Handled = true;
         var at = Surface.ToDesk(e.GetPosition(Surface));
+        var into = Surface.ZoneAt(at)?.Kind;
+        Surface.LightUnder(null);
         if (_draggedOut is { } card && e.DataView.Contains(CardsFormat))
         {
             double dx = at.X - card.X - DeskState.CardWidth / 2, dy = at.Y - card.Y - DeskState.CardHeight / 2;
@@ -222,7 +230,7 @@ public sealed partial class DeskView
             else if (e.DataView.Contains(StandardDataFormats.StorageItems))
                 files = LaunchArguments.PdfFiles((await e.DataView.GetStorageItemsAsync()).Select(i => i.Path), Environment.CurrentDirectory);
             else return;
-            Add(files, new Point(at.X - DeskState.CardWidth / 2, at.Y - DeskState.CardHeight / 2));
+            Add(files, new Point(at.X - DeskState.CardWidth / 2, at.Y - DeskState.CardHeight / 2), into);
         }
         catch (Exception error)
         {
@@ -241,6 +249,7 @@ public sealed partial class DeskView
     {
         if (_history.Current.Cards is not [var first, ..]) return;
         var item = first.Items[0];
+        foreach (var kind in _history.Current.Zones.Select(z => z.Kind).ToArray()) Change(state => state.HideZone(kind), deliver: false);
         int pages = _facts.TryGetValue(item.Path, out var facts) ? Math.Max(facts.Pages.Count, 1) : 1;
         var items = Enumerable.Range(0, 200).Select(i => item with { Page = i % pages }).ToArray();
 

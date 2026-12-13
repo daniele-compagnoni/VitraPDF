@@ -72,3 +72,14 @@ Scrolling is as before (median frame 4.2 ms). The app uses 10 to 30 MB more than
 - A true cold start after a restart of the computer.
 - Scrolling by touchpad, wheel or pen: the benchmark moves the view itself.
 - Laptop on battery.
+
+## Phase 7: merging
+
+Published build, the whole merge in its worker process, one bookmark entry per file.
+
+| Case | Time |
+|---|---|
+| 20 files of 50 pages, 1,000 pages, 9.7 MB (the target: under 3 s) | 1.0 to 2.0 s |
+| 1,000 pages taken from one 755-page, 22 MB tagged file given 20 times | 6 s |
+
+The second case is slower because each input is read whole, however few of its pages are wanted.

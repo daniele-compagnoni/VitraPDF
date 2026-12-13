@@ -6,37 +6,92 @@
     xmlns:desk="using:VitraPdf.Desk">
 
     <UserControl.Resources>
-        <Style x:Key="CardStyle" TargetType="ContentControl">
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
-                                BorderThickness="2" BorderBrush="Transparent">
-                            <ContentPresenter />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="SelectedCardStyle" TargetType="ContentControl">
-            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ContentControl">
-                        <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
-                                BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}">
-                            <ContentPresenter />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="BandStyle" TargetType="Rectangle">
-            <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-            <Setter Property="StrokeThickness" Value="1" />
-            <Setter Property="StrokeDashArray" Value="4 2" />
-        </Style>
+        <ResourceDictionary>
+            <!--  Amber for results not yet saved; never the only sign of it.  -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="UnsavedBrush" Color="#8A5E0F" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="UnsavedBrush" Color="#E0B35A" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="UnsavedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <Style x:Key="CardStyle" TargetType="ContentControl">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
+                                    BorderThickness="2" BorderBrush="Transparent">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ZoneCardStyle" TargetType="ContentControl">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
+                                    BorderThickness="2" BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SelectedCardStyle" TargetType="ContentControl">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ContentControl">
+                            <Border Background="{ThemeResource PanelBrush}" CornerRadius="8" Padding="6"
+                                    BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ZoneStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="LitZoneStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="3" />
+            </Style>
+            <Style x:Key="UnsavedStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource UnsavedBrush}" />
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="BadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="6,1" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+            </Style>
+            <Style x:Key="BadgeTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+            <Style x:Key="BandStyle" TargetType="Rectangle">
+                <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeDashArray" Value="4 2" />
+            </Style>
+        </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid x:Name="Root" KeyboardAcceleratorPlacementMode="Hidden">
@@ -45,10 +100,14 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
-        <StackPanel Orientation="Horizontal" Spacing="4" Padding="12,6">
+        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4" Padding="12,6">
             <ComboBox x:Name="DeskBox" x:Uid="DeskBox" Width="200" SelectionChanged="OnDeskChosen" />
-            <Button x:Uid="DeskMenuButton">
+            <Button x:Name="DeskMenu" x:Uid="DeskMenuButton">
                 <FontIcon Glyph="&#xE712;" FontSize="16" />
                 <Button.Flyout>
                     <MenuFlyout>
@@ -59,6 +118,16 @@
                 </Button.Flyout>
             </Button>
             <Button x:Uid="DeskAddFiles" Margin="12,0,0,0" Click="OnAddFiles" />
+            <DropDownButton x:Uid="DeskZones">
+                <DropDownButton.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Uid="ZoneMergeItem" Click="OnMergeZone" />
+                        <MenuFlyoutItem x:Uid="ZoneSplitItem" Click="OnSplitZone" />
+                        <MenuFlyoutItem x:Uid="ZoneTransformItem" Click="OnTransformZone" />
+                        <MenuFlyoutItem x:Uid="ZoneOutTrayItem" Click="OnTrayZone" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
             <Button x:Uid="DeskArrange" Click="OnArrange" />
             <Button x:Name="StackButton" x:Uid="DeskStackButton" Click="OnStack" IsEnabled="False" />
             <Button x:Name="UndoButton" x:Uid="UndoButton" Click="OnUndo" IsEnabled="False">
@@ -79,12 +148,116 @@
             </DropDownButton>
         </StackPanel>
 
-        <InfoBar x:Name="Notice" Grid.Row="1" />
+        <InfoBar x:Name="Notice" Grid.Row="1" Grid.ColumnSpan="2" />
 
         <desk:DeskCanvas x:Name="Surface" Grid.Row="2" Background="{ThemeResource DeskBrush}" AllowDrop="True"
-                         DragOver="OnSurfaceDragOver" Drop="OnSurfaceDrop" />
+                         DragOver="OnSurfaceDragOver" DragLeave="OnSurfaceDragLeave" Drop="OnSurfaceDrop" />
         <TextBlock x:Name="Hint" x:Uid="DeskHint" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center"
                    Margin="48" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center" IsHitTestVisible="False"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+        <!--  The panel of the zone being worked on.  -->
+        <Grid x:Name="Panel" Grid.Row="2" Grid.Column="1" Width="320" Visibility="Collapsed"
+              Background="{ThemeResource PanelBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Name="PanelTitle" Margin="12,12,12,4" FontSize="16" FontWeight="SemiBold"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <ScrollViewer Grid.Row="1">
+                <StackPanel Padding="12,4,12,12" Spacing="10">
+                    <StackPanel x:Name="MergeSection" Spacing="10">
+                        <ListView x:Name="Inputs" x:Uid="ZoneInputs" SelectionMode="None" CanReorderItems="True"
+                                  CanDragItems="True" AllowDrop="True" DragItemsCompleted="OnInputsReordered" />
+                        <!--  The pages of what will be made, in order.  -->
+                        <ItemsControl x:Name="Preview" x:Uid="ZonePreview">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="72" ItemHeight="100" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <CheckBox x:Name="Interleave" x:Uid="MergeInterleave" Click="OnMergeChanged" />
+                        <ComboBox x:Name="OutlineBox" x:Uid="MergeOutline" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnMergeChosen">
+                            <ComboBoxItem x:Uid="OutlineKeep" />
+                            <ComboBoxItem x:Uid="OutlinePerFile" />
+                            <ComboBoxItem x:Uid="OutlineNone" />
+                        </ComboBox>
+                        <TextBox x:Name="MergeName" x:Uid="OutputNameBox" LostFocus="OnMergeChanged" />
+                        <TextBox x:Name="MergeTitle" x:Uid="TitleBox" LostFocus="OnMergeChanged" />
+                        <TextBox x:Name="MergeAuthor" x:Uid="AuthorBox" LostFocus="OnMergeChanged" />
+                        <PasswordBox x:Name="MergePassword" x:Uid="OutputPassword" PasswordChanged="OnTransformTyped" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="SplitSection" Spacing="10">
+                        <ComboBox x:Name="ModeBox" x:Uid="SplitModeBox" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnSplitChosen">
+                            <ComboBoxItem x:Uid="SplitEveryPages" />
+                            <ComboBoxItem x:Uid="SplitRanges" />
+                            <ComboBoxItem x:Uid="SplitBookmarks" />
+                            <ComboBoxItem x:Uid="SplitSize" />
+                            <ComboBoxItem x:Uid="SplitOddEven" />
+                        </ComboBox>
+                        <NumberBox x:Name="SplitPages" x:Uid="SplitPagesBox" Minimum="1" SpinButtonPlacementMode="Inline"
+                                   ValueChanged="OnSplitNumber" />
+                        <TextBox x:Name="SplitRangesBox" x:Uid="SplitRangesText" LostFocus="OnSplitChanged" />
+                        <NumberBox x:Name="SplitMegabytes" x:Uid="SplitSizeBox" SmallChange="1"
+                                   SpinButtonPlacementMode="Inline" ValueChanged="OnSplitNumber" />
+                        <TextBox x:Name="SplitName" x:Uid="SplitNameBox" LostFocus="OnSplitChanged" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="TransformSection" Spacing="10">
+                        <ComboBox x:Name="TurnBox" x:Uid="TransformTurn" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnTransformChosen">
+                            <ComboBoxItem x:Uid="TurnNone" />
+                            <ComboBoxItem x:Uid="TurnRight" />
+                            <ComboBoxItem x:Uid="TurnHalf" />
+                            <ComboBoxItem x:Uid="TurnLeft" />
+                        </ComboBox>
+                        <CheckBox x:Name="ClearMetadata" x:Uid="TransformClear" Click="OnTransformChanged" />
+                        <TextBox x:Name="SetTitle" x:Uid="TitleBox2" LostFocus="OnTransformChanged" />
+                        <TextBox x:Name="SetAuthor" x:Uid="AuthorBox2" LostFocus="OnTransformChanged" />
+                        <TextBox x:Name="SetSubject" x:Uid="SubjectBox" LostFocus="OnTransformChanged" />
+                        <TextBox x:Name="SetKeywords" x:Uid="KeywordsBox" LostFocus="OnTransformChanged" />
+                        <PasswordBox x:Name="TransformPassword" x:Uid="OutputPassword2" PasswordChanged="OnTransformTyped" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="TraySection" Spacing="10">
+                        <TextBlock x:Name="TrayFolder" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                        <Button x:Uid="TrayChoose" Click="OnChooseFolder" />
+                        <Button x:Name="TrayOpen" x:Uid="TrayOpenFolder" Click="OnOpenFolder" />
+                    </StackPanel>
+
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel x:Name="PanelFoot" Grid.Row="2" Padding="12,8" Spacing="8">
+                <TextBlock x:Name="Outcome" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="RunButton" HorizontalAlignment="Stretch" Style="{ThemeResource AccentButtonStyle}"
+                            Click="OnRun" />
+                    <DropDownButton x:Name="RecipeButton" x:Uid="RecipesButton" Grid.Column="1">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout x:Name="RecipeMenu" Opening="OnRecipeMenu" />
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </Grid>
+                <StackPanel x:Name="Busy" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <ProgressRing x:Name="Ring" x:Uid="WorkingRing" Width="24" Height="24" IsActive="False" />
+                    <TextBlock x:Name="BusyText" VerticalAlignment="Center" />
+                    <Button x:Name="CancelButton" x:Uid="CancelWork" Click="OnCancelWork" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>
