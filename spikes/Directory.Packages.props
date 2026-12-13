@@ -1,0 +1,9 @@
+<Project>
+  <!-- Spike-only packages, kept apart from the product's pinned versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="161.0.8206" />
+  </ItemGroup>
+</Project>
