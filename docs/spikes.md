@@ -6,7 +6,7 @@ Throwaway experiments that answer one question each. Code is in `spikes/`.
 |---|---|---|
 | 1 | Can PDFium render a large PDF in a worker process and return bitmaps through shared memory? | **Yes** |
 | 2 | Can qpdf merge, rotate and edit metadata and outline through its C API? | **Yes**, with our own code for outlines, links and forms |
-| 3 | Can the Desk handle 200 draggable cards and drag one out to Explorer? | Not tested yet |
+| 3 | Can the Desk handle 200 draggable cards and drag one out to Explorer? | **Speed: yes**, if the compositor does the moving. Drag-out: **yes**, tried by hand |
 | 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | Not tested yet |
 | 5 | Does a WinUI window with our libraries build with NativeAOT? | Not tested yet |
 
@@ -150,3 +150,55 @@ dotnet run --project spikes\qpdf -c Release -- <folder>
 ```
 
 The folder is the one used for spike 1, after it has run once.
+
+---
+
+## 3. The Desk in XAML: fast enough, with one condition
+
+**Setup:** WinUI 3 (Windows App SDK 2.7.2), Release build. 2560 x 1600 display at **240 Hz**, so one frame is 4.2 ms. Window 1319 x 795 effective pixels. Cards carry real page thumbnails, a name, a page count and a shadow.
+
+**The condition:** while anything moves, hand the movement to the compositor and feed it one shared value ([Motion.cs](../spikes/desk/Motion.cs)). Write final positions back when the gesture ends. Win2D is not needed.
+
+### Frames per second
+
+| While moving | Set from our code each frame | Driven by the compositor |
+|---|---|---|
+| Drag all 200 cards | 81 | **240** |
+| Pan, 200 cards | 82 | **240** |
+| Zoom, 200 cards | 56 | **240** |
+| Drag all 500 cards | 39 | **240** |
+| Pan, 500 cards | 42 | **240** |
+| Zoom, 500 cards | 21 | **240** |
+
+- Dragging up to 50 cards, and rubber-band selection over all of them, held 240 fps either way, up to 1,000 cards.
+- Our own code took under 0.7 ms per frame. The cost of the slow version is inside XAML.
+- Moving sideways only was cheap even the slow way; vertical movement and zoom were not. The reason is unknown.
+- Shadows made no measurable difference. Caching each card as a bitmap, or putting all cards in one container, did not help.
+- Starting the movement for 500 cards takes 12 to 18 ms once, a few frames at the start of a drag.
+- 200 cards are created in about 0.6 s and 1,000 in 1.9 s. The app used about 550 MB at the end of a run that went up to 1,000 cards.
+
+### Traps met on the way
+
+- `Scale` and `Translation` cannot be used on an element that has a render transform. It crashes the app.
+- While the compositor moves something, hit testing still sees the old position until the value is written back.
+
+### Tried by hand
+
+| Check | Result |
+|---|---|
+| Dragging, rubber band, pan and zoom feel smooth | Passed |
+| Text on cards stays sharp after zooming in | Passed |
+| Drag a card out of the window onto the desktop or Explorer: a PDF appears | Passed |
+| Alt+drag does the same, with several cards selected | Passed |
+
+### Limits of these numbers
+
+The frame rate is the app's own frame clock, not a capture of what reached the screen. The benchmark calls the gesture code directly, without a real mouse. One machine only, window not maximised.
+
+### Run it
+
+```powershell
+dotnet run --project spikes\desk -c Release -p:Platform=x64 -- --pdf <any.pdf>
+```
+
+Add `--bench <file>` to run the measurements (about four minutes; keep the window in front).
