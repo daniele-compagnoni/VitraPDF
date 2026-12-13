@@ -1,0 +1,39 @@
+# Measurements
+
+Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
+
+## Phase 3: viewing
+
+**Setup:** NativeAOT publish on an Intel Core Ultra 9 290HX Plus, 32 GB, 2560x1600 display at 240 Hz and 150% scale, Windows 11, window 1200x800. Files already in the Windows cache.
+
+**How:** set `VITRAPDF_BENCH=1` and open a file in the published app. It scrolls for ten seconds at 3,000 and at 12,000 px/s, then jumps between pages, and writes the results to the log. Leave the computer awake and the window uncovered, or the numbers mean nothing.
+
+### Against the targets
+
+| Target | Result | Met |
+|---|---|---|
+| Cold start to first visible page, under 1 s | 0.34 to 0.38 s (0.57 s for the dense vector file) | Yes, with the file cached |
+| Open while already running, under 200 ms | about 0.16 s from launching the second copy to a sharp page | Yes |
+| Jump to a cached page, under 16 ms | 15 to 20 ms, measured with a timer whose step is about 15 ms | Cannot tell; at the limit |
+| Scrolling matches the refresh rate | median frame 4.2 ms, 99th percentile 6 to 10 ms | Yes, except as below |
+| Memory with one typical document, under 250 MB | 185 to 210 MB after opening; up to about 400 MB while scrolling scanned or dense files fast | Open question, see [decisions](05-decisions-and-risks.md) |
+
+### Files
+
+| File | Pages | After opening: app + workers | Scrolling | Jump to a new page |
+|---|---|---|---|---|
+| PDF specification, extended to 1,000 pages | 1,000 | 163 + 22 MB | no blank or blurry frames at either speed | 37 ms |
+| Scanned, 300 dpi (177 MB) | 100 | 165 + 44 MB | no blank or blurry frames at either speed | 57 ms |
+| Dense vector, 20,000 curves a page (made to be hard) | 50 | 149 + 55 MB | clean at 3,000 px/s; at 12,000 px/s half the frames show a blank page | 255 ms |
+
+### What was changed because of the measurements
+
+- Discarded bitmaps piled up to 750 MB, because each is a tiny .NET object over a large native buffer. The app now asks the garbage collector to run as they accumulate.
+- Pixel buffers on their way to the screen are native memory, freed at once.
+- Extra workers exit after five idle seconds; restarting one takes about 45 ms.
+
+### Not measured
+
+- A true cold start after a restart of the computer.
+- Scrolling by touchpad, wheel or pen: the benchmark moves the view itself.
+- Laptop on battery.

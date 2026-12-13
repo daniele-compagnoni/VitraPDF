@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VitraPdf.App.Reader.ReaderView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:reader="using:VitraPdf.App.Reader">
+    <UserControl.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F4" Invoked="OnThumbnailsKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="G" Invoked="OnGoToKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="Number0" Invoked="OnFitPageKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="Number1" Invoked="OnActualSizeKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="Number2" Invoked="OnFitWidthKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="Add" Invoked="OnZoomInKey" />
+        <KeyboardAccelerator Modifiers="Control" Key="Subtract" Invoked="OnZoomOutKey" />
+    </UserControl.KeyboardAccelerators>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Padding="8,4" Background="{ThemeResource PanelBrush}">
+            <ToggleButton x:Name="ThumbnailsButton" x:Uid="ThumbnailsButton" HorizontalAlignment="Left" Click="OnThumbnailsClick">
+                <FontIcon Glyph="&#xE8A9;" FontSize="16" />
+            </ToggleButton>
+            <StackPanel x:Name="Tools" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" IsHitTestVisible="False" Opacity="0.4">
+                <TextBox x:Name="PageBox" x:Uid="PageBox" Width="64" TextAlignment="Right" KeyDown="OnPageBoxKey" />
+                <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Margin="0,0,16,0" />
+                <Button x:Uid="ZoomOutButton" Click="OnZoomOut"><FontIcon Glyph="&#xE738;" FontSize="14" /></Button>
+                <DropDownButton x:Name="ZoomButton" x:Uid="ZoomButton" MinWidth="88">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="Bottom">
+                            <MenuFlyoutItem x:Uid="FitWidthItem" Click="OnFitWidth" />
+                            <MenuFlyoutItem x:Uid="FitPageItem" Click="OnFitPage" />
+                            <MenuFlyoutItem x:Uid="ActualSizeItem" Click="OnActualSize" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <Button x:Uid="ZoomInButton" Click="OnZoomIn"><FontIcon Glyph="&#xE710;" FontSize="14" /></Button>
+                <ToggleButton x:Name="SingleButton" x:Uid="SingleButton" Margin="16,0,0,0" Click="OnSingleClick">
+                    <FontIcon Glyph="&#xE7C3;" FontSize="16" />
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
+
+        <InfoBar x:Name="Notice" Grid.Row="1" IsOpen="False" />
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ListView x:Name="Thumbs" x:Uid="Thumbs" Width="168" Visibility="Collapsed" SelectionMode="Single" IsItemClickEnabled="True"
+                      ItemClick="OnThumbnailClick" ContainerContentChanging="OnThumbnailContainer">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <reader:PageThumbnail />
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <Grid Grid.Column="1" Background="{ThemeResource DeskBrush}">
+                <ScrollViewer x:Name="Scroller" IsTabStop="True" UseSystemFocusVisuals="False"
+                              ZoomMode="Enabled" MinZoomFactor="0.1" MaxZoomFactor="8"
+                              HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              ViewChanged="OnViewChanged" SizeChanged="OnScrollerSize" PreviewKeyDown="OnScrollerKey">
+                    <Canvas x:Name="Surface" HorizontalAlignment="Center" VerticalAlignment="Top" />
+                </ScrollViewer>
+                <ProgressRing x:Name="Busy" IsActive="True" Width="40" Height="40" />
+                <StackPanel x:Name="Message" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" Margin="32">
+                    <TextBlock x:Name="MessageText" TextWrapping="Wrap" TextAlignment="Center" />
+                    <Button x:Name="PasswordButton" x:Uid="PasswordButton" HorizontalAlignment="Center" Click="OnPasswordClick" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

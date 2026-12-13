@@ -29,6 +29,7 @@
     <ProjectReference Include="..\VitraPdf.Core\VitraPdf.Core.csproj" />
     <ProjectReference Include="..\VitraPdf.Desk\VitraPdf.Desk.csproj" />
     <ProjectReference Include="..\VitraPdf.Pdfium\VitraPdf.Pdfium.csproj" />
+    <ProjectReference Include="..\VitraPdf.RenderHost\VitraPdf.RenderHost.csproj" />
     <ProjectReference Include="..\VitraPdf.Qpdf\VitraPdf.Qpdf.csproj" />
     <ProjectReference Include="..\VitraPdf.Signing\VitraPdf.Signing.csproj" />
     <ProjectReference Include="..\VitraPdf.Library\VitraPdf.Library.csproj" />

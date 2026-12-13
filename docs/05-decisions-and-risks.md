@@ -20,13 +20,14 @@
 | Updates | Through the Store or `winget`; no custom updater |
 | Desk zone names | Plain English (Merge, Split, Transform, Out tray) |
 | Merging a restricted file | Warn and ask before dropping its restrictions (decide by Phase 7) |
-| 250 MB memory target | Includes the worker processes (decide by Phase 3) |
+| 250 MB memory target | Count the app and its workers just after opening (met: 185 to 210 MB), and allow about 400 MB during fast scrolling of heavy files. See [measurements](benchmarks.md) |
 
 ## Risks
 | Risk | Impact | Response |
 |---|---|---|
 | Our signing writer does not handle encrypted files yet | Cannot sign them | Add before Phase 10 ends; refuse them until then |
 | Young signing libraries, if ever needed as a fallback | Bugs or abandonment | SimpleSign damaged an encrypted file in Phase 1; review source before adopting any |
+| Workers read untrusted files with the user's full rights | A PDFium flaw could reach user files | Restrict worker rights in Phase 12 |
 | Desk movement done the obvious way is slow | Stutter | Drive it from the compositor; measure in Phase 6 |
 | A later feature breaks under NativeAOT | Rework, or fall back to ReadyToRun | Publish with NativeAOT from Phase 2 on |
 | Explorer context menu needs packaged COM code | Extra complexity | Isolated project, late phase, app works without it |

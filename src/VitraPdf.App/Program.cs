@@ -4,6 +4,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Serilog;
 using VitraPdf.Core;
+using VitraPdf.RenderHost;
 
 namespace VitraPdf.App;
 
@@ -20,9 +21,17 @@ public static partial class Program
 
     internal static string LogFolder => Path.Combine(DataFolder, "logs");
 
+    /// <summary>Starting the program with this argument makes it a render worker instead of the app.</summary>
+    private const string WorkerArgument = "--render-worker";
+
+    /// <summary>Draws pages in worker processes.</summary>
+    internal static RenderPool Renderer { get; } = new(() => WorkerConnection.StartProcess(Environment.ProcessPath!, WorkerArgument));
+
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is [WorkerArgument, var map]) return Worker.Run(map);
+
         var files = LaunchArguments.PdfFiles(args, Environment.CurrentDirectory);
         var name = $"VitraPDF-{Process.GetCurrentProcess().SessionId}-{(uint)DataFolder.ToUpperInvariant().Aggregate(17, (h, c) => h * 31 + c):x8}";
 
@@ -33,6 +42,8 @@ public static partial class Program
         // If the other copy did not answer, carry on as a normal window rather than do nothing.
         instance?.Listen(Receive);
         Receive(files);
+        Renderer.WorkerFailed += error => Log.Warning("A render worker was replaced: {Error}", error.GetType().Name);
+        if (files.Length > 0) Renderer.Warm(); // start drawing while the window is still being built
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(_ =>
@@ -41,6 +52,7 @@ public static partial class Program
             new App();
         });
 
+        Renderer.Dispose();
         Log.Information("Closed");
         Log.CloseAndFlush();
         return 0;

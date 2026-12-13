@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Windows.Storage.Pickers;
 using Serilog;
+using VitraPdf.App.Reader;
 using VitraPdf.App.Views;
 using VitraPdf.Core;
 using Windows.ApplicationModel.DataTransfer;
@@ -16,6 +17,7 @@ public sealed partial class MainWindow : Window
 {
     private readonly SettingsStore _store;
     private readonly OpenDocuments _documents = new();
+    private readonly Dictionary<string, ReaderView> _readers = [];
     private readonly HomeView _home;
     private readonly SettingsView _settingsView;
     private readonly PlaceholderView _library, _desk;
@@ -138,7 +140,8 @@ public sealed partial class MainWindow : Window
 
     private void ShowDocument(string path)
     {
-        Page.Content = new DocumentView(path);
+        if (!_readers.TryGetValue(path, out var reader)) _readers.Add(path, reader = new ReaderView(path));
+        Page.Content = reader;
         Rail.SelectedItem = null;
         Title = $"{Path.GetFileName(path)} – VitraPDF";
     }
@@ -173,6 +176,7 @@ public sealed partial class MainWindow : Window
     {
         if (index < 0) return;
         bool wasSelected = Tabs.SelectedIndex == index;
+        if (_readers.Remove((string)((TabViewItem)Tabs.TabItems[index]).Tag, out var reader)) reader.Dispose();
         _documents.Close(index);
         Tabs.TabItems.RemoveAt(index);
         if (Tabs.TabItems.Count == 0) ShowSpace("home");

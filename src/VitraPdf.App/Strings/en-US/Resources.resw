@@ -11,7 +11,6 @@
   <data name="HomeOpen.Content" xml:space="preserve"><value>Open a PDF (Ctrl+O)</value></data>
   <data name="LibraryEmpty" xml:space="preserve"><value>Your library will live here: watched folders, tags and search. It arrives in Phase 8.</value></data>
   <data name="DeskEmpty" xml:space="preserve"><value>The Desk will live here: merge, split and mix documents. It arrives in Phase 6.</value></data>
-  <data name="ViewerLater" xml:space="preserve"><value>Pages will be drawn here from Phase 3.</value></data>
   <data name="FileMissing" xml:space="preserve"><value>This file is no longer there.</value></data>
   <data name="DropCaption" xml:space="preserve"><value>Open in new tab</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
@@ -47,4 +46,30 @@
   <data name="ErrorContinue" xml:space="preserve"><value>Keep going</value></data>
   <data name="ErrorOpenLogs" xml:space="preserve"><value>Open log folder</value></data>
   <data name="ErrorClose" xml:space="preserve"><value>Close VitraPDF</value></data>
+  <data name="ThumbnailsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Page thumbnails</value></data>
+  <data name="ThumbnailsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Page thumbnails (F4)</value></data>
+  <data name="PageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Page number</value></data>
+  <data name="PageBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Go to page (Ctrl+G)</value></data>
+  <data name="ZoomOutButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ZoomOutButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Zoom out (Ctrl+Minus)</value></data>
+  <data name="ZoomInButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomInButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Zoom in (Ctrl+Plus)</value></data>
+  <data name="ZoomButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom level</value></data>
+  <data name="FitWidthItem.Text" xml:space="preserve"><value>Fit width (Ctrl+2)</value></data>
+  <data name="FitPageItem.Text" xml:space="preserve"><value>Fit page (Ctrl+0)</value></data>
+  <data name="ActualSizeItem.Text" xml:space="preserve"><value>Actual size (Ctrl+1)</value></data>
+  <data name="SingleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>One page at a time</value></data>
+  <data name="SingleButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>One page at a time</value></data>
+  <data name="Thumbs.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Page thumbnails</value></data>
+  <data name="PasswordButton.Content" xml:space="preserve"><value>Enter password</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>This document is locked</value></data>
+  <data name="PasswordOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Locked" xml:space="preserve"><value>This document needs a password.</value></data>
+  <data name="WrongPassword" xml:space="preserve"><value>That password did not open the document.</value></data>
+  <data name="CannotOpen" xml:space="preserve"><value>This file could not be opened. It may be damaged or not a PDF.</value></data>
+  <data name="PageName" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Reloaded" xml:space="preserve"><value>The file changed on disk and was loaded again.</value></data>
+  <data name="FileGone" xml:space="preserve"><value>The file has been moved or deleted. What you see is the last version read.</value></data>
+  <data name="ReloadFailed" xml:space="preserve"><value>The file changed on disk but could not be loaded again.</value></data>
 </root>

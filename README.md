@@ -4,7 +4,7 @@
 
 A personal, native Windows 11 PDF reader, manager and editor, with a free-form **Desk** for merging, splitting and mixing many PDFs.
 
-**Status:** Phase 2 complete: the app has its window, tabs, themes and settings, and opens PDFs into tabs. Pages are not drawn until Phase 3. The risky parts were proven in Phase 1 ([results](docs/spikes.md)).
+**Status:** Phase 3 complete: the app opens and shows PDFs, with continuous and single-page views, zoom and thumbnails ([measurements](docs/benchmarks.md)). Search, text selection and links come in Phase 4.
 
 ## Build
 
@@ -27,6 +27,7 @@ If Windows blocks the script, run `powershell -ExecutionPolicy Bypass -File .\bu
 | [Architecture](docs/03-architecture.md) | Tech stack and structure |
 | [Roadmap](docs/04-roadmap.md) | Build phases, step by step |
 | [Decisions and risks](docs/05-decisions-and-risks.md) | What is settled, open or risky |
+| [Measurements](docs/benchmarks.md) | How fast it is, against the targets |
 
 ## Principles
 

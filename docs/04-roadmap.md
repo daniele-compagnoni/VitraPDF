@@ -129,6 +129,7 @@ Small throwaway experiments, before any real code depends on them.
 3. Run the awkward-PDF corpus and fuzz the file handling.
 4. Test install, update and uninstall on a clean machine.
 5. Fix the bug list from your daily use.
+6. Run render workers with restricted rights.
 
 **Done when:** no known crash or data-loss bug.
 **Commit:** `perf: hardening for 1.0`

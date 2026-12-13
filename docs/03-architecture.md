@@ -46,12 +46,13 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 
 **PDFium is not thread-safe**, even across different documents. So:
 
-- Rendering runs in a small pool of **RenderHost worker processes**, which gives real parallelism for thumbnails, search and the visible page.
+- Rendering runs in a small pool of **worker processes**, which gives real parallelism for thumbnails, search and the visible page. A worker is the app's own program started with `--render-worker`; the code is in `VitraPdf.RenderHost`.
 - Bitmaps return through **shared memory**, without copying through a pipe.
 - A malformed PDF can crash only a worker. It restarts and the app stays open.
-- Workers run with restricted rights and memory limits. PDF JavaScript is never executed.
+- PDF JavaScript is never executed. Restricted rights for workers are not done yet (Phase 12).
 - A worker that exceeds its memory budget reopens its document. Error reporting is off in workers and every request has a timeout.
-- The pool starts small and grows only when busy.
+- The pool starts with one, grows to three when work waits, and lets the extra ones exit when idle.
+- A worker holds a file open only while reading it, so other programs can save over it.
 - qpdf also runs outside the app process: it reads untrusted files, and large merges need hundreds of MB.
 
 **Rendering pipeline**
@@ -59,7 +60,9 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Priority queue: visible tiles, then neighbouring pages, then thumbnails. Stale requests are cancelled.
 - Large zoom levels render in tiles.
 - A low-resolution image appears first and is replaced by the sharp one.
-- Memory cache with a fixed budget, disk cache for thumbnails.
+- Memory cache with a fixed budget. A disk cache for thumbnails is not built yet (with the library, Phase 8).
+- The ScrollViewer does scrolling and pinch zoom on the compositor; the app only decides which pages to draw.
+- A running render is not interrupted; only waiting ones are cancelled.
 
 **Desk movement**: while cards or the view move, the compositor drives them from one shared value, and final positions are written back when the gesture ends. Setting positions from the UI thread every frame is too slow.
 
@@ -88,6 +91,7 @@ Desk results are real files in a private workspace folder, which is why they can
 - Logs never contain file names or paths.
 - "Open with" registration is per user and the app never makes itself the default. The MSIX package takes over in Phase 11.
 - Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index; the app project copies them.
+- **Native build trap:** an element declared only in XAML can come back to code as its base type (a `Border` as `FrameworkElement`), so type checks fail silently. Code that needs an element in an item template uses a class of its own. Test with the published build.
 - `VITRAPDF_DATA` moves the data folder, so tests do not touch real settings. In debug builds, `VITRAPDF_CRASH_TEST` = `event`, `async` or `queued` shows the crash screen.
 
 ## 6. Data

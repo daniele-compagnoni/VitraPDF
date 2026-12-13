@@ -15,5 +15,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/VitraPdf.Core.Tests/VitraPdf.Core.Tests.csproj" />
+    <Project Path="tests/VitraPdf.Engine.Tests/VitraPdf.Engine.Tests.csproj" />
   </Folder>
 </Solution>
