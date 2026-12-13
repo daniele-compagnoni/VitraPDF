@@ -7,8 +7,8 @@ Throwaway experiments that answer one question each. Code is in `spikes/`.
 | 1 | Can PDFium render a large PDF in a worker process and return bitmaps through shared memory? | **Yes** |
 | 2 | Can qpdf merge, rotate and edit metadata and outline through its C API? | **Yes**, with our own code for outlines, links and forms |
 | 3 | Can the Desk handle 200 draggable cards and drag one out to Explorer? | **Speed: yes**, if the compositor does the moving. Drag-out: **yes**, tried by hand |
-| 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | Not tested yet |
-| 5 | Does a WinUI window with our libraries build with NativeAOT? | Not tested yet |
+| 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | **Yes** by OpenSSL; check in a PDF reader still to do |
+| 5 | Does a WinUI window with our libraries build with NativeAOT? | **Open**: needs the C++ build tools. ReadyToRun works |
 
 ---
 
@@ -202,3 +202,84 @@ dotnet run --project spikes\desk -c Release -p:Platform=x64 -- --pdf <any.pdf>
 ```
 
 Add `--bench <file>` to run the measurements (about four minutes; keep the window in front).
+
+---
+
+## 4. Certificate signing: yes, with our own writer
+
+**Setup:** three signers on the same files: our own writer (qpdf reads the structure, we append the update, .NET `SignedCms` signs), **SimpleSign** 0.19.0 and **miPDFlib** 1.9.0. Test certificate: self-signed RSA 3072, never added to a trust store. Each result was checked with OpenSSL (shares no code with any signer), PDFium and `qpdf --check`.
+
+### Results
+
+| | Our writer | SimpleSign | miPDFlib |
+|---|---|---|---|
+| Original bytes untouched | Yes | Yes | Yes |
+| Accepted by OpenSSL, changed byte rejected | Yes | Yes | Yes |
+| Second signature keeps the first valid | Yes | Yes | Yes |
+| Cross-reference tables and streams | Both | Both | Both |
+| **Encrypted file** | Refuses (not written yet) | **Damages it** | Correct |
+| Time, 3-page file with document structure | 90 ms | **3.4 s** | 20 ms |
+| Time, 756 pages | 180 ms | 3.7 s | 80 ms |
+| Added to the file | 34 kB | 34 kB | 8 kB |
+
+- Page 1 looked the same after signing in every case.
+- All three produce the PAdES baseline form (`ETSI.CAdES.detached` with the signing-certificate attribute).
+- Our writer also signed with a non-exportable key from the Windows certificate store, and made a visible signature.
+- On the encrypted file, SimpleSign's output has a stream that cannot be decoded and an unreadable signature field. PDFium and OpenSSL still accept it, so checking the signature alone would not catch this.
+- SimpleSign took 11 ms on a tiny form, so its delay depends on the file. The cause was not traced.
+
+### Recommendation
+
+Use **our own writer**, behind an interface. It is about 250 lines ([OwnSigner.cs](../spikes/signing/OwnSigner.cs)) on two things we already depend on. Before Phase 10 it needs encrypted-file support; until then it refuses them.
+
+Both libraries are young and mostly one person's work (SimpleSign created May 2026, miPDFlib October 2026). miPDFlib is the better fallback. Neither library's source was reviewed.
+
+### Still to do
+
+| Check in a PDF reader such as Adobe Acrobat Reader | Result |
+|---|---|
+| Each test file shows its signatures as unmodified (the signer shows as unknown, which is expected) | |
+
+### Not tested
+
+Timestamps, long-term validation, ECDSA keys, smart cards, certification signatures with permissions, signing into an existing empty field, files with damaged structure, and our own signature verification.
+
+### Run it
+
+```powershell
+dotnet run --project spikes\signing -c Release -- <folder>
+```
+
+Needs qpdf from spike 2 and OpenSSL from Git for Windows.
+
+---
+
+## 5. NativeAOT: not answered yet
+
+**Setup:** one WinUI 3 window that shows a page with PDFium, then uses qpdf, `SignedCms`, SQLite with FTS5, Serilog, CommunityToolkit.Mvvm and a Community Toolkit settings card. Self-contained, unpackaged, published three ways.
+
+**NativeAOT did not build:** the linker is missing. It needs the Visual Studio workload *Desktop development with C++*, which is not installed. The code itself built with no AOT compatibility warnings from our side.
+
+### The other two builds
+
+| | Plain (JIT) | ReadyToRun |
+|---|---|---|
+| Start to first page on screen, median of 10 | 304 ms | **212 ms** |
+| First launch right after publishing | 2.2 s | 12.3 s |
+| Private memory | 101 MB | 106 MB |
+| Folder size | 253 MB | 301 MB |
+
+- Every library worked in both builds.
+- The target is a cold start under 1 s. Warm starts are well inside it. The slow first launch is probably antivirus scanning of new unsigned files; this was not confirmed, and a start after a reboot was not measured.
+- About 47 MB of the folder is AI and machine-learning files (ONNX Runtime, DirectML) that come with the full `Microsoft.WindowsAppSDK` package. Referencing only the parts we use should drop them (not tried).
+
+### Trap
+
+Publishing an unpackaged WinUI app leaves out the compiled XAML (`.xbf`) and resource index (`.pri`). The published app crashes on start. A short rule in [aot.csproj](../spikes/aot/aot.csproj) copies them; the real app will need it.
+
+### Run it
+
+```powershell
+dotnet publish spikes\aot -c Release -p:Platform=x64 -p:PublishReadyToRun=true -o <folder>
+<folder>\aot-spike.exe --pdf <any.pdf> --out result.txt
+```

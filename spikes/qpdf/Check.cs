@@ -50,6 +50,16 @@ internal static unsafe partial class Check
         }
     }
 
+    public static int SignatureCount(string path)
+    {
+        var document = Load(path, null);
+        int count = FPDF_GetSignatureCount(document);
+        FPDF_CloseDocument(document);
+        return count;
+    }
+
+    [LibraryImport(Dll)] private static partial int FPDF_GetSignatureCount(nint document);
+
     /// <summary>True if both pages draw the same pixels.</summary>
     public static bool SamePixels(string a, int pageA, string b, int pageB) => Render(a, pageA).AsSpan().SequenceEqual(Render(b, pageB));
 
