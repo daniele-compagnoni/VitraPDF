@@ -1,0 +1,99 @@
+# Architecture
+
+## 1. Stack
+
+| Area | Choice | Why |
+|---|---|---|
+| Language and runtime | C# on **.NET 10 (LTS)** | Fast, maintainable, long support |
+| UI | **WinUI 3**, Windows App SDK (2.7.2 when planned) | The native Windows 11 UI framework |
+| MVVM | CommunityToolkit.Mvvm and Windows Community Toolkit | Source generators, ready settings controls |
+| Canvas drawing | XAML plus Composition layer; Win2D if the spike needs it | GPU-accelerated dragging and zooming |
+| Rendering, text, search, forms, annotations | **PDFium** (`bblanchon.PDFium.Win32`), build without V8 | The engine used by Chrome; permissive licence |
+| Structure: merge, split, rotate, metadata, outline, encryption | **qpdf** native library via P/Invoke | Lossless page operations, full object access |
+| Certificate signing | .NET `SignedCms` + `X509Store`, plus an incremental-update writer | No copyleft dependency |
+| Database | SQLite with FTS5 (`Microsoft.Data.Sqlite`) | Local, fast full-text search |
+| Logging | Serilog, local files only | Diagnosing problems without telemetry |
+| Tests | xUnit, BenchmarkDotNet, UI automation smoke tests | |
+| Packaging | MSIX, plus a portable or installer build for GitHub | Clean install and file associations |
+| Publishing model | NativeAOT if the spike passes, otherwise ReadyToRun | Startup time |
+
+Pin exact versions when Phase 0 starts.
+
+**Avoided on purpose:** iText and MuPDF (AGPL, which would force this project's licence), and paid SDKs.
+
+## 2. Solution layout
+
+```
+VitraPDF/
+  src/
+    VitraPdf.App/            WinUI 3: views, view models, shell integration
+    VitraPdf.Desk/           Desk model and canvas, zones, recipes
+    VitraPdf.Core/           Domain types, operations, undo (no UI, no native code)
+    VitraPdf.Pdfium/         PDFium bindings
+    VitraPdf.Qpdf/           qpdf bindings
+    VitraPdf.RenderHost/     Worker process for rendering
+    VitraPdf.Signing/        Signature creation and checking
+    VitraPdf.Library/        SQLite, indexing, folder watching
+    VitraPdf.ShellExtension/ Explorer context menu
+  tests/
+  docs/
+  assets/
+```
+
+Dependencies point inward to `Core`, so engines can be replaced and logic tested without a window.
+
+## 3. How it stays fast and safe
+
+**PDFium is not thread-safe**, even across different documents. So:
+
+- Rendering runs in a small pool of **RenderHost worker processes**, which gives real parallelism for thumbnails, search and the visible page.
+- Bitmaps return through **shared memory**, without copying through a pipe.
+- A malformed PDF can crash only a worker. It restarts and the app stays open.
+- Workers run with restricted rights and memory limits. PDF JavaScript is never executed.
+
+**Rendering pipeline**
+
+- Priority queue: visible tiles, then neighbouring pages, then thumbnails. Stale requests are cancelled.
+- Large zoom levels render in tiles.
+- A low-resolution image appears first and is replaced by the sharp one.
+- Memory cache with a fixed budget, disk cache for thumbnails.
+
+**Startup**: show the window and first page before loading the library, indexer or Desk.
+
+**Indexing** runs at low priority and pauses on battery saver.
+
+## 4. Documents and saving
+
+- Edits are a list of **operations** on an unchanged source. This gives undo and redo, and fast previews.
+- Saving writes a temporary file, reopens it to check it, then replaces the target in one step.
+- An optional backup of the original is kept when overwriting.
+- Signed documents are only ever changed by **incremental update**. qpdf rewrites whole files, so it is not used on them without a clear warning.
+- Changes made by another program are detected before saving.
+
+Desk results are real files in a private workspace folder, which is why they can be dragged straight into Explorer. Unsaved results survive a restart.
+
+## 5. Data
+
+Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equivalent).
+
+| Table | Holds |
+|---|---|
+| documents | identity, paths, hash, page count, metadata snapshot |
+| reading_state | page, offset, zoom, layout, last opened |
+| bookmarks | personal bookmarks |
+| tags, collections | organisation |
+| page_text (FTS5) | search index |
+| desks, desk_items, zones | Desk layouts |
+| recipes | saved merge and split setups |
+| signatures | saved signature appearances, encrypted with Windows DPAPI |
+
+A document is identified by its PDF ID plus a content fingerprint, with the path as a hint. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.
+
+Settings and library can be exported and imported as a backup.
+
+## 6. Testing
+
+- A corpus of awkward PDFs: huge, broken, encrypted, signed, scanned, forms, right-to-left, mixed page sizes. Personal documents never go into the repository.
+- Round-trip tests: after every operation, reopen the output and check pages, text and metadata.
+- Signatures are checked in at least one other PDF reader.
+- Benchmarks for every speed target, with results recorded per phase.
