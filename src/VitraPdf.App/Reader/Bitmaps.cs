@@ -11,9 +11,11 @@ internal static class Bitmaps
     /// <summary>Width in pixels of thumbnails, which also stand in for a page until it is sharp.</summary>
     public const int ThumbnailWidth = 200;
 
-    public static LruCache<(int Document, int Page, int Width, TileRect Tile), WriteableBitmap> Pages { get; } = new(64 * 1024 * 1024, Size);
+    public static LruCache<(int Document, int Page, int Width, TileRect Tile, int Turn, PageColours Colours), WriteableBitmap> Pages { get; }
+        = new(64 * 1024 * 1024, Size);
 
-    public static LruCache<(int Document, int Page), WriteableBitmap> Thumbnails { get; } = new(16 * 1024 * 1024, Size);
+    public static LruCache<(int Document, int Page, int Turn, PageColours Colours), WriteableBitmap> Thumbnails { get; }
+        = new(16 * 1024 * 1024, Size);
 
     /// <summary>
     /// A bitmap is a tiny .NET object in front of a large native buffer, so the garbage collector
@@ -54,18 +56,21 @@ internal static class Bitmaps
         GC.Collect(2, GCCollectionMode.Forced, blocking: false); // in the background
     }
 
+    /// <param name="size">The page's size before turning.</param>
     /// <returns>Null when the page cannot be drawn.</returns>
     public static async Task<WriteableBitmap?> ThumbnailAsync(DocumentRef document, int page, PageSize size,
-        RenderPriority priority, CancellationToken cancel)
+        RenderPriority priority, CancellationToken cancel, int turn = 0, PageColours colours = PageColours.Original)
     {
-        if (Thumbnails.TryGet((document.Id, page), out var cached)) return cached;
+        var key = (document.Id, page, turn, colours);
+        if (Thumbnails.TryGet(key, out var cached)) return cached;
 
-        int height = Math.Clamp((int)Math.Round(ThumbnailWidth * size.Height / size.Width), 1, 2000);
+        var shown = size.Turned(turn);
+        int height = Math.Clamp((int)Math.Round(ThumbnailWidth * shown.Height / shown.Width), 1, 2000);
         using var rendered = await Program.Renderer.RenderAsync(document, page, ThumbnailWidth, height,
-            new TileRect(0, 0, ThumbnailWidth, height), priority, cancel);
+            new TileRect(0, 0, ThumbnailWidth, height), priority, cancel, turn, colours);
         if (rendered is null) return null;
         var bitmap = From(rendered);
-        Thumbnails.Add((document.Id, page), bitmap);
+        Thumbnails.Add(key, bitmap);
         return bitmap;
     }
 

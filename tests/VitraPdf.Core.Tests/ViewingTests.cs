@@ -47,6 +47,44 @@ public class ViewingTests
     }
 
     [Fact]
+    public void A_book_has_its_cover_alone_on_the_right_and_pages_in_pairs()
+    {
+        var page = new PageSize(600, 750);
+        var book = new DocumentLayout([page, page, page, page], LayoutMode.Book);
+
+        Assert.True(book[0].X > book.Width / 2);
+        Assert.Equal(book[1].Y, book[2].Y);
+        Assert.True(book[1].X + book[1].Width < book.Width / 2);
+        Assert.Equal((1, 2), book.Visible(book[1].Y, book[1].Bottom));
+        Assert.True(book[3].X < book.Width / 2);
+        Assert.Equal(book.Spread(1), book.Spread(2));
+    }
+
+    [Fact]
+    public void Turning_a_point_and_back_gives_the_same_point()
+    {
+        for (int quarters = 0; quarters < 4; quarters++)
+        {
+            var (x, y) = Turn.ToView(0.25f, 0.5f, quarters);
+            Assert.Equal((0.25f, 0.5f), Turn.ToPage(x, y, quarters));
+        }
+        Assert.Equal((0.5f, 0.25f), Turn.ToView(0.25f, 0.5f, 1));
+    }
+
+    [Fact]
+    public void Back_and_forward_retrace_jumps()
+    {
+        var history = new History();
+        history.Leaving(new Place(0, 0));
+        history.Leaving(new Place(5, 0.5));
+
+        Assert.Equal(new Place(5, 0.5), history.Back(new Place(9, 0)));
+        Assert.Equal(new Place(0, 0), history.Back(new Place(5, 0.5)));
+        Assert.Null(history.Back(new Place(0, 0)));
+        Assert.Equal(new Place(5, 0.5), history.Forward(new Place(0, 0)));
+    }
+
+    [Fact]
     public void The_cache_drops_what_was_used_longest_ago()
     {
         var cache = new LruCache<string, int>(10, size => size);

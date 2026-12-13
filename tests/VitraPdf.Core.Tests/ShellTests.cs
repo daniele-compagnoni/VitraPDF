@@ -18,6 +18,19 @@ public sealed class ShellTests : IDisposable
         Assert.Equal(new AppSettings { Theme = ThemeChoice.Dark, UseWindowsAccent = true }, store.Load());
     }
 
+    [Fact]
+    public void Settings_missing_from_an_older_file_keep_their_defaults()
+    {
+        var store = new SettingsStore(_folder);
+        File.WriteAllText(store.FilePath, "{ \"Theme\": \"Dark\" }");
+
+        var settings = store.Load();
+
+        Assert.True(settings.RestoreSession);
+        Assert.True(settings.KeepHistory);
+        Assert.Equal(PageColours.Original, settings.PageColours);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("not json")]

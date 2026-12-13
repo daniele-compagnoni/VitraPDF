@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\VitraPdf.Library\VitraPdf.Library.csproj" />
     <ProjectReference Include="..\..\src\VitraPdf.RenderHost\VitraPdf.RenderHost.csproj" />
   </ItemGroup>
   <ItemGroup>

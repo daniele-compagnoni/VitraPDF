@@ -7,14 +7,14 @@ namespace VitraPdf.App.Views;
 
 public sealed partial class SettingsView : UserControl
 {
-    private AppSettings _settings;
-
-    public SettingsView(AppSettings settings)
+    public SettingsView()
     {
-        _settings = settings;
         InitializeComponent();
+        var settings = Program.Settings;
         ThemeBox.SelectedIndex = (int)settings.Theme;
         AccentSwitch.IsOn = settings.UseWindowsAccent;
+        RestoreSwitch.IsOn = settings.RestoreSession;
+        HistorySwitch.IsOn = settings.KeepHistory;
         VersionText.Text = typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "";
         ShowRegistration();
     }
@@ -23,19 +23,49 @@ public sealed partial class SettingsView : UserControl
 
     public event EventHandler? OpenLogsRequested;
 
+    public event EventHandler? ClearHistoryRequested;
+
     private void Set(AppSettings settings)
     {
-        if (settings == _settings) return;
-        _settings = settings;
-        Changed?.Invoke(this, settings);
+        if (settings != Program.Settings) Changed?.Invoke(this, settings);
     }
 
     private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ThemeBox.SelectedIndex >= 0) Set(_settings with { Theme = (ThemeChoice)ThemeBox.SelectedIndex });
+        if (ThemeBox.SelectedIndex >= 0) Set(Program.Settings with { Theme = (ThemeChoice)ThemeBox.SelectedIndex });
     }
 
-    private void OnAccentToggled(object sender, RoutedEventArgs e) => Set(_settings with { UseWindowsAccent = AccentSwitch.IsOn });
+    private void OnAccentToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { UseWindowsAccent = AccentSwitch.IsOn });
+
+    // RestoreSession and KeepHistory are settable rather than init, so copy before changing them.
+    private void OnRestoreToggled(object sender, RoutedEventArgs e)
+    {
+        var settings = Program.Settings with { };
+        settings.RestoreSession = RestoreSwitch.IsOn;
+        Set(settings);
+    }
+
+    private void OnHistoryToggled(object sender, RoutedEventArgs e)
+    {
+        var settings = Program.Settings with { };
+        settings.KeepHistory = HistorySwitch.IsOn;
+        Set(settings);
+    }
+
+    private async void OnClearHistory(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Title = Strings.Get("ClearTitle"),
+            Content = new TextBlock { Text = Strings.Get("ClearText"), TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = Strings.Get("ClearConfirm"),
+            CloseButtonText = Strings.Get("Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() == ContentDialogResult.Primary) ClearHistoryRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     private void ShowRegistration() =>
         RegisterButton.Content = Strings.Get(FileRegistration.IsRegistered ? "RegisterRemove" : "RegisterAdd");

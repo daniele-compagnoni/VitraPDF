@@ -86,14 +86,13 @@ public sealed partial class ReaderView
         _stamp = stamp;
         var old = _document;
         _document = next;
-        var place = _place;
+        var here = Here();
         ClearElements();
-        _placed = false;
+        ForgetText();
+        (_current, _startDown, _startZoom, _placed) = (here.Page, here.Down, Scroller.ZoomFactor, false);
         Ready(info.Pages);
         Forget(old);
         Tell(InfoBarSeverity.Informational, "Reloaded");
-        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
-            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => Scroller.ChangeView(place.Horizontal, place.Vertical, null, true)));
     }
 
     private void Tell(InfoBarSeverity severity, string text)

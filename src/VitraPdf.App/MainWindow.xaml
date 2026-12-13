@@ -5,9 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="VitraPDF">
 
-    <Grid x:Name="Root" Background="Transparent" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+    <Grid x:Name="Root" Background="Transparent" AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop"
+          KeyboardAcceleratorPlacementMode="Hidden">
         <Grid.RowDefinitions>
-            <RowDefinition Height="48" />
+            <RowDefinition x:Name="TitleRow" Height="48" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <Grid.KeyboardAccelerators>
@@ -15,10 +16,11 @@
             <KeyboardAccelerator Modifiers="Control" Key="W" Invoked="OnCloseKey" />
             <KeyboardAccelerator Modifiers="Control" Key="Tab" Invoked="OnNextTabKey" />
             <KeyboardAccelerator Modifiers="Control,Shift" Key="Tab" Invoked="OnPreviousTabKey" />
+            <KeyboardAccelerator Key="F11" Invoked="OnFullScreenKey" />
         </Grid.KeyboardAccelerators>
 
         <!-- Title bar: the mark, then the tabs, then room to drag the window. -->
-        <Grid>
+        <Grid x:Name="TitleArea">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="48" />
                 <ColumnDefinition Width="*" />
@@ -54,7 +56,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <StackPanel>
+                <StackPanel x:Name="Notices">
                     <InfoBar x:Name="CrashNotice" x:Uid="CrashNotice" Severity="Warning" IsOpen="False">
                         <InfoBar.ActionButton>
                             <Button x:Uid="OpenLogs" Click="OnOpenLogs" />

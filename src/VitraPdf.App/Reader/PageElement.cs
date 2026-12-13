@@ -1,36 +1,44 @@
 using Microsoft.UI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Shapes;
 using Serilog;
 using VitraPdf.Core;
 using VitraPdf.RenderHost;
 using Windows.Foundation;
+using Windows.UI;
 
 namespace VitraPdf.App.Reader;
 
 /// <summary>
-/// One page on screen: white paper, a small preview, then sharp tiles. When the zoom changes,
+/// One page on screen: paper, a small preview, sharp tiles, then highlights. When the zoom changes,
 /// the old tiles stay (stretched) until the new ones are all there.
 /// </summary>
 internal sealed partial class PageElement : Canvas, IDisposable
 {
     private readonly DocumentRef _document;
     private readonly PageSize _size;
+    private readonly int _turn;
+    private readonly PageColours _colours;
     private readonly Image _preview = new() { Stretch = Stretch.Fill };
-    private readonly Canvas _old = new(), _sharp = new();
+    private readonly Canvas _old = new(), _sharp = new(), _marks = new() { IsHitTestVisible = false };
     private readonly HashSet<TileRect> _requested = [];
     private CancellationTokenSource _cancel = new();
+    private InputSystemCursorShape _cursor = InputSystemCursorShape.Arrow;
     private int _width, _height, _arrived;
     private bool _previewRequested;
 
-    public PageElement(DocumentRef document, int page, PageSize size, PageBox box, string name)
+    /// <param name="size">The page's size before turning.</param>
+    public PageElement(DocumentRef document, int page, PageSize size, PageBox box, string name, int turn, PageColours colours)
     {
-        (_document, Page, _size) = (document, page, size);
+        (_document, Page, _size, _turn, _colours) = (document, page, size, turn, colours);
+        Box = box;
         Width = _preview.Width = box.Width;
         Height = _preview.Height = box.Height;
-        Background = new SolidColorBrush(Colors.White); // paper stays white in every theme
+        Background = new SolidColorBrush(Paper(colours));
         UseLayoutRounding = false; // tiles must meet exactly
         SetLeft(this, box.X);
         SetTop(this, box.Y);
@@ -38,15 +46,47 @@ internal sealed partial class PageElement : Canvas, IDisposable
         Children.Add(_preview);
         Children.Add(_old);
         Children.Add(_sharp);
+        Children.Add(_marks);
     }
 
+    private static Color Paper(PageColours colours) => colours switch
+    {
+        PageColours.Sepia => Color.FromArgb(255, 0xF4, 0xEC, 0xD8),
+        PageColours.Night => Color.FromArgb(255, 30, 30, 30),
+        _ => Colors.White, // paper stays white in every theme
+    };
+
     public int Page { get; }
+
+    public PageBox Box { get; }
 
     public event Action<PageElement>? Sharpened;
 
     public bool HasSomething => _preview.Source is not null || _sharp.Children.Count > 0 || _old.Children.Count > 0;
 
     public bool IsSharp => _requested.Count > 0 && _arrived == _requested.Count;
+
+    public void SetCursor(InputSystemCursorShape shape)
+    {
+        if (shape == _cursor) return;
+        _cursor = shape;
+        ProtectedCursor = InputSystemCursor.Create(shape);
+    }
+
+    /// <param name="marks">Areas in the page's own coordinates, before turning.</param>
+    public void SetMarks(IEnumerable<(NormRect Area, Brush Fill)> marks)
+    {
+        _marks.Children.Clear();
+        foreach (var (area, fill) in marks)
+        {
+            var turned = area.Turned(_turn);
+            if (turned.IsEmpty) continue;
+            var mark = new Rectangle { Width = (turned.Right - turned.Left) * Width, Height = (turned.Bottom - turned.Top) * Height, Fill = fill };
+            SetLeft(mark, turned.Left * Width);
+            SetTop(mark, turned.Top * Height);
+            _marks.Children.Add(mark);
+        }
+    }
 
     /// <param name="scale">Pixels per device-independent pixel of the layout: zoom times display scale.</param>
     /// <param name="view">The visible part of this page, in layout units.</param>
@@ -89,13 +129,13 @@ internal sealed partial class PageElement : Canvas, IDisposable
 
     private async Task SharpenAsync(TileRect tile, RenderPriority priority, CancellationToken cancel)
     {
-        var key = (_document.Id, Page, _width, tile);
+        var key = (_document.Id, Page, _width, tile, _turn, _colours);
         int width = _width, height = _height;
         try
         {
             if (!Bitmaps.Pages.TryGet(key, out var bitmap))
             {
-                using var rendered = await Program.Renderer.RenderAsync(_document, Page, width, height, tile, priority, cancel);
+                using var rendered = await Program.Renderer.RenderAsync(_document, Page, width, height, tile, priority, cancel, _turn, _colours);
                 if (rendered is null || cancel.IsCancellationRequested) return;
                 Bitmaps.Pages.Add(key, bitmap = Bitmaps.From(rendered));
             }
@@ -130,7 +170,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
         try
         {
             // Not tied to the zoom: the preview is good at any size.
-            var bitmap = await Bitmaps.ThumbnailAsync(_document, Page, _size, RenderPriority.Preview, _cancel.Token);
+            var bitmap = await Bitmaps.ThumbnailAsync(_document, Page, _size, RenderPriority.Preview, _cancel.Token, _turn, _colours);
             _preview.Source = bitmap;
         }
         catch (OperationCanceledException)

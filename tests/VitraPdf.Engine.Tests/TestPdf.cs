@@ -35,6 +35,45 @@ internal static class TestPdf
         ]);
     }
 
+    /// <summary>
+    /// Two 200 x 200 pages. The first says "Alpha beta" and "gamma beta", links to page two and to a
+    /// web address; the outline is "One" with "Two" nested under it.
+    /// </summary>
+    public static void WriteText(string path)
+    {
+        const string first = "BT /F1 12 Tf 20 160 Td (Alpha beta) Tj 0 -20 Td (gamma beta) Tj ET";
+        const string second = "BT /F1 12 Tf 20 100 Td (Second page) Tj ET";
+        Save(path,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /Outlines 10 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 5 0 R /Resources << /Font << /F1 7 0 R >> >> /Annots [8 0 R 9 0 R] >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> >> >>",
+            $"<< /Length {first.Length} >>\nstream\n{first}\nendstream",
+            $"<< /Length {second.Length} >>\nstream\n{second}\nendstream",
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+            "<< /Type /Annot /Subtype /Link /Rect [20 40 120 60] /Dest [4 0 R /XYZ 0 150 0] >>",
+            "<< /Type /Annot /Subtype /Link /Rect [20 10 120 30] /A << /S /URI /URI (https://example.org/) >> >>",
+            "<< /Type /Outlines /First 11 0 R /Last 11 0 R /Count 2 >>",
+            "<< /Title (One) /Parent 10 0 R /Dest [3 0 R /Fit] /First 12 0 R /Last 12 0 R /Count 1 >>",
+            "<< /Title (Two) /Parent 11 0 R /Dest [4 0 R /Fit] >>",
+        ]);
+    }
+
+    /// <summary>A contents page: <paramref name="pages"/> pages, the first linking to every other one.</summary>
+    public static void WriteContents(string path, int pages)
+    {
+        var objects = new List<string> { "<< /Type /Catalog /Pages 2 0 R >>", "" };
+        var kids = string.Concat(Enumerable.Range(3, pages).Select(number => $"{number} 0 R "));
+        objects[1] = $"<< /Type /Pages /Kids [{kids}] /Count {pages} >>";
+        var links = string.Concat(Enumerable.Range(3 + pages, pages - 1).Select(number => $"{number} 0 R "));
+        for (int page = 0; page < pages; page++)
+            objects.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << >> {(page == 0 ? $"/Annots [{links}]" : "")} >>");
+        for (int target = 1; target < pages; target++)
+            objects.Add($"<< /Type /Annot /Subtype /Link /Rect [0 {target} 100 {target + 1}] /Dest [{3 + target} 0 R /XYZ 0 100 0] >>");
+        Save(path, objects);
+    }
+
     private static void Save(string path, IReadOnlyList<string> objects)
     {
         var file = new StringBuilder("%PDF-1.7\n");

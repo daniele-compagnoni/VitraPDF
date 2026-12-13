@@ -15,7 +15,7 @@ public sealed class PdfOpenException(bool needsPassword, uint code)
 /// The file itself is only held open between a call and <see cref="ReleaseFile"/>,
 /// so other programs can save over it at any other time.
 /// </summary>
-public sealed unsafe class PdfDocument : IDisposable
+public sealed unsafe partial class PdfDocument : IDisposable
 {
     private const int PagesKept = 3;
     private static bool _initialised;
@@ -89,8 +89,10 @@ public sealed unsafe class PdfDocument : IDisposable
     /// Draws part of a page, scaled so the whole page is <paramref name="pageWidth"/> by
     /// <paramref name="pageHeight"/> pixels, into a BGRA buffer of the tile's size.
     /// </summary>
+    /// <param name="turn">Quarter turns clockwise; the width and height are those after turning.</param>
     /// <returns>False when the page cannot be read.</returns>
-    public bool Render(int index, int pageWidth, int pageHeight, TileRect tile, byte* buffer)
+    public bool Render(int index, int pageWidth, int pageHeight, TileRect tile, byte* buffer,
+        int turn = 0, PageColours colours = PageColours.Original)
     {
         var page = LoadPage(index);
         if (page == 0) return false;
@@ -98,10 +100,11 @@ public sealed unsafe class PdfDocument : IDisposable
         var bitmap = Native.FPDFBitmap_CreateEx(tile.Width, tile.Height, Native.Bgra, buffer, tile.Width * 4);
         if (bitmap == 0) return false;
         Native.FPDFBitmap_FillRect(bitmap, 0, 0, tile.Width, tile.Height, 0xFFFFFFFF);
-        Native.FPDF_RenderPageBitmap(bitmap, page, -tile.X, -tile.Y, pageWidth, pageHeight, 0, Native.RenderAnnotations);
+        Native.FPDF_RenderPageBitmap(bitmap, page, -tile.X, -tile.Y, pageWidth, pageHeight, turn, Native.RenderAnnotations);
         if (_form != 0)
-            Native.FPDF_FFLDraw(_form, bitmap, page, -tile.X, -tile.Y, pageWidth, pageHeight, 0, Native.RenderAnnotations);
+            Native.FPDF_FFLDraw(_form, bitmap, page, -tile.X, -tile.Y, pageWidth, pageHeight, turn, Native.RenderAnnotations);
         Native.FPDFBitmap_Destroy(bitmap);
+        Recolour.Apply(new Span<byte>(buffer, tile.Width * tile.Height * 4), colours);
         return true;
     }
 

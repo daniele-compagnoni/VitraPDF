@@ -110,5 +110,137 @@ public sealed class EngineTests : IDisposable
             document, 0, 100, 100, new TileRect(0, 0, 100, 100), RenderPriority.Visible, new CancellationToken(true)));
     }
 
+    /// <summary>Finding where a link goes loads that page, which must not unload the page being read.</summary>
+    [Fact]
+    public async Task A_page_full_of_links_to_other_pages_reads_them_all()
+    {
+        var path = Path.Combine(_folder, "contents.pdf");
+        TestPdf.WriteContents(path, 40);
+
+        var links = await _pool.LinksAsync(DocumentRef.For(path), 0, Cancel);
+
+        Assert.Equal(Enumerable.Range(1, 39), links.Select(link => link.Page));
+        Assert.All(links, link => Assert.Equal(0.5f, link.Top, 0.01f));
+    }
+
+    /// <summary>Prints into a file, so nothing ever reaches a real printer.</summary>
+    [Fact]
+    public async Task Chosen_pages_are_printed_and_a_cancelled_job_leaves_nothing()
+    {
+        const string printer = "Microsoft Print to PDF";
+        Assert.SkipUnless(Printers.All().Contains(printer), "This PC has no " + printer);
+        var path = Path.Combine(_folder, "text.pdf");
+        TestPdf.WriteText(path);
+        var printed = Path.Combine(_folder, "printed.pdf");
+
+        using (var worker = _pool.StartDedicated())
+        {
+            Assert.Equal(PrintStatus.Ok, worker.PrintStart(DocumentRef.For(path), printer, null, "test", printed));
+            Assert.True(worker.PrintPage(1, PrintScale.Fit));
+            Assert.True(worker.PrintPage(0, PrintScale.ActualSize));
+            Assert.False(worker.PrintPage(5, PrintScale.Fit));
+            Assert.True(worker.PrintEnd(finish: true));
+
+            Assert.Equal(PrintStatus.Ok, worker.PrintStart(DocumentRef.For(path), printer, null, "cancelled", Path.Combine(_folder, "cancelled.pdf")));
+            worker.PrintPage(0, PrintScale.Fit);
+            worker.PrintEnd(finish: false);
+        }
+
+        // The spooler writes the file after the job is handed over.
+        for (int i = 0; i < 100 && !Ready(printed); i++) await Task.Delay(100, Cancel);
+        var copy = DocumentRef.For(printed);
+        Assert.Equal(2, (await _pool.OpenAsync(copy, Cancel)).Pages.Count);
+        // The driver turns letters into shapes, so look at where the ink is. The second source page was
+        // asked for first: its one line is halfway down. The first page's two lines are near its top.
+        Assert.Equal(0.5, await InkHeight(copy, 0), 0.05);
+        Assert.InRange(await InkHeight(copy, 1), 0.38, 0.48);
+        Assert.False(File.Exists(Path.Combine(_folder, "cancelled.pdf")) && new FileInfo(Path.Combine(_folder, "cancelled.pdf")).Length > 0);
+
+        static bool Ready(string file) => File.Exists(file) && new FileInfo(file).Length > 0 && File.ReadAllText(file).TrimEnd().EndsWith("%%EOF");
+    }
+
+    /// <summary>How far down the page the middle of everything drawn on it is, from 0 to 1.</summary>
+    private async Task<double> InkHeight(DocumentRef document, int page)
+    {
+        const int width = 200, height = 280;
+        using var bitmap = await _pool.RenderAsync(document, page, width, height, new TileRect(0, 0, width, height), RenderPriority.Visible, Cancel);
+        int first = -1, last = -1;
+        for (int row = 0; row < height; row++)
+            for (int column = 0; column < width; column++)
+                if (bitmap!.Pixels[(row * width + column) * 4] < 200)
+                {
+                    if (first < 0) first = row;
+                    last = row;
+                }
+        Assert.True(first >= 0, "The page is blank.");
+        return (first + last) / 2.0 / height;
+    }
+
+    private DocumentRef TextPdf()
+    {
+        var path = Path.Combine(_folder, "text.pdf");
+        TestPdf.WriteText(path);
+        return DocumentRef.For(path);
+    }
+
+    [Fact]
+    public async Task Characters_come_with_their_places()
+    {
+        var text = await _pool.TextAsync(TextPdf(), 0, Cancel);
+
+        Assert.StartsWith("Alpha beta", text.Substring(0, text.Count - 1));
+        Assert.Contains("gamma beta", text.Substring(0, text.Count - 1));
+        // "Alpha" is written 40 points from the top of a 200 point page, 20 from the left.
+        var index = text.CharAt(0.11f, 0.19f);
+        Assert.Equal((0, 4), text.WordAt(index));
+        Assert.Equal("Alpha", text.Substring(0, 4));
+        Assert.Equal(2, text.Lines(0, text.Count - 1).Count);
+    }
+
+    [Fact]
+    public async Task Search_finds_every_match_with_its_area()
+    {
+        var document = TextPdf();
+
+        var hits = await _pool.SearchAsync(document, "BETA", matchCase: false, wholeWord: false, 0, 2, 100, Cancel);
+
+        Assert.Equal(2, hits.Count);
+        Assert.All(hits, h => Assert.Equal(0, h.Page));
+        Assert.True(hits[0].Areas[0].Top < hits[1].Areas[0].Top);
+        Assert.Contains("Alpha beta", hits[0].Snippet);
+        Assert.Empty(await _pool.SearchAsync(document, "BETA", matchCase: true, wholeWord: false, 0, 2, 100, Cancel));
+        Assert.Single(await _pool.SearchAsync(document, "beta", matchCase: false, wholeWord: false, 0, 2, 1, Cancel));
+    }
+
+    [Fact]
+    public async Task Links_and_outline_point_at_pages()
+    {
+        var document = TextPdf();
+
+        var links = await _pool.LinksAsync(document, 0, Cancel);
+        var outline = await _pool.OutlineAsync(document, Cancel);
+
+        Assert.Equal(2, links.Count);
+        Assert.Equal((1, 0.25f), (links[0].Page, links[0].Top));
+        Assert.Equal(0.7f, links[0].Area.Top, 3);
+        Assert.Equal("https://example.org/", links[1].Uri);
+        Assert.Equal([new OutlineEntry("One", 0, 0, 0), new OutlineEntry("Two", 1, 1, 0)], outline);
+    }
+
+    [Fact]
+    public async Task A_page_can_be_turned_and_recoloured()
+    {
+        var document = Pdf("turn.pdf", (200, 100)); // the black square is top left
+        var tile = new TileRect(0, 0, 100, 200);
+
+        using var turned = await _pool.RenderAsync(document, 0, 100, 200, tile, RenderPriority.Visible, Cancel, turn: 1);
+        Assert.Equal(0, Blue(turned!, 75, 25));    // now top right
+        Assert.Equal(255, Blue(turned!, 25, 25));
+
+        using var night = await _pool.RenderAsync(document, 0, 100, 200, tile, RenderPriority.Visible, Cancel, turn: 1, colours: PageColours.Night);
+        Assert.Equal(220, Blue(night!, 75, 25));   // black ink becomes light
+        Assert.Equal(30, Blue(night!, 25, 25));    // white paper becomes dark
+    }
+
     private static byte Blue(RenderedBitmap bitmap, int x, int y) => bitmap.Pixels[(y * bitmap.Width + x) * 4];
 }

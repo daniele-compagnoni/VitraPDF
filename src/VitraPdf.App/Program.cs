@@ -4,6 +4,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Serilog;
 using VitraPdf.Core;
+using VitraPdf.Library;
 using VitraPdf.RenderHost;
 
 namespace VitraPdf.App;
@@ -20,6 +21,30 @@ public static partial class Program
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VitraPDF");
 
     internal static string LogFolder => Path.Combine(DataFolder, "logs");
+
+    internal static SettingsStore SettingsFile { get; } = new(DataFolder);
+
+    /// <summary>The settings in force. Change them through the window, which saves them.</summary>
+    internal static AppSettings Settings { get; set; } = new();
+
+    private static readonly Lazy<LibraryStore?> Store = new(() =>
+    {
+        try
+        {
+            return new LibraryStore(DataFolder);
+        }
+        catch (Exception error)
+        {
+            // Reading still works without it; positions and bookmarks do not.
+            Log.Error("The library could not be opened: {Error}", error.GetType().Name);
+            return null;
+        }
+    });
+
+    internal static LibraryStore? Library => Store.Value;
+
+    /// <summary>Whether files are waiting to be opened from the command line.</summary>
+    internal static bool HasFiles { get; private set; }
 
     /// <summary>Starting the program with this argument makes it a render worker instead of the app.</summary>
     private const string WorkerArgument = "--render-worker";
@@ -43,7 +68,10 @@ public static partial class Program
         instance?.Listen(Receive);
         Receive(files);
         Renderer.WorkerFailed += error => Log.Warning("A render worker was replaced: {Error}", error.GetType().Name);
-        if (files.Length > 0) Renderer.Warm(); // start drawing while the window is still being built
+        Settings = SettingsFile.Load();
+        HasFiles = files.Length > 0;
+        if (HasFiles) Renderer.Warm(); // start drawing while the window is still being built
+        _ = Task.Run(() => Library); // the window asks for last time's tabs as it opens
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(_ =>
@@ -52,7 +80,9 @@ public static partial class Program
             new App();
         });
 
+        Reader.PrintJobs.Wait();
         Renderer.Dispose();
+        if (Store.IsValueCreated) Store.Value?.Dispose();
         Log.Information("Closed");
         Log.CloseAndFlush();
         return 0;

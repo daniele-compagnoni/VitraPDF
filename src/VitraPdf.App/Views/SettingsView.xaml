@@ -28,8 +28,17 @@
             <toolkit:SettingsCard x:Uid="SettingsDefault">
                 <Button x:Name="DefaultButton" x:Uid="DefaultButton" Click="OnChooseDefault" />
             </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SettingsRestore">
+                <ToggleSwitch x:Name="RestoreSwitch" x:Uid="RestoreSwitch" Toggled="OnRestoreToggled" />
+            </toolkit:SettingsCard>
 
             <TextBlock x:Uid="SettingsPrivacy" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <toolkit:SettingsCard x:Uid="SettingsHistory">
+                <ToggleSwitch x:Name="HistorySwitch" x:Uid="HistorySwitch" Toggled="OnHistoryToggled" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SettingsClear">
+                <Button x:Name="ClearButton" x:Uid="ClearButton" Click="OnClearHistory" />
+            </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="SettingsLogs">
                 <Button x:Uid="OpenLogs" Click="OnOpenLogs" />
             </toolkit:SettingsCard>

@@ -1,0 +1,270 @@
+using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Serilog;
+using VitraPdf.Core;
+using VitraPdf.Library;
+using VitraPdf.RenderHost;
+using Windows.UI;
+
+namespace VitraPdf.App.Reader;
+
+/// <summary>The side panel: thumbnails, outline, bookmarks and search results.</summary>
+public sealed partial class ReaderView
+{
+    private readonly Dictionary<Image, CancellationTokenSource> _thumbnailRequests = [];
+    private readonly HashSet<int> _openEntries = [];
+    private IReadOnlyList<OutlineEntry>? _outline;
+
+    private static readonly (string Name, Color Colour)[] BookmarkColours =
+    [
+        ("", Colors.Transparent),
+        ("Red", Color.FromArgb(255, 0xD1, 0x43, 0x3A)),
+        ("Amber", Color.FromArgb(255, 0xD9, 0x9A, 0x1E)),
+        ("Green", Color.FromArgb(255, 0x3E, 0x8E, 0x5A)),
+        ("Blue", Color.FromArgb(255, 0x3F, 0x6F, 0xC4)),
+    ];
+
+    private void OnPanelClick(object sender, RoutedEventArgs e) => ShowPanel(PanelButton.IsChecked == true);
+
+    private void TogglePanel() => ShowPanel(PanelButton.IsChecked != true);
+
+    private void ShowPanel(bool show)
+    {
+        PanelButton.IsChecked = show;
+        SidePanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        // Resize the pages now, so that a scroll asked for next is worked out for the new width.
+        Scroller.UpdateLayout();
+        FillPanel();
+    }
+
+    private void OnPanelTab(SelectorBar sender, SelectorBarSelectionChangedEventArgs args) => FillPanel();
+
+    /// <summary>Fills whichever list is in front.</summary>
+    private void FillPanel()
+    {
+        if (Thumbs is null || PanelEmpty is null) return; // still being built
+        var tab = PanelTabs.SelectedItem;
+        bool pages = tab == PagesTab, outline = tab == OutlineTab, marks = tab == MarksTab, results = tab == ResultsTab;
+        Thumbs.Visibility = pages ? Visibility.Visible : Visibility.Collapsed;
+        OutlineList.Visibility = outline ? Visibility.Visible : Visibility.Collapsed;
+        MarksList.Visibility = marks ? Visibility.Visible : Visibility.Collapsed;
+        ResultsList.Visibility = results ? Visibility.Visible : Visibility.Collapsed;
+        PanelEmpty.Visibility = Visibility.Collapsed;
+        Thumbs.Items.Clear();
+        if (SidePanel.Visibility != Visibility.Visible || _pages.Count == 0) return;
+
+        if (pages)
+        {
+            for (int i = 0; i < _pages.Count; i++) Thumbs.Items.Add(i); // only visible rows get controls
+            SelectThumbnail();
+        }
+        else if (outline) ShowOutline();
+        else if (marks) ShowBookmarks();
+        else if (_hits.Count == 0) Empty("NoResults");
+    }
+
+    private void Empty(string text)
+    {
+        PanelEmpty.Text = Strings.Get(text);
+        PanelEmpty.Visibility = Visibility.Visible;
+    }
+
+    // ---- thumbnails ----
+
+    private void SelectThumbnail()
+    {
+        if (Thumbs.Items.Count <= _current) return;
+        Thumbs.SelectedIndex = _current;
+        Thumbs.ScrollIntoView(Thumbs.SelectedItem);
+    }
+
+    private void OnThumbnailClick(object sender, ItemClickEventArgs e) => GoTo((int)e.ClickedItem);
+
+    private async void OnThumbnailContainer(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.ItemContainer.ContentTemplateRoot is not PageThumbnail row) return;
+        var image = row.Image;
+        if (_thumbnailRequests.Remove(image, out var old)) old.Cancel();
+        image.Source = null;
+        if (args.InRecycleQueue || args.Item is not int page || page >= _pages.Count) return;
+
+        var size = _pages[page].Turned(_turn);
+        row.Show(page + 1, size.Height / size.Width);
+        AutomationProperties.SetName(args.ItemContainer, string.Format(Strings.Get("PageName"), page + 1));
+
+        var cancel = new CancellationTokenSource();
+        _thumbnailRequests[image] = cancel;
+        try
+        {
+            var bitmap = await Bitmaps.ThumbnailAsync(_document, page, _pages[page], RenderPriority.Thumbnail, cancel.Token, _turn, _colours);
+            if (!cancel.IsCancellationRequested) image.Source = bitmap;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception error)
+        {
+            Log.Warning("A thumbnail could not be rendered: {Error}", error.GetType().Name);
+        }
+    }
+
+    // ---- the document's outline ----
+
+    private async void ShowOutline()
+    {
+        OutlineList.Items.Clear();
+        var document = _document;
+        var outline = _outline ??= await Program.Renderer.OutlineAsync(document);
+        if (_disposed || document != _document || PanelTabs.SelectedItem != OutlineTab) return;
+        if (outline.Count == 0)
+        {
+            Empty("NoOutline");
+            return;
+        }
+        ListOutline();
+    }
+
+    /// <summary>Lists the entries whose parents are open.</summary>
+    private void ListOutline()
+    {
+        OutlineList.Items.Clear();
+        var outline = _outline!;
+        int closedBelow = int.MaxValue;
+        for (int i = 0; i < outline.Count; i++)
+        {
+            var entry = outline[i];
+            if (entry.Depth > closedBelow) continue;
+            bool parent = i + 1 < outline.Count && outline[i + 1].Depth > entry.Depth;
+            bool open = _openEntries.Contains(i);
+            closedBelow = parent && !open ? entry.Depth : int.MaxValue;
+
+            var row = new PanelRow(entry.Title, indent: entry.Depth) { Item = entry };
+            int index = i;
+            var chevron = new Button
+            {
+                Content = new FontIcon { Glyph = open ? "\uE70D" : "\uE76C", FontSize = 10 },
+                Background = new SolidColorBrush(Colors.Transparent),
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(6, 4, 6, 4),
+                VerticalAlignment = VerticalAlignment.Top,
+                Opacity = parent ? 1 : 0,
+                IsEnabled = parent,
+            };
+            AutomationProperties.SetName(chevron, Strings.Get(open ? "Collapse" : "Expand"));
+            // On an entry with nothing under it, the button only keeps the text lined up.
+            if (!parent) AutomationProperties.SetAccessibilityView(chevron, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+            chevron.Click += (_, _) =>
+            {
+                if (!_openEntries.Remove(index)) _openEntries.Add(index);
+                ListOutline();
+            };
+            row.Lead(chevron);
+            OutlineList.Items.Add(row);
+        }
+    }
+
+    private void OnOutlineClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is PanelRow { Item: OutlineEntry { Page: >= 0 } entry }) JumpInto(entry.Page, entry.Top);
+    }
+
+    /// <summary>Jumps to a height on a page given as a fraction of the unturned page.</summary>
+    private void JumpInto(int page, float top) =>
+        Jump(new Place(page, new NormRect(0, top, 0, top).Turned(_turn).Top is var turned && (_turn & 1) == 0 ? turned : 0));
+
+    // ---- personal bookmarks ----
+
+    private void ShowBookmarks()
+    {
+        MarksList.Items.Clear();
+        if (_record == 0 || Program.Library is not { } library) return;
+        var bookmarks = library.Bookmarks(_record);
+        if (bookmarks.Count == 0) Empty("NoBookmarks");
+        else PanelEmpty.Visibility = Visibility.Collapsed;
+
+        foreach (var bookmark in bookmarks)
+        {
+            var pageName = string.Format(Strings.Get("PageName"), bookmark.Page + 1);
+            // An unrenamed bookmark is already called by its page.
+            var detail = string.Join(" · ", new[] { bookmark.Name == pageName ? "" : pageName, bookmark.Note }.Where(part => part.Length > 0));
+            var row = new PanelRow(bookmark.Name, detail.Length > 0 ? detail : null) { Item = bookmark };
+            row.Lead(new Ellipse
+            {
+                Width = 8,
+                Height = 8,
+                Margin = new Thickness(0, 6, 8, 0),
+                VerticalAlignment = VerticalAlignment.Top,
+                Fill = new SolidColorBrush(BookmarkColours.FirstOrDefault(c => c.Name == bookmark.Colour).Colour),
+            });
+
+            var menu = new MenuFlyout();
+            var edit = new MenuFlyoutItem { Text = Strings.Get("BookmarkEdit") };
+            edit.Click += (_, _) => EditBookmark(bookmark);
+            var delete = new MenuFlyoutItem { Text = Strings.Get("BookmarkDelete") };
+            delete.Click += (_, _) =>
+            {
+                Guard(() => library.RemoveBookmark(bookmark.Id));
+                ShowBookmarks();
+            };
+            menu.Items.Add(edit);
+            menu.Items.Add(delete);
+            row.ContextFlyout = menu;
+            MarksList.Items.Add(row);
+        }
+    }
+
+    private void OnBookmarkClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is PanelRow { Item: Bookmark bookmark }) Jump(new Place(bookmark.Page, bookmark.Down));
+    }
+
+    private void OnBookmarkButton(object sender, RoutedEventArgs e) => AddBookmark();
+
+    private void AddBookmark()
+    {
+        if (_record == 0 || _layout is null || Program.Library is not { } library) return;
+        var here = Here();
+        Guard(() => library.AddBookmark(_record, _current, here.Page == _current ? here.Down : 0,
+            string.Format(Strings.Get("PageName"), _current + 1)));
+        PanelTabs.SelectedItem = MarksTab;
+        ShowPanel(true);
+    }
+
+    private async void EditBookmark(Bookmark bookmark)
+    {
+        var name = new TextBox { Header = Strings.Get("BookmarkName"), Text = bookmark.Name };
+        var colour = new ComboBox { Header = Strings.Get("BookmarkColour"), HorizontalAlignment = HorizontalAlignment.Stretch };
+        foreach (var (key, _) in BookmarkColours) colour.Items.Add(Strings.Get("Colour" + key));
+        colour.SelectedIndex = Math.Max(Array.FindIndex(BookmarkColours, c => c.Name == bookmark.Colour), 0);
+        var note = new TextBox { Header = Strings.Get("BookmarkNote"), Text = bookmark.Note, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 96 };
+        var fields = new StackPanel { Spacing = 8 };
+        fields.Children.Add(name);
+        fields.Children.Add(colour);
+        fields.Children.Add(note);
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Title = Strings.Get("BookmarkEdit"),
+            Content = fields,
+            PrimaryButtonText = Strings.Get("Save"),
+            CloseButtonText = Strings.Get("Cancel"),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || Program.Library is not { } library) return;
+
+        var changed = bookmark with
+        {
+            Name = name.Text.Trim().Length > 0 ? name.Text.Trim() : bookmark.Name,
+            Colour = BookmarkColours[Math.Max(colour.SelectedIndex, 0)].Name,
+            Note = note.Text.Trim().ReplaceLineEndings(" "),
+        };
+        Guard(() => library.UpdateBookmark(changed));
+        ShowBookmarks();
+    }
+}

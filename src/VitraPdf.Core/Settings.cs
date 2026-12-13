@@ -16,7 +16,14 @@ public sealed record AppSettings
 
     /// <summary>Use the Windows accent colour in place of the VitraPDF ink.</summary>
     public bool UseWindowsAccent { get; init; }
-}
+
+    // These default to on. They have setters because the generated JSON reader
+    // gives a missing init-only property false, whatever its initialiser says.
+    public bool RestoreSession { get; set; } = true;
+
+    public bool KeepHistory { get; set; } = true;
+
+    public PageColours PageColours { get; init; }}
 
 /// <summary>Settings as a small JSON file. A missing or damaged file gives the defaults.</summary>
 public sealed class SettingsStore(string folder)

@@ -18,11 +18,9 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        var store = new SettingsStore(Program.DataFolder);
-        var settings = store.Load();
-        ApplyAccent(settings.UseWindowsAccent);
+        ApplyAccent(Program.Settings.UseWindowsAccent);
 
-        _window = new MainWindow(store, settings);
+        _window = new MainWindow(Program.HasFiles);
         _window.Activate();
 
         Program.Deliver(files => Post(_window.DispatcherQueue, () => _window.OpenFromOutside(files)));
@@ -52,7 +50,7 @@ public partial class App : Application
     /// Queues work for the UI thread. Use this rather than TryEnqueue: an error thrown from a bare
     /// queued callback ends the process at once, with no log and no crash screen.
     /// </summary>
-    internal void Post(DispatcherQueue queue, Action work) => queue.TryEnqueue(() =>
+    internal void Post(DispatcherQueue queue, Action work, DispatcherQueuePriority priority = DispatcherQueuePriority.Normal) => queue.TryEnqueue(priority, () =>
     {
         try
         {

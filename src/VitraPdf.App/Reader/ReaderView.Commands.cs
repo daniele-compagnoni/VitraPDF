@@ -1,0 +1,155 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using VitraPdf.Core;
+using Windows.System;
+
+namespace VitraPdf.App.Reader;
+
+/// <summary>The view menu, history buttons and keyboard shortcuts.</summary>
+public sealed partial class ReaderView
+{
+    private readonly History _history = new();
+
+    private void AddShortcuts()
+    {
+        void Add(VirtualKey key, VirtualKeyModifiers modifiers, Action action)
+        {
+            var shortcut = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
+            shortcut.Invoked += (_, args) =>
+            {
+                args.Handled = true;
+                action();
+            };
+            KeyboardAccelerators.Add(shortcut);
+        }
+
+        // Without this, hovering anywhere over the reader shows a tooltip naming a shortcut.
+        KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
+
+        const VirtualKeyModifiers ctrl = VirtualKeyModifiers.Control, shift = VirtualKeyModifiers.Shift,
+            alt = VirtualKeyModifiers.Menu, none = VirtualKeyModifiers.None;
+        Add(VirtualKey.F4, none, TogglePanel);
+        Add(VirtualKey.G, ctrl, () => { PageBox.Focus(FocusState.Keyboard); PageBox.SelectAll(); });
+        Add(VirtualKey.Number0, ctrl, () => UseFit(Fit.Page));
+        Add(VirtualKey.Number1, ctrl, () => ZoomByHand(1));
+        Add(VirtualKey.Number2, ctrl, () => UseFit(Fit.Width));
+        Add(VirtualKey.Add, ctrl, () => ZoomByHand(Zoom.In(Scroller.ZoomFactor)));
+        Add(VirtualKey.Subtract, ctrl, () => ZoomByHand(Zoom.Out(Scroller.ZoomFactor)));
+        Add(VirtualKey.Left, alt, GoBack);
+        Add(VirtualKey.Right, alt, GoForward);
+        Add(VirtualKey.R, ctrl, () => Rotate(1));
+        Add(VirtualKey.R, ctrl | shift, () => Rotate(3));
+        Add(VirtualKey.F, ctrl, OpenSearch);
+        Add(VirtualKey.F3, none, () => StepHit(1));
+        Add(VirtualKey.F3, shift, () => StepHit(-1));
+        Add(VirtualKey.D, ctrl, AddBookmark);
+        Add(VirtualKey.P, ctrl, Print);
+        Add(VirtualKey.C, ctrl, CopySelection);
+        Add(VirtualKey.A, ctrl, SelectPage);
+        Add(VirtualKey.Escape, none, Escape);
+    }
+
+    /// <summary>Escape undoes the most recent layer: search, then selection, then full screen.</summary>
+    private void Escape()
+    {
+        if (SearchBar.Visibility == Visibility.Visible) CloseSearch();
+        else if (HasSelection) ClearSelection();
+        else if (Toolbar.Visibility == Visibility.Collapsed) FullScreenRequested?.Invoke();
+    }
+
+    /// <summary>Full screen leaves only the pages.</summary>
+    internal void SetImmersive(bool immersive)
+    {
+        Toolbar.Visibility = immersive ? Visibility.Collapsed : Visibility.Visible;
+        SidePanel.Visibility = !immersive && PanelButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (immersive) CloseSearch();
+    }
+
+    private void ShowChoices()
+    {
+        ContinuousItem.IsChecked = _mode == LayoutMode.Continuous;
+        SingleItem.IsChecked = _mode == LayoutMode.Single;
+        TwoItem.IsChecked = _mode == LayoutMode.TwoPages;
+        BookItem.IsChecked = _mode == LayoutMode.Book;
+        OriginalItem.IsChecked = _colours == PageColours.Original;
+        SepiaItem.IsChecked = _colours == PageColours.Sepia;
+        NightItem.IsChecked = _colours == PageColours.Night;
+    }
+
+    private void OnLayoutItem(object sender, RoutedEventArgs e)
+    {
+        var mode = SingleItem.IsChecked ? LayoutMode.Single
+            : TwoItem.IsChecked ? LayoutMode.TwoPages
+            : BookItem.IsChecked ? LayoutMode.Book
+            : LayoutMode.Continuous;
+        if (mode == _mode) return;
+        var here = Here();
+        _mode = mode;
+        Rearrange(here);
+    }
+
+    private void Rotate(int quarters)
+    {
+        if (_layout is null) return;
+        var here = Here();
+        _turn = (_turn + quarters) & 3;
+        Rearrange(here with { Down = 0 });
+        FillPanel();
+    }
+
+    private void OnRotateRight(object sender, RoutedEventArgs e) => Rotate(1);
+
+    private void OnRotateLeft(object sender, RoutedEventArgs e) => Rotate(3);
+
+    private void Rearrange(Place keep)
+    {
+        if (_layout is null) return;
+        _current = keep.Page;
+        _startDown = keep.Down;
+        _startZoom = Scroller.ZoomFactor;
+        Arrange();
+        Later(Place);
+        SaveSoon();
+    }
+
+    private void OnColoursItem(object sender, RoutedEventArgs e)
+    {
+        var colours = SepiaItem.IsChecked ? PageColours.Sepia : NightItem.IsChecked ? PageColours.Night : PageColours.Original;
+        if (colours != _colours) ColoursChanged?.Invoke(colours);
+    }
+
+    internal void SetColours(PageColours colours)
+    {
+        if (colours == _colours) return;
+        _colours = colours;
+        ShowChoices();
+        if (_layout is null) return;
+        ClearElements();
+        FillPanel();
+        Update(settled: true);
+    }
+
+    private void OnFullScreenItem(object sender, RoutedEventArgs e) => FullScreenRequested?.Invoke();
+
+    private void GoBack()
+    {
+        if (_history.Back(Here()) is { } place) Show(place);
+        ShowHistory();
+    }
+
+    private void GoForward()
+    {
+        if (_history.Forward(Here()) is { } place) Show(place);
+        ShowHistory();
+    }
+
+    private void OnBack(object sender, RoutedEventArgs e) => GoBack();
+
+    private void OnForward(object sender, RoutedEventArgs e) => GoForward();
+
+    private void ShowHistory()
+    {
+        BackButton.IsEnabled = _history.CanGoBack;
+        ForwardButton.IsEnabled = _history.CanGoForward;
+    }
+}

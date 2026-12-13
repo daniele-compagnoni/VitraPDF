@@ -85,7 +85,7 @@ public sealed partial class ReaderView
             foreach (var page in pages)
             {
                 var clock = Stopwatch.StartNew();
-                GoTo(page);
+                Show(new VitraPdf.Core.Place(page, 0));
                 while (clock.Elapsed.TotalSeconds < 5)
                 {
                     await Task.Delay(1);

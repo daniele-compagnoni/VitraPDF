@@ -34,6 +34,7 @@ public static unsafe partial class Worker
         var reader = new BinaryReader(input);
         var writer = new BinaryWriter(output);
         var documents = new Dictionary<int, PdfDocument>();
+        PrintSession? print = null;
         try
         {
             while (true)
@@ -48,7 +49,35 @@ public static unsafe partial class Worker
                         Info(reader.ReadDocumentRef(), documents, writer);
                         break;
                     case Command.Render:
-                        Render(reader, documents, writer, shared, view.Capacity, ownProcess);
+                        Render(reader, documents, writer, shared, view.Capacity);
+                        break;
+                    case Command.Text:
+                        Text(reader, documents, writer);
+                        break;
+                    case Command.Search:
+                        Search(reader, documents, writer);
+                        break;
+                    case Command.Links:
+                        Links(reader, documents, writer);
+                        break;
+                    case Command.Outline:
+                        Outline(reader, documents, writer);
+                        break;
+                    case Command.PrintStart:
+                        print?.Dispose();
+                        print = StartPrint(reader, writer);
+                        break;
+                    case Command.PrintPage:
+                        int page = reader.ReadInt32();
+                        var scale = (PrintScale)reader.ReadByte();
+                        writer.Write(print?.Page(page, scale) ?? false);
+                        break;
+                    case Command.PrintEnd:
+                        // Without Finish, disposing cancels the job.
+                        bool finish = reader.ReadBoolean();
+                        writer.Write(finish && (print?.Finish() ?? false));
+                        print?.Dispose();
+                        print = null;
                         break;
                     case Command.Close:
                         if (documents.Remove(reader.ReadInt32(), out var closed)) closed.Dispose();
@@ -61,15 +90,38 @@ public static unsafe partial class Worker
                         return;
                 }
 
+                // Reopening costs under a millisecond and returns the memory.
+                if (ownProcess && PrivateBytes() > MemoryBudget)
+                {
+                    foreach (var document in documents.Values) document.Dispose();
+                    documents.Clear();
+                    print?.Trim();
+                }
                 foreach (var document in documents.Values) document.ReleaseFile();
+                print?.ReleaseFile();
                 writer.Flush();
             }
         }
         finally
         {
+            print?.Dispose();
             foreach (var document in documents.Values) document.Dispose();
             view.SafeMemoryMappedViewHandle.ReleasePointer();
         }
+    }
+
+    private static PrintSession? StartPrint(BinaryReader reader, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        var printer = reader.ReadString();
+        var settings = reader.ReadBytes(reader.ReadInt32());
+        var title = reader.ReadString();
+        var output = reader.ReadString();
+
+        var (session, status) = PrintSession.Start(reference, printer, settings.Length > 0 ? settings : null,
+            title, output.Length > 0 ? output : null);
+        writer.Write((byte)status);
+        return session;
     }
 
     private static PdfDocument Get(DocumentRef reference, Dictionary<int, PdfDocument> documents)
@@ -98,6 +150,7 @@ public static unsafe partial class Worker
         }
 
         writer.Write((byte)OpenStatus.Ok);
+        writer.Write(document.MayPrint);
         writer.Write(document.PageCount);
         for (int i = 0; i < document.PageCount; i++)
         {
@@ -108,26 +161,100 @@ public static unsafe partial class Worker
     }
 
     private static void Render(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer,
-        byte* shared, long capacity, bool ownProcess)
+        byte* shared, long capacity)
     {
         var reference = reader.ReadDocumentRef();
         int page = reader.ReadInt32(), width = reader.ReadInt32(), height = reader.ReadInt32();
         var tile = new TileRect(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
+        int turn = reader.ReadByte();
+        var colours = (PageColours)reader.ReadByte();
 
         bool drawn = false;
         try
         {
             if (tile.Width > 0 && tile.Height > 0 && (long)tile.Width * tile.Height * 4 <= capacity)
-                drawn = Get(reference, documents).Render(page, width, height, tile, shared);
+                drawn = Get(reference, documents).Render(page, width, height, tile, shared, turn, colours);
         }
         catch (Exception error) when (error is PdfOpenException or IOException or UnauthorizedAccessException)
         {
         }
         writer.Write(drawn);
+    }
 
-        // Reopening costs under a millisecond and returns the memory.
-        if (ownProcess && PrivateBytes() > MemoryBudget && documents.Remove(reference.Id, out var document))
-            document.Dispose();
+    private static void Text(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        int page = reader.ReadInt32();
+        var text = Read(reference, documents, d => d.GetText(page), PageText.Empty);
+        writer.Write(text.Count);
+        for (int i = 0; i < text.Count; i++)
+        {
+            writer.Write(text.Chars[i]);
+            writer.Write(text.Boxes[i]);
+        }
+    }
+
+    private static void Search(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        var query = reader.ReadString();
+        bool matchCase = reader.ReadBoolean(), wholeWord = reader.ReadBoolean();
+        int first = reader.ReadInt32(), count = reader.ReadInt32(), limit = reader.ReadInt32();
+
+        var hits = Read(reference, documents, document =>
+        {
+            var found = new List<SearchHit>();
+            for (int page = first; page < Math.Min(first + count, document.PageCount) && found.Count < limit; page++)
+                found.AddRange(document.Search(page, query, matchCase, wholeWord, limit - found.Count));
+            return found;
+        }, []);
+
+        writer.WriteList(hits, hit =>
+        {
+            writer.Write(hit.Page);
+            writer.Write(hit.Start);
+            writer.Write(hit.Length);
+            writer.Write(hit.Snippet);
+            writer.WriteList(hit.Areas, writer.Write);
+        });
+    }
+
+    private static void Links(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        int page = reader.ReadInt32();
+        writer.WriteList(Read(reference, documents, d => d.GetLinks(page), []), link =>
+        {
+            writer.Write(link.Area);
+            writer.Write(link.Page);
+            writer.Write(link.Top);
+            writer.Write(link.Uri ?? "");
+        });
+    }
+
+    private static void Outline(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        writer.WriteList(Read(reference, documents, d => d.GetOutline(), []), entry =>
+        {
+            writer.Write(entry.Title);
+            writer.Write(entry.Depth);
+            writer.Write(entry.Page);
+            writer.Write(entry.Top);
+        });
+    }
+
+    /// <summary>Runs a query against a document; a file that cannot be read gives the fallback.</summary>
+    private static T Read<T>(DocumentRef reference, Dictionary<int, PdfDocument> documents, Func<PdfDocument, T> query, T fallback)
+    {
+        try
+        {
+            return query(Get(reference, documents));
+        }
+        catch (Exception error) when (error is PdfOpenException or IOException or UnauthorizedAccessException)
+        {
+            return fallback;
+        }
     }
 
     private static long PrivateBytes()

@@ -17,14 +17,21 @@ public enum OpenStatus : byte
     Failed,
 }
 
-public sealed record DocumentInfo(OpenStatus Status, IReadOnlyList<PageSize> Pages);
+public sealed record DocumentInfo(OpenStatus Status, IReadOnlyList<PageSize> Pages, bool MayPrint = true);
 
 internal enum Command : byte
 {
     Info,
     Render,
     Close,
+    Text,
+    Search,
+    Links,
+    Outline,
     Crash, // for tests: stands in for a native crash inside PDFium
+    PrintStart,
+    PrintPage,
+    PrintEnd,
 }
 
 /// <summary>Messages between the app and a worker. Pixels travel through shared memory, not through here.</summary>
@@ -42,4 +49,28 @@ internal static class Protocol
 
     public static DocumentRef ReadDocumentRef(this BinaryReader reader) =>
         new(reader.ReadInt32(), reader.ReadString(), reader.ReadBoolean() ? reader.ReadString() : null);
+
+    public static void Write(this BinaryWriter writer, NormRect area)
+    {
+        writer.Write(area.Left);
+        writer.Write(area.Top);
+        writer.Write(area.Right);
+        writer.Write(area.Bottom);
+    }
+
+    public static NormRect ReadRect(this BinaryReader reader) =>
+        new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+
+    public static void WriteList<T>(this BinaryWriter writer, IReadOnlyList<T> items, Action<T> write)
+    {
+        writer.Write(items.Count);
+        foreach (var item in items) write(item);
+    }
+
+    public static T[] ReadList<T>(this BinaryReader reader, Func<T> read)
+    {
+        var items = new T[reader.ReadInt32()];
+        for (int i = 0; i < items.Length; i++) items[i] = read();
+        return items;
+    }
 }

@@ -63,10 +63,11 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Memory cache with a fixed budget. A disk cache for thumbnails is not built yet (with the library, Phase 8).
 - The ScrollViewer does scrolling and pinch zoom on the compositor; the app only decides which pages to draw.
 - A running render is not interrupted; only waiting ones are cancelled.
+- Printing uses a worker of its own, one request per page, drawn through GDI from a separate copy of the document (form fields and comments are flattened into that copy). A document whose author forbids printing is not printed.
 
 **Desk movement**: while cards or the view move, the compositor drives them from one shared value, and final positions are written back when the gesture ends. Setting positions from the UI thread every frame is too slow.
 
-**Startup**: show the window and first page before loading the library, indexer or Desk.
+**Startup**: the window and first page do not wait for the indexer or Desk. The library is opened on another thread while the window is built, because the last tabs are read from it.
 
 **Indexing** runs at low priority and pauses on battery saver.
 
@@ -92,7 +93,7 @@ Desk results are real files in a private workspace folder, which is why they can
 - "Open with" registration is per user and the app never makes itself the default. The MSIX package takes over in Phase 11.
 - Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index; the app project copies them.
 - **Native build trap:** an element declared only in XAML can come back to code as its base type (a `Border` as `FrameworkElement`), so type checks fail silently. Code that needs an element in an item template uses a class of its own. Test with the published build.
-- `VITRAPDF_DATA` moves the data folder, so tests do not touch real settings. In debug builds, `VITRAPDF_CRASH_TEST` = `event`, `async` or `queued` shows the crash screen.
+- `VITRAPDF_DATA` moves the data folder, so tests do not touch real settings. `VITRAPDF_PRINT_TO` sends print jobs into a file, for testing. In debug builds, `VITRAPDF_CRASH_TEST` = `event`, `async` or `queued` shows the crash screen.
 
 ## 6. Data
 
@@ -100,16 +101,17 @@ Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equiva
 
 | Table | Holds |
 |---|---|
-| documents | identity, paths, hash, page count, metadata snapshot |
-| reading_state | page, offset, zoom, layout, last opened |
-| bookmarks | personal bookmarks |
+| documents | path, content fingerprint, page count, last opened (built) |
+| reading_state | page, position on it, zoom, fit, layout, rotation (built) |
+| bookmarks | personal bookmarks (built) |
+| session | the tabs to reopen (built) |
 | tags, collections | organisation |
 | page_text (FTS5) | search index |
 | desks, desk_items, zones | Desk layouts |
 | recipes | saved merge and split setups |
 | signatures | saved signature appearances, encrypted with Windows DPAPI |
 
-A document is identified by its PDF ID plus a content fingerprint, with the path as a hint. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.
+A document is known by its path. A renamed or moved file is recognised by a fingerprint of its content (length and both ends), so it keeps its place and bookmarks. Clearing the history keeps bookmarks. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.
 
 Settings and library can be exported and imported as a backup.
 

@@ -1,7 +1,20 @@
 namespace VitraPdf.Core;
 
 /// <summary>A page's size in PDF points (1/72 inch), after its own rotation.</summary>
-public readonly record struct PageSize(float Width, float Height);
+public readonly record struct PageSize(float Width, float Height)
+{
+    /// <summary>The size as shown after turning by quarter turns.</summary>
+    public PageSize Turned(int quarters) => (quarters & 1) == 0 ? this : new PageSize(Height, Width);
+}
+
+public enum LayoutMode
+{
+    Continuous,
+    Single,
+    TwoPages,
+    /// <summary>Two pages side by side, with the first alone on the right like a book's cover.</summary>
+    Book,
+}
 
 /// <summary>Where a page sits, in device-independent pixels at 100% zoom.</summary>
 public readonly record struct PageBox(double X, double Y, double Width, double Height)
@@ -9,7 +22,7 @@ public readonly record struct PageBox(double X, double Y, double Width, double H
     public double Bottom => Y + Height;
 }
 
-/// <summary>Positions of pages in a continuous column. Single-page view is a column of one.</summary>
+/// <summary>Positions of pages in rows of one or two. Single-page view is a column of one.</summary>
 public sealed class DocumentLayout
 {
     public const double DipsPerPoint = 96.0 / 72.0;
@@ -17,20 +30,41 @@ public sealed class DocumentLayout
     public const double Gap = 12;
 
     private readonly PageBox[] _boxes;
+    private readonly List<(int First, int Count, double Bottom)> _rows = [];
+    private readonly int[] _rowOfPage;
 
-    public DocumentLayout(IReadOnlyList<PageSize> pages)
+    public DocumentLayout(IReadOnlyList<PageSize> pages, LayoutMode mode = LayoutMode.Continuous)
     {
         _boxes = new PageBox[pages.Count];
+        _rowOfPage = new int[pages.Count];
+        bool paired = mode is LayoutMode.TwoPages or LayoutMode.Book;
+
         double widest = 0;
         foreach (var page in pages) widest = Math.Max(widest, page.Width * DipsPerPoint);
-        Width = widest + 2 * Margin;
+        Width = (paired ? 2 * widest + Gap : widest) + 2 * Margin;
 
         double y = Margin;
-        for (int i = 0; i < pages.Count; i++)
+        for (int first = 0; first < pages.Count;)
         {
-            double width = pages[i].Width * DipsPerPoint, height = pages[i].Height * DipsPerPoint;
-            _boxes[i] = new PageBox((Width - width) / 2, y, width, height);
-            y += height + Gap;
+            bool alone = !paired || (mode == LayoutMode.Book && first == 0);
+            int count = Math.Min(alone ? 1 : 2, pages.Count - first);
+            double tallest = 0;
+            for (int i = first; i < first + count; i++) tallest = Math.Max(tallest, pages[i].Height * DipsPerPoint);
+
+            for (int i = first; i < first + count; i++)
+            {
+                double width = pages[i].Width * DipsPerPoint, height = pages[i].Height * DipsPerPoint;
+                // Pairs meet at the spine; a book's cover is on the right of it.
+                bool onRight = paired && (i > first || (mode == LayoutMode.Book && first == 0));
+                double x = !paired ? (Width - width) / 2
+                    : onRight ? Width / 2 + Gap / 2
+                    : Width / 2 - Gap / 2 - width;
+                _boxes[i] = new PageBox(x, y + (tallest - height) / 2, width, height);
+                _rowOfPage[i] = _rows.Count;
+            }
+            _rows.Add((first, count, y + tallest));
+            y += tallest + Gap;
+            first += count;
         }
         Height = pages.Count == 0 ? 0 : y - Gap + Margin;
     }
@@ -43,25 +77,42 @@ public sealed class DocumentLayout
 
     public PageBox this[int index] => _boxes[index];
 
-    /// <returns>The first page that ends below <paramref name="y"/>, or the last page.</returns>
-    public int PageAt(double y)
+    /// <summary>The area covered by a page and the one beside it.</summary>
+    public PageBox Spread(int page)
     {
-        int low = 0, high = _boxes.Length - 1;
-        while (low < high)
+        var (first, count, _) = _rows[_rowOfPage[page]];
+        var box = _boxes[first];
+        double left = box.X, top = box.Y, right = box.X + box.Width, bottom = box.Bottom;
+        if (count == 2)
         {
-            int middle = (low + high) / 2;
-            if (_boxes[middle].Bottom > y) high = middle;
-            else low = middle + 1;
+            var other = _boxes[first + 1];
+            (left, top) = (Math.Min(left, other.X), Math.Min(top, other.Y));
+            (right, bottom) = (Math.Max(right, other.X + other.Width), Math.Max(bottom, other.Bottom));
         }
-        return low;
+        return new PageBox(left, top, right - left, bottom - top);
     }
+
+    /// <returns>The first page of the first row that ends below <paramref name="y"/>, or of the last row.</returns>
+    public int PageAt(double y) => _rows[RowAt(y)].First;
 
     /// <summary>The pages that overlap a band of the column.</summary>
     public (int First, int Last) Visible(double top, double bottom)
     {
-        int first = PageAt(top), last = PageAt(bottom);
-        if (last > first && _boxes[last].Y >= bottom) last--;
-        return (first, last);
+        int first = RowAt(top), last = RowAt(bottom);
+        if (last > first && _boxes[_rows[last].First].Y >= bottom) last--;
+        return (_rows[first].First, _rows[last].First + _rows[last].Count - 1);
+    }
+
+    private int RowAt(double y)
+    {
+        int low = 0, high = _rows.Count - 1;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_rows[middle].Bottom > y) high = middle;
+            else low = middle + 1;
+        }
+        return low;
     }
 }
 

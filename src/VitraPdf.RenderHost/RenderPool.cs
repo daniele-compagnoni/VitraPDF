@@ -10,6 +10,8 @@ public enum RenderPriority
     Visible,
     Nearby,
     Thumbnail,
+    /// <summary>Searching the whole document.</summary>
+    Background,
 }
 
 /// <summary>
@@ -64,6 +66,9 @@ public sealed class RenderPool(Func<WorkerConnection> start, int maximumWorkers 
     /// <summary>Raised when a worker had to be replaced.</summary>
     public event Action<Exception>? WorkerFailed;
 
+    /// <summary>A worker outside the pool, for work that holds on to one, such as printing. Dispose it when done.</summary>
+    public WorkerConnection StartDedicated() => start();
+
     /// <summary>Starts the first worker ahead of the first request.</summary>
     public void Warm()
     {
@@ -76,14 +81,28 @@ public sealed class RenderPool(Func<WorkerConnection> start, int maximumWorkers 
 
     /// <returns>Null when the page cannot be drawn.</returns>
     public Task<RenderedBitmap?> RenderAsync(DocumentRef document, int page, int pageWidth, int pageHeight, TileRect tile,
-        RenderPriority priority, CancellationToken cancel = default) =>
+        RenderPriority priority, CancellationToken cancel = default, int turn = 0, PageColours colours = PageColours.Original) =>
         Enqueue(priority, worker =>
         {
             var bitmap = new RenderedBitmap(tile.Width, tile.Height);
-            if (worker.Render(document, page, pageWidth, pageHeight, tile, bitmap.Pixels)) return bitmap;
+            if (worker.Render(document, page, pageWidth, pageHeight, tile, bitmap.Pixels, turn, colours)) return bitmap;
             bitmap.Dispose();
             return null;
         }, cancel);
+
+    public Task<PageText> TextAsync(DocumentRef document, int page, CancellationToken cancel = default) =>
+        Enqueue(RenderPriority.Nearby, worker => worker.Text(document, page), cancel);
+
+    public Task<IReadOnlyList<PageLink>> LinksAsync(DocumentRef document, int page, CancellationToken cancel = default) =>
+        Enqueue(RenderPriority.Nearby, worker => worker.Links(document, page), cancel);
+
+    public Task<IReadOnlyList<OutlineEntry>> OutlineAsync(DocumentRef document, CancellationToken cancel = default) =>
+        Enqueue(RenderPriority.Nearby, worker => worker.Outline(document), cancel);
+
+    /// <summary>Searches a run of pages. Call for successive runs, so results arrive as they are found.</summary>
+    public Task<IReadOnlyList<SearchHit>> SearchAsync(DocumentRef document, string query, bool matchCase, bool wholeWord,
+        int firstPage, int pages, int limit, CancellationToken cancel = default) =>
+        Enqueue(RenderPriority.Background, worker => worker.Search(document, query, matchCase, wholeWord, firstPage, pages, limit), cancel);
 
     /// <summary>Workers forget the document before their next request.</summary>
     public void Close(DocumentRef document)

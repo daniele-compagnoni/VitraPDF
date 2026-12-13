@@ -90,14 +90,16 @@ public sealed class WorkerConnection : IDisposable
 
         var status = (OpenStatus)_reader.ReadByte();
         if (status != OpenStatus.Ok) return new DocumentInfo(status, []);
+        bool mayPrint = _reader.ReadBoolean();
         var pages = new PageSize[_reader.ReadInt32()];
         for (int i = 0; i < pages.Length; i++) pages[i] = new PageSize(_reader.ReadSingle(), _reader.ReadSingle());
-        return new DocumentInfo(status, pages);
+        return new DocumentInfo(status, pages, mayPrint);
     }
 
     /// <summary>Fills <paramref name="pixels"/> with BGRA rows of the tile.</summary>
     /// <returns>False when the page could not be drawn.</returns>
-    public bool Render(DocumentRef document, int page, int pageWidth, int pageHeight, TileRect tile, Span<byte> pixels)
+    public bool Render(DocumentRef document, int page, int pageWidth, int pageHeight, TileRect tile, Span<byte> pixels,
+        int turn, PageColours colours)
     {
         Documents.Add(document.Id);
         _writer.Write((byte)Command.Render);
@@ -109,11 +111,66 @@ public sealed class WorkerConnection : IDisposable
         _writer.Write(tile.Y);
         _writer.Write(tile.Width);
         _writer.Write(tile.Height);
+        _writer.Write((byte)turn);
+        _writer.Write((byte)colours);
         _writer.Flush();
 
         if (!_reader.ReadBoolean()) return false;
         _view.SafeMemoryMappedViewHandle.ReadSpan(0, pixels[..(tile.Width * tile.Height * 4)]);
         return true;
+    }
+
+    public PageText Text(DocumentRef document, int page)
+    {
+        Begin(Command.Text, document);
+        _writer.Write(page);
+        _writer.Flush();
+
+        int count = _reader.ReadInt32();
+        var chars = new int[count];
+        var boxes = new NormRect[count];
+        for (int i = 0; i < count; i++) (chars[i], boxes[i]) = (_reader.ReadInt32(), _reader.ReadRect());
+        return new PageText(chars, boxes);
+    }
+
+    public IReadOnlyList<SearchHit> Search(DocumentRef document, string query, bool matchCase, bool wholeWord, int firstPage, int pages, int limit)
+    {
+        Begin(Command.Search, document);
+        _writer.Write(query);
+        _writer.Write(matchCase);
+        _writer.Write(wholeWord);
+        _writer.Write(firstPage);
+        _writer.Write(pages);
+        _writer.Write(limit);
+        _writer.Flush();
+
+        return _reader.ReadList(() => new SearchHit(_reader.ReadInt32(), _reader.ReadInt32(), _reader.ReadInt32(),
+            _reader.ReadString(), _reader.ReadList(_reader.ReadRect)));
+    }
+
+    public IReadOnlyList<PageLink> Links(DocumentRef document, int page)
+    {
+        Begin(Command.Links, document);
+        _writer.Write(page);
+        _writer.Flush();
+
+        return _reader.ReadList(() => new PageLink(_reader.ReadRect(), _reader.ReadInt32(), _reader.ReadSingle(),
+            _reader.ReadString() is { Length: > 0 } uri ? uri : null));
+    }
+
+    public IReadOnlyList<OutlineEntry> Outline(DocumentRef document)
+    {
+        Begin(Command.Outline, document);
+        _writer.Flush();
+
+        return _reader.ReadList(() => new OutlineEntry(_reader.ReadString(), _reader.ReadInt32(), _reader.ReadInt32(), _reader.ReadSingle()));
+    }
+
+    private void Begin(Command command, DocumentRef document)
+    {
+        Documents.Add(document.Id);
+        _writer.Write((byte)command);
+        _writer.Write(document);
     }
 
     public void Close(int documentId)
@@ -123,6 +180,39 @@ public sealed class WorkerConnection : IDisposable
         _writer.Flush();
         _reader.ReadBoolean();
         Documents.Remove(documentId);
+    }
+
+    /// <summary>Opens a print job. Use a worker of its own: a job holds it until <see cref="PrintEnd"/>.</summary>
+    /// <param name="settings">The printer's settings (DEVMODE), or null for its defaults.</param>
+    /// <param name="output">A file to print into instead of to the printer's port, or null.</param>
+    public PrintStatus PrintStart(DocumentRef document, string printer, byte[]? settings, string title, string? output = null)
+    {
+        Begin(Command.PrintStart, document);
+        _writer.Write(printer);
+        _writer.Write(settings?.Length ?? 0);
+        _writer.Write(settings ?? []);
+        _writer.Write(title);
+        _writer.Write(output ?? "");
+        _writer.Flush();
+        return (PrintStatus)_reader.ReadByte();
+    }
+
+    public bool PrintPage(int page, PrintScale scale)
+    {
+        _writer.Write((byte)Command.PrintPage);
+        _writer.Write(page);
+        _writer.Write((byte)scale);
+        _writer.Flush();
+        return _reader.ReadBoolean();
+    }
+
+    /// <param name="finish">False cancels the job.</param>
+    public bool PrintEnd(bool finish)
+    {
+        _writer.Write((byte)Command.PrintEnd);
+        _writer.Write(finish);
+        _writer.Flush();
+        return _reader.ReadBoolean();
     }
 
     /// <summary>Makes the worker crash, to test recovery.</summary>

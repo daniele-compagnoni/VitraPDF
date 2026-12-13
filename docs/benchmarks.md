@@ -2,6 +2,18 @@
 
 Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
 
+## Phase 4: reading
+
+Same setup and method as Phase 3, run on 13 December 2026 with the reading features in. Pages now also load their text and links while scrolling.
+
+| File | Cold start to sharp page | After opening: app + workers | Scrolling | Jump to a new page |
+|---|---|---|---|---|
+| 1,000 pages | 0.32 s | 150 + 28 MB | no blank or blurry frames at either speed | 37 ms |
+| Scanned, 300 dpi | 0.37 s | 165 + 66 MB | no blank or blurry frames at either speed | 74 ms |
+| Dense vector | 0.55 s | 165 + 55 MB | clean at 3,000 px/s; at 12,000 px/s 47% of frames show a blank page | 235 ms |
+
+Scrolling is as before (median frame 4.2 ms). The app uses 10 to 30 MB more than in Phase 3 while scrolling.
+
 ## Phase 3: viewing
 
 **Setup:** NativeAOT publish on an Intel Core Ultra 9 290HX Plus, 32 GB, 2560x1600 display at 240 Hz and 150% scale, Windows 11, window 1200x800. Files already in the Windows cache.

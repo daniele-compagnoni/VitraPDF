@@ -15,19 +15,16 @@ namespace VitraPdf.App;
 
 public sealed partial class MainWindow : Window
 {
-    private readonly SettingsStore _store;
     private readonly OpenDocuments _documents = new();
     private readonly Dictionary<string, ReaderView> _readers = [];
     private readonly HomeView _home;
     private readonly SettingsView _settingsView;
     private readonly PlaceholderView _library, _desk;
-    private AppSettings _settings;
-    private bool _errorShown;
+    private bool _errorShown, _restoring;
+    private AppWindowPresenter? _windowed; // what to go back to from full screen
 
-    public MainWindow(SettingsStore store, AppSettings settings)
+    public MainWindow(bool hasFiles)
     {
-        _store = store;
-        _settings = settings;
         InitializeComponent();
 
         SystemBackdrop = new MicaBackdrop();
@@ -44,16 +41,124 @@ public sealed partial class MainWindow : Window
 
         _home = new HomeView();
         _home.OpenRequested += (_, _) => PickFiles();
-        _settingsView = new SettingsView(settings);
+        _home.FileRequested += path => Open([path]);
+        _settingsView = new SettingsView();
         _settingsView.Changed += OnSettingsChanged;
+        _settingsView.ClearHistoryRequested += (_, _) => ClearHistory();
         _settingsView.OpenLogsRequested += (_, _) => OpenFolder(Program.LogFolder);
         _library = new PlaceholderView("LibraryEmpty");
         _desk = new PlaceholderView("DeskEmpty");
 
-        ApplyTheme(settings.Theme);
+        ApplyTheme(Program.Settings.Theme);
         ShowSpace("home");
+        RestoreSession(hasFiles);
         CrashNotice.IsOpen = CrashMarker.Take();
         Root.Loaded += OnLoaded;
+        Closed += OnClosed;
+    }
+
+    // ---- the session ----
+
+    /// <summary>Brings back last time's tabs. A tab's document is read only when it is first shown.</summary>
+    private void RestoreSession(bool hasFiles)
+    {
+        if (!Program.Settings.RestoreSession || Program.Library is not { } library) return;
+        TabViewItem? front = null;
+        _restoring = true;
+        try
+        {
+            var (paths, active) = library.Session();
+            for (int i = 0; i < paths.Count; i++)
+            {
+                if (!File.Exists(paths[i])) continue;
+                var tab = AddTab(paths[i]);
+                if (i == active) front = tab;
+            }
+        }
+        catch (Exception error) when (error is IOException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            Log.Warning("The last tabs could not be read: {Error}", error.GetType().Name);
+        }
+        finally
+        {
+            _restoring = false;
+        }
+
+        // Files given on the command line come to the front instead.
+        if (front is null || hasFiles) return;
+        Tabs.SelectedItem = front;
+        ShowDocument((string)front.Tag);
+    }
+
+    private void SaveSession()
+    {
+        if (_restoring || Program.Library is not { } library) return;
+        bool keep = Program.Settings.RestoreSession;
+        try
+        {
+            library.SaveSession(keep ? _documents.Paths : [], keep ? Tabs.SelectedIndex : -1);
+        }
+        catch (Exception error) when (error is IOException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            Log.Warning("The tabs could not be remembered: {Error}", error.GetType().Name);
+        }
+    }
+
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        foreach (var reader in _readers.Values) reader.SaveState();
+        SaveSession();
+    }
+
+    private void ClearHistory()
+    {
+        try
+        {
+            Program.Library?.ClearHistory();
+            foreach (var reader in _readers.Values) reader.RecordAgain();
+            SaveSession(); // the tabs open now are not history
+            _home.Forget();
+        }
+        catch (Exception error) when (error is IOException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            Log.Warning("The history could not be cleared: {Error}", error.GetType().Name);
+            Tell("HistoryNotCleared");
+        }
+    }
+
+    private void Tell(string message)
+    {
+        Notice.Message = Strings.Get(message);
+        Notice.IsOpen = true;
+    }
+
+    // ---- full screen ----
+
+    private void ToggleFullScreen()
+    {
+        if (_windowed is null)
+        {
+            if (Page.Content is not ReaderView) return;
+            _windowed = AppWindow.Presenter;
+            AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+        }
+        else
+        {
+            AppWindow.SetPresenter(_windowed);
+            _windowed = null;
+        }
+
+        bool immersive = _windowed is not null;
+        TitleRow.Height = new GridLength(immersive ? 0 : 48);
+        TitleArea.Visibility = Notices.Visibility = immersive ? Visibility.Collapsed : Visibility.Visible;
+        Rail.IsPaneVisible = !immersive;
+        foreach (var reader in _readers.Values) reader.SetImmersive(immersive);
+    }
+
+    private void OnFullScreenKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        ToggleFullScreen();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -91,27 +196,30 @@ public sealed partial class MainWindow : Window
     private void Open(IEnumerable<string> files)
     {
         TabViewItem? last = null;
-        foreach (var file in files)
-        {
-            var (index, added) = _documents.Open(file);
-            if (added)
-            {
-                var path = _documents.Paths[index];
-                var tab = new TabViewItem
-                {
-                    Header = Path.GetFileName(path),
-                    IconSource = new SymbolIconSource { Symbol = Symbol.Document },
-                    Tag = path,
-                };
-                ToolTipService.SetToolTip(tab, path);
-                Tabs.TabItems.Insert(index, tab);
-                Log.Information("Opened a document; {Count} tabs", _documents.Paths.Count);
-            }
-            last = (TabViewItem)Tabs.TabItems[index];
-        }
+        foreach (var file in files) last = AddTab(file);
         if (last is null) return;
         Tabs.SelectedItem = last;
         ShowDocument((string)last.Tag);
+        SaveSession();
+    }
+
+    /// <returns>The file's tab, made if it did not have one.</returns>
+    private TabViewItem AddTab(string file)
+    {
+        var (index, added) = _documents.Open(file);
+        if (!added) return (TabViewItem)Tabs.TabItems[index];
+
+        var path = _documents.Paths[index];
+        var tab = new TabViewItem
+        {
+            Header = Path.GetFileName(path),
+            IconSource = new SymbolIconSource { Symbol = Symbol.Document },
+            Tag = path,
+        };
+        ToolTipService.SetToolTip(tab, path);
+        Tabs.TabItems.Insert(index, tab);
+        Log.Information("Opened a document; {Count} tabs", _documents.Paths.Count);
+        return tab;
     }
 
     private async void PickFiles() // void, so an error reaches the crash screen
@@ -140,7 +248,13 @@ public sealed partial class MainWindow : Window
 
     private void ShowDocument(string path)
     {
-        if (!_readers.TryGetValue(path, out var reader)) _readers.Add(path, reader = new ReaderView(path));
+        if (!_readers.TryGetValue(path, out var reader))
+        {
+            _readers.Add(path, reader = new ReaderView(path, Program.Settings.PageColours));
+            reader.ColoursChanged += OnColoursChanged;
+            reader.FullScreenRequested += ToggleFullScreen;
+            if (_windowed is not null) reader.SetImmersive(true);
+        }
         Page.Content = reader;
         Rail.SelectedItem = null;
         Title = $"{Path.GetFileName(path)} – VitraPDF";
@@ -148,6 +262,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowSpace(string name)
     {
+        if (_windowed is not null) ToggleFullScreen();
         Tabs.SelectedItem = null;
         Page.Content = name switch
         {
@@ -160,12 +275,17 @@ public sealed partial class MainWindow : Window
         Title = "VitraPDF";
     }
 
-    private void OnRailInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args) =>
+    private void OnRailInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
         ShowSpace(args.IsSettingsInvoked ? "settings" : (string)args.InvokedItemContainer.Tag);
+        SaveSession();
+    }
 
     private void OnTabSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (Tabs.SelectedItem is TabViewItem tab) ShowDocument((string)tab.Tag);
+        if (_restoring || Tabs.SelectedItem is not TabViewItem tab) return;
+        ShowDocument((string)tab.Tag);
+        SaveSession();
     }
 
     private void OnAddTab(TabView sender, object args) => PickFiles();
@@ -181,6 +301,7 @@ public sealed partial class MainWindow : Window
         Tabs.TabItems.RemoveAt(index);
         if (Tabs.TabItems.Count == 0) ShowSpace("home");
         else if (wasSelected) Tabs.SelectedIndex = Math.Min(index, Tabs.TabItems.Count - 1);
+        SaveSession();
     }
 
     /// <summary>Keeps the document list in the same order as the tabs after a drag.</summary>
@@ -193,6 +314,7 @@ public sealed partial class MainWindow : Window
             int current = _documents.Paths.ToList().IndexOf(path);
             if (current != i && current >= 0) _documents.Move(current, i);
         }
+        SaveSession();
     }
 
     private void StepTab(int step)
@@ -229,18 +351,9 @@ public sealed partial class MainWindow : Window
 
     private void OnSettingsChanged(object? sender, AppSettings settings)
     {
-        bool accentChanged = settings.UseWindowsAccent != _settings.UseWindowsAccent;
-        _settings = settings;
-        try
-        {
-            _store.Save(settings);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            Log.Warning(error, "Settings could not be saved");
-            Notice.Message = Strings.Get("SettingsNotSaved");
-            Notice.IsOpen = true;
-        }
+        bool accentChanged = settings.UseWindowsAccent != Program.Settings.UseWindowsAccent;
+        bool sessionChanged = settings.RestoreSession != Program.Settings.RestoreSession;
+        Save(settings);
 
         if (accentChanged)
         {
@@ -249,6 +362,27 @@ public sealed partial class MainWindow : Window
             Root.RequestedTheme = Root.ActualTheme == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
         }
         ApplyTheme(settings.Theme);
+        if (sessionChanged) SaveSession();
+    }
+
+    private void OnColoursChanged(PageColours colours)
+    {
+        Save(Program.Settings with { PageColours = colours });
+        foreach (var reader in _readers.Values) reader.SetColours(colours);
+    }
+
+    private void Save(AppSettings settings)
+    {
+        Program.Settings = settings;
+        try
+        {
+            Program.SettingsFile.Save(settings);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning(error, "Settings could not be saved");
+            Tell("SettingsNotSaved");
+        }
     }
 
     private void ApplyTheme(ThemeChoice theme)
