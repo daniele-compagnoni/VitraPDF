@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Unpackaged and self-contained for now: no runtime to install. MSIX arrives in Phase 11. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VitraPdf.Core\VitraPdf.Core.csproj" />
+    <ProjectReference Include="..\VitraPdf.Desk\VitraPdf.Desk.csproj" />
+    <ProjectReference Include="..\VitraPdf.Pdfium\VitraPdf.Pdfium.csproj" />
+    <ProjectReference Include="..\VitraPdf.Qpdf\VitraPdf.Qpdf.csproj" />
+    <ProjectReference Include="..\VitraPdf.Signing\VitraPdf.Signing.csproj" />
+    <ProjectReference Include="..\VitraPdf.Library\VitraPdf.Library.csproj" />
+  </ItemGroup>
+</Project>

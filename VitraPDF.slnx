@@ -1,0 +1,19 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/VitraPdf.App/VitraPdf.App.csproj" />
+    <Project Path="src/VitraPdf.Core/VitraPdf.Core.csproj" />
+    <Project Path="src/VitraPdf.Desk/VitraPdf.Desk.csproj" />
+    <Project Path="src/VitraPdf.Library/VitraPdf.Library.csproj" />
+    <Project Path="src/VitraPdf.Pdfium/VitraPdf.Pdfium.csproj" />
+    <Project Path="src/VitraPdf.Qpdf/VitraPdf.Qpdf.csproj" />
+    <Project Path="src/VitraPdf.RenderHost/VitraPdf.RenderHost.csproj" />
+    <Project Path="src/VitraPdf.ShellExtension/VitraPdf.ShellExtension.csproj" />
+    <Project Path="src/VitraPdf.Signing/VitraPdf.Signing.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VitraPdf.Core.Tests/VitraPdf.Core.Tests.csproj" />
+  </Folder>
+</Solution>

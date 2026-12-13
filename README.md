@@ -4,7 +4,18 @@
 
 A personal, native Windows 11 PDF reader, manager and editor, with a free-form **Desk** for merging, splitting and mixing many PDFs.
 
-**Status:** planning. No code yet.
+**Status:** Phase 0 (setup) complete. The app opens an empty window.
+
+## Build
+
+Needs Windows 11, the .NET 10 SDK and Visual Studio 2026 with the WinUI workload.
+
+```powershell
+.\build.ps1          # build and test
+.\build.ps1 -Run     # build, test and start the app
+```
+
+If Windows blocks the script, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 
 ## The plan
 
