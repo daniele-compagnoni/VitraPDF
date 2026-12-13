@@ -7,7 +7,7 @@
 | Language and runtime | C# on **.NET 10 (LTS)** | Fast, maintainable, long support |
 | UI | **WinUI 3**, Windows App SDK (2.7.2 when planned) | The native Windows 11 UI framework |
 | MVVM | CommunityToolkit.Mvvm and Windows Community Toolkit | Source generators, ready settings controls |
-| Canvas drawing | XAML plus Composition layer; Win2D if the spike needs it | GPU-accelerated dragging and zooming |
+| Canvas drawing | XAML plus Composition layer (Win2D not needed, see [spikes](spikes.md)) | GPU-accelerated dragging and zooming |
 | Rendering, text, search, forms, annotations | **PDFium** (`bblanchon.PDFium.Win32`), build without V8 | The engine used by Chrome; permissive licence |
 | Structure: merge, split, rotate, metadata, outline, encryption | **qpdf** native library via P/Invoke | Lossless page operations, full object access |
 | Certificate signing | .NET `SignedCms` + `X509Store`, plus an incremental-update writer | No copyleft dependency |
@@ -15,7 +15,7 @@
 | Logging | Serilog, local files only | Diagnosing problems without telemetry |
 | Tests | xUnit, BenchmarkDotNet, UI automation smoke tests | |
 | Packaging | MSIX, plus a portable or installer build for GitHub | Clean install and file associations |
-| Publishing model | NativeAOT if the spike passes, otherwise ReadyToRun | Startup time |
+| Publishing model | NativeAOT | Startup time and size; passed in Phase 1 |
 
 Pin exact versions when Phase 0 starts.
 
@@ -50,6 +50,9 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Bitmaps return through **shared memory**, without copying through a pipe.
 - A malformed PDF can crash only a worker. It restarts and the app stays open.
 - Workers run with restricted rights and memory limits. PDF JavaScript is never executed.
+- A worker that exceeds its memory budget reopens its document. Error reporting is off in workers and every request has a timeout.
+- The pool starts small and grows only when busy.
+- qpdf also runs outside the app process: it reads untrusted files, and large merges need hundreds of MB.
 
 **Rendering pipeline**
 
@@ -57,6 +60,8 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Large zoom levels render in tiles.
 - A low-resolution image appears first and is replaced by the sharp one.
 - Memory cache with a fixed budget, disk cache for thumbnails.
+
+**Desk movement**: while cards or the view move, the compositor drives them from one shared value, and final positions are written back when the gesture ends. Setting positions from the UI thread every frame is too slow.
 
 **Startup**: show the window and first page before loading the library, indexer or Desk.
 
@@ -66,6 +71,10 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 
 - Edits are a list of **operations** on an unchanged source. This gives undo and redo, and fast previews.
 - Saving writes a temporary file, reopens it to check it, then replaces the target in one step.
+- Editing one document changes it in place, which keeps tags, page labels, named destinations, attachments, metadata and restrictions. Only merge, extract and split build new files, and they rebuild the outline, links and form fields.
+- Deleting a page also erases its object and tidies the bookmarks and links that pointed to it.
+- A file that opens with warnings is never overwritten: a damaged file can appear to recover as blank pages.
+- Restrictions on a source file are never dropped silently.
 - An optional backup of the original is kept when overwriting.
 - Signed documents are only ever changed by **incremental update**. qpdf rewrites whole files, so it is not used on them without a clear warning.
 - Changes made by another program are detected before saving.

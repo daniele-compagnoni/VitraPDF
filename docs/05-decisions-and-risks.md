@@ -7,6 +7,8 @@
 | Style | Paper & Ink |
 | Stack | C#, .NET 10, WinUI 3, PDFium, qpdf |
 | Signing | Visual and certificate signatures |
+| Certificate signing code | Our own incremental writer behind an interface |
+| Publishing model | NativeAOT |
 | Platform | Windows 11, x64 first |
 
 ## Proposed, change if you like
@@ -17,14 +19,16 @@
 | Distribution | GitHub Releases, then Microsoft Store and `winget` |
 | Updates | Through the Store or `winget`; no custom updater |
 | Desk zone names | Plain English (Merge, Split, Transform, Out tray) |
+| Merging a restricted file | Warn and ask before dropping its restrictions (decide by Phase 7) |
+| 250 MB memory target | Includes the worker processes (decide by Phase 3) |
 
 ## Risks
 | Risk | Impact | Response |
 |---|---|---|
-| Certificate signing needs a careful incremental PDF writer | Invalid signatures | Spike in Phase 1; verify in other readers |
-| Young signing libraries | Bugs or abandonment | Keep signing behind an interface; review source before adopting |
-| Desk canvas performance in XAML | Stutter | Spike in Phase 1; fall back to Win2D drawing |
-| NativeAOT incompatibility | Slower startup | ReadyToRun instead |
+| Our signing writer does not handle encrypted files yet | Cannot sign them | Add before Phase 10 ends; refuse them until then |
+| Young signing libraries, if ever needed as a fallback | Bugs or abandonment | SimpleSign damaged an encrypted file in Phase 1; review source before adopting any |
+| Desk movement done the obvious way is slow | Stutter | Drive it from the compositor; measure in Phase 6 |
+| A later feature breaks under NativeAOT | Rework, or fall back to ReadyToRun | Publish with NativeAOT from Phase 2 on |
 | Explorer context menu needs packaged COM code | Extra complexity | Isolated project, late phase, app works without it |
 | Feature scope is large | Never finishing | Each phase ships something usable; pause points in the roadmap |
 | Unsigned installers trigger SmartScreen warnings | Poor first impression for others | Store distribution or a code-signing service |

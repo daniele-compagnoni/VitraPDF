@@ -7,8 +7,8 @@ Throwaway experiments that answer one question each. Code is in `spikes/`.
 | 1 | Can PDFium render a large PDF in a worker process and return bitmaps through shared memory? | **Yes** |
 | 2 | Can qpdf merge, rotate and edit metadata and outline through its C API? | **Yes**, with our own code for outlines, links and forms |
 | 3 | Can the Desk handle 200 draggable cards and drag one out to Explorer? | **Speed: yes**, if the compositor does the moving. Drag-out: **yes**, tried by hand |
-| 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | **Yes** by OpenSSL; check in a PDF reader still to do |
-| 5 | Does a WinUI window with our libraries build with NativeAOT? | **Open**: needs the C++ build tools. ReadyToRun works |
+| 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | **Yes**, with our own writer; accepted by OpenSSL and Adobe Acrobat Reader |
+| 5 | Does a WinUI window with our libraries build with NativeAOT? | **Yes**: 146 ms to a page on screen |
 
 ---
 
@@ -234,11 +234,11 @@ Use **our own writer**, behind an interface. It is about 250 lines ([OwnSigner.c
 
 Both libraries are young and mostly one person's work (SimpleSign created May 2026, miPDFlib October 2026). miPDFlib is the better fallback. Neither library's source was reviewed.
 
-### Still to do
+### Checked in a PDF reader
 
-| Check in a PDF reader such as Adobe Acrobat Reader | Result |
+| Check in Adobe Acrobat Reader 26.003 | Result |
 |---|---|
-| Each test file shows its signatures as unmodified (the signer shows as unknown, which is expected) | |
+| Each test file shows its signatures as unmodified (the signer shows as unknown, which is expected) | Passed: all four signatures valid (own single, twice and visible; miPDFlib on an encrypted file) |
 
 ### Not tested
 
@@ -254,25 +254,24 @@ Needs qpdf from spike 2 and OpenSSL from Git for Windows.
 
 ---
 
-## 5. NativeAOT: not answered yet
+## 5. NativeAOT: yes
 
-**Setup:** one WinUI 3 window that shows a page with PDFium, then uses qpdf, `SignedCms`, SQLite with FTS5, Serilog, CommunityToolkit.Mvvm and a Community Toolkit settings card. Self-contained, unpackaged, published three ways.
+**Setup:** one WinUI 3 window that shows a page with PDFium, then uses qpdf, `SignedCms`, SQLite with FTS5, Serilog, CommunityToolkit.Mvvm and a Community Toolkit settings card. Self-contained, unpackaged, published three ways. NativeAOT needs the Visual Studio workload *Desktop development with C++*.
 
-**NativeAOT did not build:** the linker is missing. It needs the Visual Studio workload *Desktop development with C++*, which is not installed. The code itself built with no AOT compatibility warnings from our side.
+It built with no warnings, and every library worked.
 
-### The other two builds
+| | Plain (JIT) | ReadyToRun | NativeAOT |
+|---|---|---|---|
+| Start to first page on screen, median of 10 | 303 ms | 209 ms | **146 ms** |
+| First launch of a freshly published build | 2.2 s | 12.3 s | 0.6 s |
+| Private memory | 101 MB | 107 MB | 95 MB |
+| Folder size, without debug symbols | 253 MB | 301 MB | **148 MB** |
 
-| | Plain (JIT) | ReadyToRun |
-|---|---|---|
-| Start to first page on screen, median of 10 | 304 ms | **212 ms** |
-| First launch right after publishing | 2.2 s | 12.3 s |
-| Private memory | 101 MB | 106 MB |
-| Folder size | 253 MB | 301 MB |
+- The target is a cold start under 1 s. All three are well inside it once Windows has cached the files. A start after a reboot was not measured.
+- The slow first launches are probably antivirus scanning of new unsigned files; this was not confirmed.
+- The JIT and ReadyToRun folders carry about 47 MB of AI and machine-learning files that come with the full `Microsoft.WindowsAppSDK` package. Referencing only the parts we use should drop them (not tried).
 
-- Every library worked in both builds.
-- The target is a cold start under 1 s. Warm starts are well inside it. The slow first launch is probably antivirus scanning of new unsigned files; this was not confirmed, and a start after a reboot was not measured.
-- About 47 MB of the folder is AI and machine-learning files (ONNX Runtime, DirectML) that come with the full `Microsoft.WindowsAppSDK` package. Referencing only the parts we use should drop them (not tried).
-
+**Not tested under NativeAOT:** the Desk's composition and drag-out code, more complex XAML bindings and controls, and the two signing libraries. Publish with NativeAOT from Phase 2 on, so problems show up early.
 ### Trap
 
 Publishing an unpackaged WinUI app leaves out the compiled XAML (`.xbf`) and resource index (`.pri`). The published app crashes on start. A short rule in [aot.csproj](../spikes/aot/aot.csproj) copies them; the real app will need it.

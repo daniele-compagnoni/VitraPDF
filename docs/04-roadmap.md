@@ -7,7 +7,7 @@ A phase is **done** when its checks pass, you have tried it yourself, and these 
 ---
 
 ## Phase 0: Setup (S)
-1. Install Git, .NET 10 SDK and Visual Studio 2026 Community with the WinUI workload. Enable Developer Mode.
+1. Install Git, .NET 10 SDK and Visual Studio 2026 Community with the WinUI and C++ desktop workloads. Enable Developer Mode.
 2. `git init` in this folder; set the author name and a GitHub `noreply` email.
 3. Add `.gitignore`, `.editorconfig`, central package versions.
 4. Create the solution and empty projects.
