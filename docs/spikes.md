@@ -5,7 +5,7 @@ Throwaway experiments that answer one question each. Code is in `spikes/`.
 | # | Question | Answer |
 |---|---|---|
 | 1 | Can PDFium render a large PDF in a worker process and return bitmaps through shared memory? | **Yes** |
-| 2 | Can qpdf merge, rotate and edit metadata and outline through its C API? | Not tested yet |
+| 2 | Can qpdf merge, rotate and edit metadata and outline through its C API? | **Yes**, with our own code for outlines, links and forms |
 | 3 | Can the Desk handle 200 draggable cards and drag one out to Explorer? | Not tested yet |
 | 4 | Can we add a certificate signature by incremental update that verifies elsewhere? | Not tested yet |
 | 5 | Does a WinUI window with our libraries build with NativeAOT? | Not tested yet |
@@ -90,3 +90,63 @@ dotnet run --project spikes\pdfium-render -c Release -- <folder>
 ```
 
 The specification is at <https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf>. The other test files are generated on the first run, including a 678 MB stress file.
+
+---
+
+## 2. qpdf through its C API: yes, with our own code on top
+
+**Setup:** official qpdf 12.4.3 MSVC build (Apache 2.0), same machine and test files as above. Outputs were read back with PDFium, a separate engine, and six of them also passed `qpdf --check`.
+
+### What works
+
+| Operation | Result |
+|---|---|
+| Merge, extract, split | Sampled pages render pixel for pixel like the source |
+| Rotate | Read back correctly; rotating back restores the original pixels |
+| Metadata | Non-ASCII title, custom key, removing a key, XMP stream |
+| Outline | Add, nest, rename and delete entries |
+| Password | AES-256; refused without the password in qpdf |
+| Non-ASCII file names | Work |
+
+### What we have to write ourselves
+
+The C API has no helpers for outlines, link targets or forms. The spike built them from the low-level object functions, in about 200 lines ([Pages.cs](../spikes/qpdf/Pages.cs)). No C++ wrapper was needed.
+
+| Merging pages alone | With our code |
+|---|---|
+| All 823 bookmarks lost | 844 of 844 resolve (originals, the second input's, and one per file) |
+| None of the 4,045 links works | 3,938 work, including all 3,915 of the full specification |
+| Form stops being a form | Form restored |
+
+### Speed and size
+
+| Task | Time |
+|---|---|
+| Merge 20 files, 1,000 pages (target: under 3 s) | **0.6 s** |
+| Specification plus 20 pages | 1.0 s |
+| Three large files, 906 pages, 226 MB output | 0.8 s, using 350 to 480 MB of memory |
+
+### Findings that change the design
+
+1. **A new file built from pages loses document-level content:** accessibility tags, page labels, named destinations, attachments, opening view and metadata. Editing the original in place kept all of these. So editing one document must work in place; only merge, extract and split build new files.
+2. **Deleting a page does not remove it** if a bookmark or link still points to it: its content stays in the saved file. Replacing the page object with null removes it. Delete must do both, then tidy the bookmarks and links.
+3. **Damaged files can "recover" as blank pages.** Half of the specification opened as 756 pages with 9 warnings, and all 75 sampled pages were blank. Checking the page count after saving would not catch this. Any warning must block overwriting the original.
+4. **Restrictions are silently dropped** by merge and extract. The specification is encrypted with owner restrictions; editing in place kept them, building a new file did not. The app must carry them over or ask.
+5. **qpdf compresses XMP by default.** Saving with streams preserved keeps it readable by simple tools; the file was 22.6 MB instead of 21.6 MB.
+6. **Run qpdf outside the app process**, like PDFium: it is native code reading untrusted files, and large merges need hundreds of MB.
+
+### Not tested
+
+- Two forms with the same field name, and calculated or signature fields.
+- Carrying over page labels, attachments, layers or accessibility tags in a merge.
+- Removing links that point to pages left out (they stay as dead links).
+- Owner-password permission changes, and cancelling a long write.
+
+### Run it
+
+```powershell
+powershell -ExecutionPolicy Bypass -File spikes\qpdf\get-qpdf.ps1
+dotnet run --project spikes\qpdf -c Release -- <folder>
+```
+
+The folder is the one used for spike 1, after it has run once.
