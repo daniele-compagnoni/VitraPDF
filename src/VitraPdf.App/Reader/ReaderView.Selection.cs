@@ -21,8 +21,8 @@ public sealed partial class ReaderView
     private static readonly SolidColorBrush CurrentHitBrush = new(Color.FromArgb(0x8C, 0xFF, 0x8F, 0x00));
     private static readonly SolidColorBrush SelectionBrush = new(Color.FromArgb(0x55, 0x3D, 0x7B, 0xE0));
 
-    private readonly LruCache<int, PageText> _texts = new(200, _ => 1);
-    private readonly LruCache<int, IReadOnlyList<PageLink>> _links = new(200, _ => 1);
+    private readonly LruCache<(int Document, int Page), PageText> _texts = new(200, _ => 1);
+    private readonly LruCache<(int Document, int Page), IReadOnlyList<PageLink>> _links = new(200, _ => 1);
 
     private (int Page, int Index)? _anchor, _focus;
     private PageLink? _pressedLink;
@@ -45,15 +45,13 @@ public sealed partial class ReaderView
 
     private async void LoadTextAndLinks(int page)
     {
-        var document = _document;
         try
         {
-            if (!_links.TryGet(page, out _))
-            {
-                var links = await Program.Renderer.LinksAsync(document, page);
-                if (document != _document) return;
-                _links.Add(page, links);
-            }
+            var (document, source) = At(page);
+            var key = KeyOf(page);
+            if (!_links.TryGet(key, out _))
+                _links.Add(key, await Program.Renderer.LinksAsync(document, source));
+            if (page >= _slots.Count || KeyOf(page) != key) return; // the pages moved meanwhile
             await TextOfAsync(page);
         }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -64,10 +62,11 @@ public sealed partial class ReaderView
 
     private async Task<PageText> TextOfAsync(int page)
     {
-        if (_texts.TryGet(page, out var cached)) return cached;
-        var document = _document;
-        var text = await Program.Renderer.TextAsync(document, page);
-        if (document == _document) _texts.Add(page, text);
+        var key = KeyOf(page);
+        if (_texts.TryGet(key, out var cached)) return cached;
+        var (document, source) = At(page);
+        var text = await Program.Renderer.TextAsync(document, source);
+        _texts.Add(key, text);
         return text;
     }
 
@@ -111,7 +110,7 @@ public sealed partial class ReaderView
     {
         if (!HasSelection) return null;
         var (start, end) = Ordered();
-        if (page < start.Page || page > end.Page || !_texts.TryGet(page, out var text)) return null;
+        if (page < start.Page || page > end.Page || !_texts.TryGet(KeyOf(page), out var text)) return null;
         return (text, page == start.Page ? start.Index : 0, page == end.Page ? end.Index : text.Count - 1);
     }
 
@@ -165,14 +164,19 @@ public sealed partial class ReaderView
             if (distance < closest) (best, closest) = (element, distance);
         }
         if (best is null) return null;
-        var (x, y) = Core.Turn.ToPage((float)((point.X - best.Box.X) / best.Box.Width), (float)((point.Y - best.Box.Y) / best.Box.Height), _turn);
+        var (x, y) = Core.Turn.ToPage((float)((point.X - best.Box.X) / best.Box.Width), (float)((point.Y - best.Box.Y) / best.Box.Height), best.Turn);
         return (best, x, y, closest == 0);
     }
 
-    private PageLink? LinkAt(Point point) =>
-        Under(point) is { Inside: true } hit && _links.TryGet(hit.Element.Page, out var links)
-            ? links.LastOrDefault(l => l.Area.Contains(hit.X, hit.Y))
-            : null;
+    /// <summary>The link under a point, leading to where its page is now. One to a deleted page is no link.</summary>
+    private PageLink? LinkAt(Point point)
+    {
+        if (Under(point) is not { Inside: true } hit || !_links.TryGet(KeyOf(hit.Element.Page), out var links)) return null;
+        var link = links.LastOrDefault(l => l.Area.Contains(hit.X, hit.Y));
+        if (link is null || link.Page < 0) return link;
+        int now = ViewOf(_slots[hit.Element.Page].Source, link.Page);
+        return now < 0 ? null : link with { Page = now };
+    }
 
     private void OnPressed(object sender, PointerRoutedEventArgs e)
     {
@@ -184,7 +188,7 @@ public sealed partial class ReaderView
         _pressedLink = LinkAt(point.Position);
         if (_pressedLink is not null) return;
 
-        if (Under(point.Position) is not { } hit || !_texts.TryGet(hit.Element.Page, out var text) || text.Count == 0)
+        if (Under(point.Position) is not { } hit || !_texts.TryGet(KeyOf(hit.Element.Page), out var text) || text.Count == 0)
         {
             ClearSelection();
             return;
@@ -216,14 +220,14 @@ public sealed partial class ReaderView
 
         if (Under(point) is not { } hit) return;
         var shape = LinkAt(point) is not null ? InputSystemCursorShape.Hand
-            : hit.Inside && _texts.TryGet(hit.Element.Page, out var text) && text.Boxes.Any(b => b.Contains(hit.X, hit.Y)) ? InputSystemCursorShape.IBeam
+            : hit.Inside && _texts.TryGet(KeyOf(hit.Element.Page), out var text) && text.Boxes.Any(b => b.Contains(hit.X, hit.Y)) ? InputSystemCursorShape.IBeam
             : InputSystemCursorShape.Arrow;
         hit.Element.SetCursor(shape);
     }
 
     private void DragTo(Point point)
     {
-        if (Under(point) is not { } hit || !_texts.TryGet(hit.Element.Page, out var text) || text.Count == 0) return;
+        if (Under(point) is not { } hit || !_texts.TryGet(KeyOf(hit.Element.Page), out var text) || text.Count == 0) return;
         int index = text.CharAt(hit.X, hit.Y);
         if (index < 0 || _focus == (hit.Element.Page, index)) return;
         _focus = (hit.Element.Page, index);
@@ -274,7 +278,7 @@ public sealed partial class ReaderView
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        if (Under(e.GetPosition(Surface)) is not { Inside: true } hit || !_texts.TryGet(hit.Element.Page, out var text)) return;
+        if (Under(e.GetPosition(Surface)) is not { Inside: true } hit || !_texts.TryGet(KeyOf(hit.Element.Page), out var text)) return;
         int index = text.CharAt(hit.X, hit.Y);
         if (index < 0) return;
         var (first, last) = text.WordAt(index);

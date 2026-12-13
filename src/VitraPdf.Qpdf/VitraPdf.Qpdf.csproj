@@ -1,8 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\VitraPdf.Core\VitraPdf.Core.csproj" />
   </ItemGroup>
+  <!-- qpdf is downloaded, not committed: see tools\get-qpdf.ps1. These reach every program that uses this library. -->
+  <ItemGroup>
+    <None Include="..\..\native\qpdf\*.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="RequireQpdf" BeforeTargets="PrepareForBuild" Condition="!Exists('..\..\native\qpdf\qpdf30.dll')">
+    <Error Text="qpdf is missing. Run tools\get-qpdf.ps1 (build.ps1 does this for you)." />
+  </Target>
 </Project>

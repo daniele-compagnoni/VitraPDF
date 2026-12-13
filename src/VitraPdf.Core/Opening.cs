@@ -30,6 +30,9 @@ public sealed class OpenDocuments
 
     public void Close(int index) => _paths.RemoveAt(index);
 
+    /// <summary>The tab's file was saved under another name.</summary>
+    public void Rename(int index, string path) => _paths[index] = Path.GetFullPath(path);
+
     public void Move(int from, int to)
     {
         var path = _paths[from];

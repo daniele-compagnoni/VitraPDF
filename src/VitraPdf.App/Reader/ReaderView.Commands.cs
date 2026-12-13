@@ -8,7 +8,7 @@ namespace VitraPdf.App.Reader;
 /// <summary>The view menu, history buttons and keyboard shortcuts.</summary>
 public sealed partial class ReaderView
 {
-    private readonly History _history = new();
+    private History _navigation = new();
 
     private void AddShortcuts()
     {
@@ -29,6 +29,7 @@ public sealed partial class ReaderView
         const VirtualKeyModifiers ctrl = VirtualKeyModifiers.Control, shift = VirtualKeyModifiers.Shift,
             alt = VirtualKeyModifiers.Menu, none = VirtualKeyModifiers.None;
         Add(VirtualKey.F4, none, TogglePanel);
+        Add(VirtualKey.F9, none, ToggleInspector);
         Add(VirtualKey.G, ctrl, () => { PageBox.Focus(FocusState.Keyboard); PageBox.SelectAll(); });
         Add(VirtualKey.Number0, ctrl, () => UseFit(Fit.Page));
         Add(VirtualKey.Number1, ctrl, () => ZoomByHand(1));
@@ -47,6 +48,10 @@ public sealed partial class ReaderView
         Add(VirtualKey.C, ctrl, CopySelection);
         Add(VirtualKey.A, ctrl, SelectPage);
         Add(VirtualKey.Escape, none, Escape);
+        Add(VirtualKey.S, ctrl, Save);
+        Add(VirtualKey.S, ctrl | shift, SaveAs);
+        Add(VirtualKey.Z, ctrl, Undo);
+        Add(VirtualKey.Y, ctrl, Redo);
     }
 
     /// <summary>Escape undoes the most recent layer: search, then selection, then full screen.</summary>
@@ -62,6 +67,7 @@ public sealed partial class ReaderView
     {
         Toolbar.Visibility = immersive ? Visibility.Collapsed : Visibility.Visible;
         SidePanel.Visibility = !immersive && PanelButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        Inspector.Visibility = !immersive && InspectorButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (immersive) CloseSearch();
     }
 
@@ -133,13 +139,13 @@ public sealed partial class ReaderView
 
     private void GoBack()
     {
-        if (_history.Back(Here()) is { } place) Show(place);
+        if (_navigation.Back(Here()) is { } place) Show(place);
         ShowHistory();
     }
 
     private void GoForward()
     {
-        if (_history.Forward(Here()) is { } place) Show(place);
+        if (_navigation.Forward(Here()) is { } place) Show(place);
         ShowHistory();
     }
 
@@ -149,7 +155,7 @@ public sealed partial class ReaderView
 
     private void ShowHistory()
     {
-        BackButton.IsEnabled = _history.CanGoBack;
-        ForwardButton.IsEnabled = _history.CanGoForward;
+        BackButton.IsEnabled = _navigation.CanGoBack;
+        ForwardButton.IsEnabled = _navigation.CanGoForward;
     }
 }

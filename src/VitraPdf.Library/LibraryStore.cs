@@ -183,6 +183,17 @@ public sealed class LibraryStore : IDisposable
             Execute("UPDATE bookmarks SET name = $b, colour = $c, note = $d WHERE id = $a", bookmark.Id, bookmark.Name, bookmark.Colour, bookmark.Note);
     }
 
+    /// <summary>Follows bookmarks to where their pages are after the document was edited.</summary>
+    public void MoveBookmarks(long document, IReadOnlyDictionary<long, int> pages)
+    {
+        lock (_gate)
+        {
+            using var transaction = _database.BeginTransaction();
+            foreach (var (id, page) in pages) Execute("UPDATE bookmarks SET page = $c WHERE id = $a AND document_id = $b", id, document, page);
+            transaction.Commit();
+        }
+    }
+
     public void RemoveBookmark(long id)
     {
         lock (_gate) Execute("DELETE FROM bookmarks WHERE id = $a", id);

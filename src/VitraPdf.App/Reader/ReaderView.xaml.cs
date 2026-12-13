@@ -19,7 +19,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
 {
     private enum Fit { None, Width, Page }
 
-    private readonly string _path;
+    private string _path;
     private readonly Stopwatch _sinceOpen = Stopwatch.StartNew();
     private readonly Dictionary<int, PageElement> _elements = [];
     private DocumentRef _document;
@@ -44,6 +44,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         ShowChoices();
         AddShortcuts();
         PanelRow.OfferMenus(MarksList);
+        PanelRow.OfferMenus(OutlineList);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         Scroller.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnWheel), handledEventsToo: true);
@@ -73,8 +74,9 @@ public sealed partial class ReaderView : UserControl, IDisposable
             {
                 case OpenStatus.Ok:
                     _mayPrint = info.MayPrint;
+                    StartSession(info);
                     await RememberAsync(info.Pages.Count);
-                    if (!_disposed) Ready(info.Pages);
+                    if (!_disposed) Ready();
                     break;
                 case OpenStatus.NeedsPassword:
                     _locked = true;
@@ -93,10 +95,10 @@ public sealed partial class ReaderView : UserControl, IDisposable
         }
     }
 
-    private void Ready(IReadOnlyList<PageSize> pages)
+    private void Ready()
     {
+        var pages = _pages;
         _locked = false;
-        _pages = pages;
         Busy.IsActive = false;
         Message.Visibility = Visibility.Collapsed;
         if (pages.Count == 0)
@@ -266,7 +268,9 @@ public sealed partial class ReaderView : UserControl, IDisposable
             var box = BoxOf(page);
             if (!_elements.TryGetValue(page, out var element))
             {
-                element = new PageElement(_document, page, _pages[page], box, string.Format(Strings.Get("PageName"), page + 1), _turn, _colours);
+                var (document, source) = At(page);
+                element = new PageElement(document, page, source, SourceSize(_slots[page]), box,
+                    string.Format(Strings.Get("PageName"), page + 1), TurnOf(page), _colours);
                 element.Sharpened += OnSharpened;
                 _elements.Add(page, element);
                 Surface.Children.Add(element);
@@ -302,6 +306,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _current = page;
         if (PageBox.FocusState == FocusState.Unfocused) PageBox.Text = $"{page + 1}";
         SelectThumbnail();
+        if (ShownSection == Section.Labels) FillInspector(); // it speaks of this page
     }
 
     // ---- moving around ----
@@ -343,7 +348,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
     /// <summary>A jump the reader can go back from.</summary>
     private void Jump(Place place)
     {
-        _history.Leaving(Here());
+        _navigation.Leaving(Here());
         Show(place);
         ShowHistory();
     }
@@ -503,6 +508,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _search?.Cancel();
         ClearElements();
         foreach (var request in _thumbnailRequests.Values) request.Cancel();
+        EndSession();
         Forget(_document);
     }
 

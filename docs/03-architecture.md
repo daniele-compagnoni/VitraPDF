@@ -53,7 +53,7 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - A worker that exceeds its memory budget reopens its document. Error reporting is off in workers and every request has a timeout.
 - The pool starts with one, grows to three when work waits, and lets the extra ones exit when idle.
 - A worker holds a file open only while reading it, so other programs can save over it.
-- qpdf also runs outside the app process: it reads untrusted files, and large merges need hundreds of MB.
+- qpdf also runs outside the app process: it reads untrusted files, and large merges need hundreds of MB. Each save and each reading of a document's details is a short-lived worker (`--edit-worker`, `--inspect-worker`).
 
 **Rendering pipeline**
 

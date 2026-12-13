@@ -2,6 +2,16 @@
 
 Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
 
+## Phase 5: editing
+
+Time to save, run on 13 December 2026 on a 22 MB document of 756 pages. Saving runs in the background and can be cancelled.
+
+| Change | Save time |
+|---|---|
+| None | 4.8 s |
+| Last page deleted | 5.9 s |
+| First page deleted | 6.2 s |
+
 ## Phase 4: reading
 
 Same setup and method as Phase 3, run on 13 December 2026 with the reading features in. Pages now also load their text and links while scrolling.

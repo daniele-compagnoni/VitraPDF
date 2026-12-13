@@ -44,6 +44,8 @@ internal static unsafe partial class Native
 
     // Printing.
     [LibraryImport(Dll)] public static partial uint FPDF_GetDocPermissions(nint document);
+    [LibraryImport(Dll)] public static partial int FPDF_GetSecurityHandlerRevision(nint document);
+    [LibraryImport(Dll)] public static partial int FPDF_GetSignatureCount(nint document);
     [LibraryImport(Dll)] public static partial int FPDFPage_Flatten(nint page, int flag);
     [LibraryImport(Dll)] public static partial void FPDF_RenderPage(nint context, nint page, int x, int y, int width, int height, int rotate, int flags);
 

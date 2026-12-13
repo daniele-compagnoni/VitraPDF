@@ -151,6 +151,7 @@ public static unsafe partial class Worker
 
         writer.Write((byte)OpenStatus.Ok);
         writer.Write(document.MayPrint);
+        writer.Write((byte)document.Rights);
         writer.Write(document.PageCount);
         for (int i = 0; i < document.PageCount; i++)
         {

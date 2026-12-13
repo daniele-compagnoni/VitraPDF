@@ -23,7 +23,11 @@ public sealed record AppSettings
 
     public bool KeepHistory { get; set; } = true;
 
-    public PageColours PageColours { get; init; }}
+    public PageColours PageColours { get; init; }
+
+    /// <summary>Saving over a file first keeps the old one beside it as .bak.</summary>
+    public bool KeepBackup { get; init; }
+}
 
 /// <summary>Settings as a small JSON file. A missing or damaged file gives the defaults.</summary>
 public sealed class SettingsStore(string folder)

@@ -25,6 +25,7 @@ function Invoke-Dotnet {
 
 Push-Location $PSScriptRoot
 try {
+    if (-not (Test-Path native\qpdf\qpdf30.dll)) { & .\tools\get-qpdf.ps1 }
     Invoke-Dotnet build VitraPDF.slnx --configuration $Configuration -p:Platform=x64
     Invoke-Dotnet test --solution VitraPDF.slnx --configuration $Configuration -p:Platform=x64 --no-build
 

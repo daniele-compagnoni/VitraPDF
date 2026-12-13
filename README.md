@@ -4,7 +4,7 @@
 
 A personal, native Windows 11 PDF reader, manager and editor, with a free-form **Desk** for merging, splitting and mixing many PDFs.
 
-**Status:** Phase 4 built: search, text selection and links, outline, bookmarks, two-page and book layouts, printing, full screen, night and sepia, and it remembers where you were ([measurements](docs/benchmarks.md)). Editing and metadata come in Phase 5.
+**Status:** Phase 5 built: rotating, reordering, deleting, duplicating, extracting and inserting pages with undo; document information and XMP; outline editing, attachments and page labels; passwords and permissions ([measurements](docs/benchmarks.md)). It reads as before: search, outline, bookmarks, printing and more. The Desk comes next.
 
 ## Build
 

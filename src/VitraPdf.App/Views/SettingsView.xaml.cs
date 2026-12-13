@@ -15,6 +15,7 @@ public sealed partial class SettingsView : UserControl
         AccentSwitch.IsOn = settings.UseWindowsAccent;
         RestoreSwitch.IsOn = settings.RestoreSession;
         HistorySwitch.IsOn = settings.KeepHistory;
+        BackupSwitch.IsOn = settings.KeepBackup;
         VersionText.Text = typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "";
         ShowRegistration();
     }
@@ -34,6 +35,8 @@ public sealed partial class SettingsView : UserControl
     {
         if (ThemeBox.SelectedIndex >= 0) Set(Program.Settings with { Theme = (ThemeChoice)ThemeBox.SelectedIndex });
     }
+
+    private void OnBackupToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { KeepBackup = BackupSwitch.IsOn });
 
     private void OnAccentToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { UseWindowsAccent = AccentSwitch.IsOn });
 

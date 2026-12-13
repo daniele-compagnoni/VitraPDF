@@ -23,6 +23,14 @@
                 <ToggleButton x:Name="PanelButton" x:Uid="PanelButton" Click="OnPanelClick"><FontIcon Glyph="&#xE89F;" FontSize="16" /></ToggleButton>
                 <Button x:Name="BackButton" x:Uid="BackButton" IsEnabled="False" Click="OnBack"><FontIcon Glyph="&#xE72B;" FontSize="14" /></Button>
                 <Button x:Name="ForwardButton" x:Uid="ForwardButton" IsEnabled="False" Click="OnForward"><FontIcon Glyph="&#xE72A;" FontSize="14" /></Button>
+                <Button x:Name="UndoButton" x:Uid="UndoButton" Visibility="Collapsed" Click="OnUndoButton"><FontIcon Glyph="&#xE7A7;" FontSize="14" /></Button>
+                <Button x:Name="RedoButton" x:Uid="RedoButton" Visibility="Collapsed" Click="OnRedoButton"><FontIcon Glyph="&#xE7A6;" FontSize="14" /></Button>
+                <Button x:Name="SaveButton" x:Uid="SaveButton" Visibility="Collapsed" Click="OnSaveButton">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Ellipse Width="8" Height="8" Fill="{ThemeResource UnsavedBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="SaveText" Foreground="{ThemeResource UnsavedBrush}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
             <StackPanel x:Name="Tools" Grid.Column="1" Orientation="Horizontal" Spacing="4" IsHitTestVisible="False" Opacity="0.4">
                 <TextBox x:Name="PageBox" x:Uid="PageBox" Width="64" TextAlignment="Right" KeyDown="OnPageBoxKey" />
@@ -60,7 +68,29 @@
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
+                <DropDownButton x:Uid="PageMenuButton">
+                    <FontIcon Glyph="&#xE70F;" FontSize="16" />
+                    <DropDownButton.Flyout>
+                        <MenuFlyout Placement="Bottom">
+                            <MenuFlyoutItem x:Uid="TurnRightItem" Click="OnTurnRight" />
+                            <MenuFlyoutItem x:Uid="TurnLeftItem" Click="OnTurnLeft" />
+                            <MenuFlyoutItem x:Uid="TurnAllItem" Click="OnTurnAll" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="DuplicateItem" Click="OnDuplicate" />
+                            <MenuFlyoutItem x:Uid="DeleteItem" Click="OnDelete" />
+                            <MenuFlyoutItem x:Uid="MoveUpItem" Click="OnMoveUp" />
+                            <MenuFlyoutItem x:Uid="MoveDownItem" Click="OnMoveDown" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="InsertFileItem" Click="OnInsertFile" />
+                            <MenuFlyoutItem x:Uid="InsertBlankItem" Click="OnInsertBlank" />
+                            <MenuFlyoutItem x:Uid="ExtractItem" Click="OnExtract" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="SaveAsItem" Click="OnSaveAs" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <Button x:Uid="PrintButton" Click="OnPrintButton"><FontIcon Glyph="&#xE749;" FontSize="16" /></Button>
+                <ToggleButton x:Name="InspectorButton" x:Uid="InspectorButton" Click="OnInspectorButton"><FontIcon Glyph="&#xE946;" FontSize="16" /></ToggleButton>
                 <Button x:Uid="SearchButton" Click="OnSearchButton"><FontIcon Glyph="&#xE721;" FontSize="16" /></Button>
                 <Button x:Uid="BookmarkButton" Click="OnBookmarkButton"><FontIcon Glyph="&#xE7C1;" FontSize="16" /></Button>
             </StackPanel>
@@ -84,13 +114,27 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
+
+            <Grid x:Name="Inspector" Grid.Column="2" Width="320" Visibility="Collapsed" Padding="12,8,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <ComboBox x:Name="SectionBox" x:Uid="SectionBox" HorizontalAlignment="Stretch" Margin="0,0,12,0" SelectionChanged="OnSectionChanged" />
+                <ScrollViewer Grid.Row="1" Margin="0,8,0,0">
+                    <StackPanel x:Name="InspectorBody" Spacing="8" Padding="0,0,16,16" />
+                </ScrollViewer>
+            </Grid>
 
             <Grid x:Name="SidePanel" Width="240" Visibility="Collapsed">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
+                <Button x:Name="AddEntryButton" x:Uid="AddEntryButton" Grid.Row="2" Margin="8" HorizontalAlignment="Stretch" Visibility="Collapsed" Click="OnAddOutlineEntry" />
                 <SelectorBar x:Name="PanelTabs" SelectionChanged="OnPanelTab" HorizontalAlignment="Center">
                     <SelectorBarItem x:Name="PagesTab" x:Uid="PagesTab">
                         <SelectorBarItem.Icon><FontIcon Glyph="&#xE8A9;" /></SelectorBarItem.Icon>
@@ -106,15 +150,17 @@
                     </SelectorBarItem>
                 </SelectorBar>
 
-                <ListView x:Name="Thumbs" x:Uid="Thumbs" Grid.Row="1" SelectionMode="Single" IsItemClickEnabled="True"
-                          ItemClick="OnThumbnailClick" ContainerContentChanging="OnThumbnailContainer">
+                <ListView x:Name="Thumbs" x:Uid="Thumbs" Grid.Row="1" SelectionMode="Extended" IsItemClickEnabled="True"
+                          ItemClick="OnThumbnailClick" ContainerContentChanging="OnThumbnailContainer"
+                          CanDragItems="True" AllowDrop="True" DragItemsStarting="OnThumbnailDragStarting" DragOver="OnThumbnailDragOver"
+                          Drop="OnThumbnailDrop" RightTapped="OnThumbnailRightTapped" ContextRequested="OnThumbnailContext" KeyDown="OnThumbnailKey">
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <reader:PageThumbnail />
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-                <ListView x:Name="OutlineList" x:Uid="OutlineList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnOutlineClick" />
+                <ListView x:Name="OutlineList" x:Uid="OutlineList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnOutlineClick" KeyDown="OnOutlineKey" />
                 <ListView x:Name="MarksList" x:Uid="MarksList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnBookmarkClick" />
                 <ListView x:Name="ResultsList" x:Uid="ResultsList" Grid.Row="1" Visibility="Collapsed" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnResultClick" />
                 <TextBlock x:Name="PanelEmpty" Grid.Row="1" Margin="16" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"

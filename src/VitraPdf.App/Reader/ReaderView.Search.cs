@@ -87,20 +87,27 @@ public sealed partial class ReaderView
         if (query.Length == 0 || SearchBar.Visibility != Visibility.Visible) return;
 
         bool matchCase = CaseButton.IsChecked == true, wholeWord = WordButton.IsChecked == true;
-        var document = _document;
+        var slots = _slots;
         int from = _current;
         SearchCount.Text = Strings.Get("Searching");
         PanelTabs.SelectedItem = ResultsTab;
         ShowPanel(true);
         try
         {
-            for (int first = 0; first < _pages.Count && _hits.Count < MostHits; first += PagesAtATime)
+            for (int first = 0; first < slots.Count && _hits.Count < MostHits;)
             {
-                var found = await Program.Renderer.SearchAsync(document, query, matchCase, wholeWord, first, PagesAtATime,
-                    MostHits - _hits.Count, search.Token);
+                // A run of pages that follow each other in one file is searched in one go.
+                int run = 1;
+                while (run < PagesAtATime && first + run < slots.Count && slots[first + run].Source == slots[first].Source
+                    && slots[first + run].Page == slots[first].Page + run) run++;
+                var found = await Program.Renderer.SearchAsync(DocumentOf(slots[first].Source), query, matchCase, wholeWord,
+                    slots[first].Page, run, MostHits - _hits.Count, search.Token);
                 if (search.IsCancellationRequested || _disposed) return;
-                foreach (var hit in found)
+                int start = first, startPage = slots[first].Page;
+                first += run;
+                foreach (var inFile in found)
                 {
+                    var hit = inFile with { Page = start + inFile.Page - startPage };
                     _hits.Add(hit);
                     ResultsList.Items.Add(new PanelRow(string.Format(Strings.Get("PageName"), hit.Page + 1), hit.Snippet) { Item = _hits.Count - 1 });
                 }
@@ -163,7 +170,7 @@ public sealed partial class ReaderView
     private void Reveal(int page, NormRect area)
     {
         if (_layout is null) return;
-        var turned = area.Turned(_turn);
+        var turned = area.Turned(TurnOf(page));
         double zoom = Scroller.ZoomFactor, height = Scroller.ViewportHeight / zoom, width = Scroller.ViewportWidth / zoom;
         double top = Scroller.VerticalOffset / zoom, left = Scroller.HorizontalOffset / zoom;
 
@@ -174,7 +181,7 @@ public sealed partial class ReaderView
             if (y > top + height * 0.1 && y < top + height * 0.8 && x >= left && x < left + width - 40) return; // already there
         }
 
-        _history.Leaving(Here());
+        _navigation.Leaving(Here());
         ShowHistory();
         var target = BoxOf(Single ? _current : page);
         double down = Math.Max(turned.Top - height / 3 / target.Height, 0);

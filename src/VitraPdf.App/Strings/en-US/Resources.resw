@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -182,4 +182,190 @@
   <data name="PrintRefused" xml:space="preserve"><value>The job did not start: it was cancelled, or the printer refused it.</value></data>
   <data name="PrintCannotRead" xml:space="preserve"><value>This file could not be read for printing.</value></data>
   <data name="PrintNotAllowed" xml:space="preserve"><value>The author of this document does not allow it to be printed.</value></data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Undo</value></data>
+  <data name="UndoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Undo (Ctrl+Z)</value></data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Redo</value></data>
+  <data name="RedoButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Save changes</value></data>
+  <data name="SaveButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Save (Ctrl+S)</value></data>
+  <data name="SaveText.Text" xml:space="preserve"><value>Save</value></data>
+  <data name="PageMenuButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Edit pages</value></data>
+  <data name="PageMenuButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Edit pages</value></data>
+  <data name="TurnRightItem.Text" xml:space="preserve"><value>Rotate pages right</value></data>
+  <data name="TurnLeftItem.Text" xml:space="preserve"><value>Rotate pages left</value></data>
+  <data name="TurnAllItem.Text" xml:space="preserve"><value>Rotate all pages right</value></data>
+  <data name="DuplicateItem.Text" xml:space="preserve"><value>Duplicate pages</value></data>
+  <data name="DeleteItem.Text" xml:space="preserve"><value>Delete pages</value></data>
+  <data name="MoveUpItem.Text" xml:space="preserve"><value>Move pages earlier</value></data>
+  <data name="MoveDownItem.Text" xml:space="preserve"><value>Move pages later</value></data>
+  <data name="InsertFileItem.Text" xml:space="preserve"><value>Insert from a file…</value></data>
+  <data name="InsertBlankItem.Text" xml:space="preserve"><value>Insert a blank page</value></data>
+  <data name="ExtractItem.Text" xml:space="preserve"><value>Extract pages to a new file…</value></data>
+  <data name="SaveAsItem.Text" xml:space="preserve"><value>Save as… (Ctrl+Shift+S)</value></data>
+  <data name="MenuTurnRight" xml:space="preserve"><value>Rotate right</value></data>
+  <data name="MenuTurnLeft" xml:space="preserve"><value>Rotate left</value></data>
+  <data name="MenuDuplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="MenuDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="MenuInsertFile" xml:space="preserve"><value>Insert from a file…</value></data>
+  <data name="MenuInsertBlank" xml:space="preserve"><value>Insert a blank page</value></data>
+  <data name="MenuExtract" xml:space="preserve"><value>Extract to a new file…</value></data>
+  <data name="SettingsSaving.Text" xml:space="preserve"><value>Saving</value></data>
+  <data name="SettingsBackup.Header" xml:space="preserve"><value>Keep a backup</value></data>
+  <data name="SettingsBackup.Description" xml:space="preserve"><value>Saving over a file first keeps the old one beside it, ending in .bak.</value></data>
+  <data name="BackupSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Keep a backup</value></data>
+  <data name="SignedTitle" xml:space="preserve"><value>This document is signed</value></data>
+  <data name="SignedText" xml:space="preserve"><value>Changing it will break its signatures. The signed original stays as it is until you save.</value></data>
+  <data name="SignedContinue" xml:space="preserve"><value>Edit anyway</value></data>
+  <data name="RestrictedTitle" xml:space="preserve"><value>Editing is restricted</value></data>
+  <data name="RestrictedText" xml:space="preserve"><value>The author of this document does not allow this. Its owner password lifts the restriction.</value></data>
+  <data name="OwnerPassword" xml:space="preserve"><value>Owner password</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="WrongOwnerPassword" xml:space="preserve"><value>That password does not allow this.</value></data>
+  <data name="KeepOnePage" xml:space="preserve"><value>A document needs at least one page.</value></data>
+  <data name="InsertFailed" xml:space="preserve"><value>Those pages could not be inserted. The file may be damaged or of a kind VitraPDF cannot read.</value></data>
+  <data name="InsertNotAllowed" xml:space="preserve"><value>The author of that document does not allow its pages to be copied.</value></data>
+  <data name="ExtractedName" xml:space="preserve"><value>extract</value></data>
+  <data name="ExtractFailed" xml:space="preserve"><value>The pages could not be extracted.</value></data>
+  <data name="TargetInUse" xml:space="preserve"><value>That file is open. Choose another name.</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="SaveCancelled" xml:space="preserve"><value>Saving was cancelled. The file is unchanged.</value></data>
+  <data name="SaveChangedOutside" xml:space="preserve"><value>Not saved: another program has changed the file. Save your version under another name.</value></data>
+  <data name="SaveDamaged" xml:space="preserve"><value>Not saved: this file is damaged, so replacing it could lose content. Save a repaired copy under another name.</value></data>
+  <data name="SaveNeedsPassword" xml:space="preserve"><value>Not saved: the password was not accepted.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Saving failed. The file is unchanged.</value></data>
+  <data name="SaveCannotReplace" xml:space="preserve"><value>Not saved: the file is read-only, in use, or the disk is full.</value></data>
+  <data name="ChangedWhileEditing" xml:space="preserve"><value>Another program changed this file. Your unsaved changes can only be saved under another name.</value></data>
+  <data name="DiscardAndReload" xml:space="preserve"><value>Discard mine and reload</value></data>
+  <data name="SaveBeforeBookmark" xml:space="preserve"><value>Save the document before bookmarking a new page.</value></data>
+  <data name="UnsavedTitle" xml:space="preserve"><value>Save your changes?</value></data>
+  <data name="UnsavedText" xml:space="preserve"><value>{0} has changes that are not saved.</value></data>
+  <data name="DontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="InspectorButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Document information</value></data>
+  <data name="InspectorButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Document information (F9)</value></data>
+  <data name="SectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Section</value></data>
+  <data name="AddEntryButton.Content" xml:space="preserve"><value>Add an entry for this page</value></data>
+  <data name="SectionInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="SectionProperties" xml:space="preserve"><value>Properties</value></data>
+  <data name="SectionXml" xml:space="preserve"><value>XMP (XML)</value></data>
+  <data name="SectionAttachments" xml:space="preserve"><value>Attachments</value></data>
+  <data name="SectionLabels" xml:space="preserve"><value>Page labels</value></data>
+  <data name="SectionSecurity" xml:space="preserve"><value>Password and permissions</value></data>
+  <data name="DetailsFailed" xml:space="preserve"><value>The details of this document could not be read.</value></data>
+  <data name="InfoFile" xml:space="preserve"><value>File</value></data>
+  <data name="InfoDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="InfoFonts" xml:space="preserve"><value>Fonts</value></data>
+  <data name="InfoHash" xml:space="preserve"><value>SHA-256 of the file</value></data>
+  <data name="InfoName" xml:space="preserve"><value>Name</value></data>
+  <data name="InfoFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="InfoSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Bytes" xml:space="preserve"><value>{0} ({1} bytes)</value></data>
+  <data name="InfoModified" xml:space="preserve"><value>Changed</value></data>
+  <data name="InfoVersion" xml:space="preserve"><value>PDF version</value></data>
+  <data name="InfoPages" xml:space="preserve"><value>Pages</value></data>
+  <data name="InfoPageSize" xml:space="preserve"><value>This page</value></data>
+  <data name="InfoFastView" xml:space="preserve"><value>Fast web view</value></data>
+  <data name="InfoSigned" xml:space="preserve"><value>Signed</value></data>
+  <data name="InfoProtected" xml:space="preserve"><value>Protected</value></data>
+  <data name="InfoRestrictions" xml:space="preserve"><value>Not allowed</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="Unnamed" xml:space="preserve"><value>Unnamed</value></data>
+  <data name="Embedded" xml:space="preserve"><value>embedded</value></data>
+  <data name="NotEmbedded" xml:space="preserve"><value>not embedded</value></data>
+  <data name="Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="FieldTitle" xml:space="preserve"><value>Title</value></data>
+  <data name="FieldAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="FieldSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="FieldKeywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="FieldCreator" xml:space="preserve"><value>Created with</value></data>
+  <data name="FieldProducer" xml:space="preserve"><value>PDF made by</value></data>
+  <data name="FieldCreationDate" xml:space="preserve"><value>Created</value></data>
+  <data name="FieldModDate" xml:space="preserve"><value>Modified</value></data>
+  <data name="XmpDisagrees" xml:space="preserve"><value>The XMP metadata says something different for: {0}.</value></data>
+  <data name="UseTheFields" xml:space="preserve"><value>Keep what the fields say</value></data>
+  <data name="UseTheXml" xml:space="preserve"><value>Keep what the XMP says</value></data>
+  <data name="BadDate" xml:space="preserve"><value>Write dates like 2026-03-14 09:30:00 +01:00.</value></data>
+  <data name="CustomEntries" xml:space="preserve"><value>Your own entries</value></data>
+  <data name="NewKey" xml:space="preserve"><value>New entry name</value></data>
+  <data name="NewValue" xml:space="preserve"><value>New entry value</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Add entry</value></data>
+  <data name="BadEntry" xml:space="preserve"><value>Give the entry a new name and a value.</value></data>
+  <data name="RemoveEntry" xml:space="preserve"><value>Remove {0}</value></data>
+  <data name="WhenOpened" xml:space="preserve"><value>When opened</value></data>
+  <data name="Language" xml:space="preserve"><value>Language (such as en-GB)</value></data>
+  <data name="PageArrangement" xml:space="preserve"><value>Page layout</value></data>
+  <data name="ShowOnOpen" xml:space="preserve"><value>Show</value></data>
+  <data name="OpeningDefault" xml:space="preserve"><value>Reader's choice</value></data>
+  <data name="OpeningSinglePage" xml:space="preserve"><value>One page</value></data>
+  <data name="OpeningOneColumn" xml:space="preserve"><value>Continuous</value></data>
+  <data name="OpeningTwoPageLeft" xml:space="preserve"><value>Two pages</value></data>
+  <data name="OpeningTwoPageRight" xml:space="preserve"><value>Book (cover alone)</value></data>
+  <data name="OpeningTwoColumnLeft" xml:space="preserve"><value>Two columns</value></data>
+  <data name="OpeningTwoColumnRight" xml:space="preserve"><value>Two columns (cover alone)</value></data>
+  <data name="OpeningUseNone" xml:space="preserve"><value>No panel</value></data>
+  <data name="OpeningUseOutlines" xml:space="preserve"><value>Outline</value></data>
+  <data name="OpeningUseThumbs" xml:space="preserve"><value>Thumbnails</value></data>
+  <data name="OpeningUseAttachments" xml:space="preserve"><value>Attachments</value></data>
+  <data name="OpeningFullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Cleaning" xml:space="preserve"><value>Cleaning</value></data>
+  <data name="RemoveMetadata" xml:space="preserve"><value>Remove all metadata</value></data>
+  <data name="RemoveMetadataHint" xml:space="preserve"><value>Takes out the properties, the XMP, and metadata kept on single pages. You can undo this until you save.</value></data>
+  <data name="ApplyXml" xml:space="preserve"><value>Apply XML</value></data>
+  <data name="XmlFromFields" xml:space="preserve"><value>Update XML from the fields</value></data>
+  <data name="IsProtected" xml:space="preserve"><value>This document is protected.</value></data>
+  <data name="IsNotProtected" xml:space="preserve"><value>This document has no protection.</value></data>
+  <data name="ProtectionWillGo" xml:space="preserve"><value>Protection will be removed when you save.</value></data>
+  <data name="ProtectionWillChange" xml:space="preserve"><value>The new password will apply when you save.</value></data>
+  <data name="SetProtection" xml:space="preserve"><value>Set password and permissions…</value></data>
+  <data name="RemoveProtection" xml:space="preserve"><value>Remove protection</value></data>
+  <data name="ProtectionHint" xml:space="preserve"><value>Encryption is AES-256. Permissions are respected by well-behaved readers; only the open password truly keeps others out.</value></data>
+  <data name="SetProtectionTitle" xml:space="preserve"><value>Password and permissions</value></data>
+  <data name="UserPassword" xml:space="preserve"><value>Password to open (leave empty for none)</value></data>
+  <data name="NewOwnerPassword" xml:space="preserve"><value>Owner password (changes permissions)</value></data>
+  <data name="AllowHeading" xml:space="preserve"><value>Without the owner password, allow:</value></data>
+  <data name="OwnerPasswordNeeded" xml:space="preserve"><value>Give an owner password that differs from the password to open.</value></data>
+  <data name="Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="MayPrintName" xml:space="preserve"><value>Printing</value></data>
+  <data name="MayCopyName" xml:space="preserve"><value>Copying text and pictures</value></data>
+  <data name="MayModifyName" xml:space="preserve"><value>Changing the document</value></data>
+  <data name="MayAssembleName" xml:space="preserve"><value>Arranging pages</value></data>
+  <data name="MayCommentName" xml:space="preserve"><value>Comments</value></data>
+  <data name="MayFillName" xml:space="preserve"><value>Filling in forms</value></data>
+  <data name="AddAttachment" xml:space="preserve"><value>Attach a file…</value></data>
+  <data name="NoAttachments" xml:space="preserve"><value>Nothing is attached.</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="SaveAttachment" xml:space="preserve"><value>Save…</value></data>
+  <data name="RemoveAttachment" xml:space="preserve"><value>Remove</value></data>
+  <data name="AttachFailed" xml:space="preserve"><value>That file could not be attached.</value></data>
+  <data name="AttachedFile" xml:space="preserve"><value>Attached file</value></data>
+  <data name="AttachmentSaved" xml:space="preserve"><value>The attachment was saved.</value></data>
+  <data name="AttachmentNotSaved" xml:space="preserve"><value>The attachment could not be saved.</value></data>
+  <data name="LabelsHint" xml:space="preserve"><value>Page labels are the numbers a reader shows, such as i, ii, then 1, 2.</value></data>
+  <data name="LabelNow" xml:space="preserve"><value>Page {0} is labelled “{1}”.</value></data>
+  <data name="AddRange" xml:space="preserve"><value>Start new numbering at this page</value></data>
+  <data name="NoLabels" xml:space="preserve"><value>No labels: pages count 1, 2, 3.</value></data>
+  <data name="RangeFrom" xml:space="preserve"><value>From page {0}: {1}</value></data>
+  <data name="LabelStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="LabelPrefix" xml:space="preserve"><value>Text before the number</value></data>
+  <data name="LabelStart" xml:space="preserve"><value>First number</value></data>
+  <data name="RemoveRange" xml:space="preserve"><value>Remove range</value></data>
+  <data name="StyleDecimal" xml:space="preserve"><value>1, 2, 3</value></data>
+  <data name="StyleRomanLower" xml:space="preserve"><value>i, ii, iii</value></data>
+  <data name="StyleRomanUpper" xml:space="preserve"><value>I, II, III</value></data>
+  <data name="StyleLettersLower" xml:space="preserve"><value>a, b, c</value></data>
+  <data name="StyleLettersUpper" xml:space="preserve"><value>A, B, C</value></data>
+  <data name="StyleNone" xml:space="preserve"><value>Text only</value></data>
+  <data name="AddEntryTitle" xml:space="preserve"><value>New outline entry</value></data>
+  <data name="RenameEntryTitle" xml:space="preserve"><value>Rename entry</value></data>
+  <data name="EntryTitle" xml:space="preserve"><value>Entry title</value></data>
+  <data name="EntryRename" xml:space="preserve"><value>Rename (F2)</value></data>
+  <data name="EntryHere" xml:space="preserve"><value>Point to this page</value></data>
+  <data name="EntryUp" xml:space="preserve"><value>Move up (Alt+Up)</value></data>
+  <data name="EntryDown" xml:space="preserve"><value>Move down (Alt+Down)</value></data>
+  <data name="EntryIn" xml:space="preserve"><value>Nest (Alt+Right)</value></data>
+  <data name="EntryOut" xml:space="preserve"><value>Unnest (Alt+Left)</value></data>
+  <data name="EntryDelete" xml:space="preserve"><value>Delete</value></data>
 </root>

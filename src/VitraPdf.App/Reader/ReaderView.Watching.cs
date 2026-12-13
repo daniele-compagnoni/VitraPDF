@@ -63,6 +63,11 @@ public sealed partial class ReaderView
     private async void CheckFile()
     {
         if (_disposed || _locked) return;
+        if (_saving)
+        {
+            _settle!.Start(); // look again when the save is over
+            return;
+        }
         var stamp = Stamp();
         if (stamp == default)
         {
@@ -71,7 +76,25 @@ public sealed partial class ReaderView
         }
         if (stamp == _stamp) return;
 
-        var next = DocumentRef.For(_path, _document.Password);
+        // Edits are never thrown away without being asked. Saving over the new file is refused.
+        if (HasUnsavedChanges)
+        {
+            _stamp = stamp;
+            Tell(InfoBarSeverity.Warning, "ChangedWhileEditing");
+            var reload = new Button { Content = Strings.Get("DiscardAndReload") };
+            reload.Click += (_, _) =>
+            {
+                Notice.IsOpen = false;
+                _stamp = default;
+                _session?.History.Revert();
+                ShowEditState();
+                CheckFile();
+            };
+            Notice.ActionButton = reload;
+            return;
+        }
+
+        var next = DocumentRef.For(_path, _session is null ? _document.Password : _session.FilePassword);
         var info = await Program.Renderer.OpenAsync(next);
         if (_disposed) return;
         if (info.Status != OpenStatus.Ok || info.Pages.Count == 0)
@@ -90,8 +113,11 @@ public sealed partial class ReaderView
         ClearElements();
         ForgetText();
         (_current, _startDown, _startZoom, _placed) = (here.Page, here.Down, Scroller.ZoomFactor, false);
-        Ready(info.Pages);
+        _mayPrint = info.MayPrint;
+        StartSession(info);
+        Ready();
         Forget(old);
+        Notice.ActionButton = null;
         Tell(InfoBarSeverity.Informational, "Reloaded");
     }
 

@@ -53,6 +53,7 @@ public sealed partial class ReaderView
         OutlineList.Visibility = outline ? Visibility.Visible : Visibility.Collapsed;
         MarksList.Visibility = marks ? Visibility.Visible : Visibility.Collapsed;
         ResultsList.Visibility = results ? Visibility.Visible : Visibility.Collapsed;
+        AddEntryButton.Visibility = outline && _pages.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         PanelEmpty.Visibility = Visibility.Collapsed;
         Thumbs.Items.Clear();
         if (SidePanel.Visibility != Visibility.Visible || _pages.Count == 0) return;
@@ -75,14 +76,28 @@ public sealed partial class ReaderView
 
     // ---- thumbnails ----
 
+    /// <summary>Follows the page being read, unless several have been picked out to work on.</summary>
     private void SelectThumbnail()
     {
-        if (Thumbs.Items.Count <= _current) return;
+        if (Thumbs.Items.Count <= _current || Thumbs.SelectedItems.Count > 1) return;
         Thumbs.SelectedIndex = _current;
         Thumbs.ScrollIntoView(Thumbs.SelectedItem);
     }
 
-    private void OnThumbnailClick(object sender, ItemClickEventArgs e) => GoTo((int)e.ClickedItem);
+    private void Select(IReadOnlyList<int> pages)
+    {
+        if (Thumbs.Items.Count == 0 || pages.Count == 0) return;
+        Thumbs.SelectedItems.Clear();
+        foreach (var page in pages)
+            if (page < Thumbs.Items.Count) Thumbs.SelectedItems.Add(Thumbs.Items[page]);
+        Thumbs.ScrollIntoView(Thumbs.Items[Math.Min(pages[0], Thumbs.Items.Count - 1)]);
+    }
+
+    private void OnThumbnailClick(object sender, ItemClickEventArgs e)
+    {
+        // With Ctrl or Shift the click is choosing pages, not asking to go to one.
+        if (!Held(Windows.System.VirtualKey.Control) && !Held(Windows.System.VirtualKey.Shift)) GoTo((int)e.ClickedItem);
+    }
 
     private async void OnThumbnailContainer(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
@@ -93,6 +108,8 @@ public sealed partial class ReaderView
         if (args.InRecycleQueue || args.Item is not int page || page >= _pages.Count) return;
 
         var size = _pages[page].Turned(_turn);
+        var (document, source) = At(page);
+        var (sourceSize, turn) = (SourceSize(_slots[page]), TurnOf(page));
         row.Show(page + 1, size.Height / size.Width);
         AutomationProperties.SetName(args.ItemContainer, string.Format(Strings.Get("PageName"), page + 1));
 
@@ -100,7 +117,7 @@ public sealed partial class ReaderView
         _thumbnailRequests[image] = cancel;
         try
         {
-            var bitmap = await Bitmaps.ThumbnailAsync(_document, page, _pages[page], RenderPriority.Thumbnail, cancel.Token, _turn, _colours);
+            var bitmap = await Bitmaps.ThumbnailAsync(document, source, sourceSize, RenderPriority.Thumbnail, cancel.Token, turn, _colours);
             if (!cancel.IsCancellationRequested) image.Source = bitmap;
         }
         catch (OperationCanceledException)
@@ -118,13 +135,8 @@ public sealed partial class ReaderView
     {
         OutlineList.Items.Clear();
         var document = _document;
-        var outline = _outline ??= await Program.Renderer.OutlineAsync(document);
+        _outline ??= await Program.Renderer.OutlineAsync(document);
         if (_disposed || document != _document || PanelTabs.SelectedItem != OutlineTab) return;
-        if (outline.Count == 0)
-        {
-            Empty("NoOutline");
-            return;
-        }
         ListOutline();
     }
 
@@ -132,13 +144,18 @@ public sealed partial class ReaderView
     private void ListOutline()
     {
         OutlineList.Items.Clear();
-        var outline = _outline!;
+        _listed.Clear();
+        var model = OutlineModel();
+        PanelEmpty.Visibility = Visibility.Collapsed;
+        if (model.Count == 0) Empty("NoOutline");
+        var outline = model.Select(item => new OutlineEntry(item.Title, item.Depth, item.Source < 0 ? -1 : ViewOf(item.Source, item.Page),
+            item.Source == 0 && item.Original >= 0 && item.Original < _outline!.Count ? _outline[item.Original].Top : 0)).ToArray();
         int closedBelow = int.MaxValue;
-        for (int i = 0; i < outline.Count; i++)
+        for (int i = 0; i < outline.Length; i++)
         {
             var entry = outline[i];
             if (entry.Depth > closedBelow) continue;
-            bool parent = i + 1 < outline.Count && outline[i + 1].Depth > entry.Depth;
+            bool parent = i + 1 < outline.Length && outline[i + 1].Depth > entry.Depth;
             bool open = _openEntries.Contains(i);
             closedBelow = parent && !open ? entry.Depth : int.MaxValue;
 
@@ -163,18 +180,21 @@ public sealed partial class ReaderView
                 ListOutline();
             };
             row.Lead(chevron);
+            row.ContextFlyout = OutlineMenu(index);
             OutlineList.Items.Add(row);
         }
     }
 
     private void OnOutlineClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is PanelRow { Item: OutlineEntry { Page: >= 0 } entry }) JumpInto(entry.Page, entry.Top);
+        if (e.ClickedItem is not PanelRow { Item: OutlineEntry entry } row) return;
+        _outlineAt = OutlineList.Items.IndexOf(row);
+        if (entry.Page >= 0) JumpInto(entry.Page, entry.Top);
     }
 
     /// <summary>Jumps to a height on a page given as a fraction of the unturned page.</summary>
     private void JumpInto(int page, float top) =>
-        Jump(new Place(page, new NormRect(0, top, 0, top).Turned(_turn).Top is var turned && (_turn & 1) == 0 ? turned : 0));
+        Jump(new Place(page, new NormRect(0, top, 0, top).Turned(TurnOf(page)).Top is var turned && (TurnOf(page) & 1) == 0 ? turned : 0));
 
     // ---- personal bookmarks ----
 
@@ -188,7 +208,9 @@ public sealed partial class ReaderView
 
         foreach (var bookmark in bookmarks)
         {
-            var pageName = string.Format(Strings.Get("PageName"), bookmark.Page + 1);
+            int now = FromStored(bookmark.Page);
+            if (now < 0) continue; // its page is deleted, and not yet saved away
+            var pageName = string.Format(Strings.Get("PageName"), now + 1);
             // An unrenamed bookmark is already called by its page.
             var detail = string.Join(" · ", new[] { bookmark.Name == pageName ? "" : pageName, bookmark.Note }.Where(part => part.Length > 0));
             var row = new PanelRow(bookmark.Name, detail.Length > 0 ? detail : null) { Item = bookmark };
@@ -219,7 +241,7 @@ public sealed partial class ReaderView
 
     private void OnBookmarkClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is PanelRow { Item: Bookmark bookmark }) Jump(new Place(bookmark.Page, bookmark.Down));
+        if (e.ClickedItem is PanelRow { Item: Bookmark bookmark } && FromStored(bookmark.Page) is var page and >= 0) Jump(new Place(page, bookmark.Down));
     }
 
     private void OnBookmarkButton(object sender, RoutedEventArgs e) => AddBookmark();
@@ -228,7 +250,13 @@ public sealed partial class ReaderView
     {
         if (_record == 0 || _layout is null || Program.Library is not { } library) return;
         var here = Here();
-        Guard(() => library.AddBookmark(_record, _current, here.Page == _current ? here.Down : 0,
+        int stored = ToStored(_current);
+        if (stored < 0)
+        {
+            Tell(InfoBarSeverity.Informational, "SaveBeforeBookmark");
+            return;
+        }
+        Guard(() => library.AddBookmark(_record, stored, here.Page == _current ? here.Down : 0,
             string.Format(Strings.Get("PageName"), _current + 1)));
         PanelTabs.SelectedItem = MarksTab;
         ShowPanel(true);

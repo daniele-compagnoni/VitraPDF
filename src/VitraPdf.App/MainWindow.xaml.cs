@@ -55,6 +55,85 @@ public sealed partial class MainWindow : Window
         CrashNotice.IsOpen = CrashMarker.Take();
         Root.Loaded += OnLoaded;
         Closed += OnClosed;
+        AppWindow.Closing += OnClosing;
+    }
+
+    // ---- unsaved changes ----
+
+    private bool _closeAnyway, _asking;
+
+    private async void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        foreach (var reader in _readers.Values) reader.TakeTyping();
+        if (_closeAnyway || !_readers.Values.Any(r => r.HasUnsavedChanges)) return;
+        args.Cancel = true;
+        if (_asking) return;
+        foreach (var reader in _readers.Values.Where(r => r.HasUnsavedChanges).ToArray())
+        {
+            var tab = TabOf(reader.FilePath);
+            if (tab is not null) Tabs.SelectedItem = tab;
+            if (!await MayDiscardAsync(reader)) return;
+        }
+        _closeAnyway = true;
+        Close();
+    }
+
+    /// <summary>Asks what to do with unsaved changes.</summary>
+    /// <returns>False to keep the document open.</returns>
+    private async Task<bool> MayDiscardAsync(ReaderView reader)
+    {
+        if (_asking) return false;
+        _asking = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                RequestedTheme = Root.ActualTheme,
+                Title = Strings.Get("UnsavedTitle"),
+                Content = new TextBlock { Text = string.Format(Strings.Get("UnsavedText"), Path.GetFileName(reader.FilePath)), TextWrapping = TextWrapping.Wrap },
+                PrimaryButtonText = Strings.Get("Save"),
+                SecondaryButtonText = Strings.Get("DontSave"),
+                CloseButtonText = Strings.Get("Cancel"),
+                DefaultButton = ContentDialogButton.Primary,
+            };
+            return await dialog.ShowAsync() switch
+            {
+                ContentDialogResult.Primary => await reader.SaveAsync(),
+                ContentDialogResult.Secondary => true,
+                _ => false,
+            };
+        }
+        catch (COMException)
+        {
+            return false; // another dialog is already open
+        }
+        finally
+        {
+            _asking = false;
+        }
+    }
+
+    private TabViewItem? TabOf(string path) => Tabs.TabItems.Cast<TabViewItem>().FirstOrDefault(t => (string)t.Tag == path);
+
+    private void OnDirtyChanged(ReaderView reader)
+    {
+        if (TabOf(reader.FilePath) is { } tab)
+            tab.Header = (reader.HasUnsavedChanges ? "\u25CF " : "") + Path.GetFileName(reader.FilePath);
+    }
+
+    private void OnRenamed(ReaderView reader, string from)
+    {
+        if (TabOf(from) is not { } tab) return;
+        int index = Tabs.TabItems.IndexOf(tab);
+        _documents.Rename(index, reader.FilePath);
+        _readers.Remove(from);
+        _readers[reader.FilePath] = reader;
+        tab.Tag = reader.FilePath;
+        tab.Header = Path.GetFileName(reader.FilePath);
+        ToolTipService.SetToolTip(tab, reader.FilePath);
+        if (Tabs.SelectedItem == (object)tab) Title = $"{Path.GetFileName(reader.FilePath)} \u2013 VitraPDF";
+        SaveSession();
     }
 
     // ---- the session ----
@@ -108,6 +187,7 @@ public sealed partial class MainWindow : Window
     {
         foreach (var reader in _readers.Values) reader.SaveState();
         SaveSession();
+        foreach (var reader in _readers.Values) reader.Dispose(); // removes the private copies
     }
 
     private void ClearHistory()
@@ -253,6 +333,10 @@ public sealed partial class MainWindow : Window
             _readers.Add(path, reader = new ReaderView(path, Program.Settings.PageColours));
             reader.ColoursChanged += OnColoursChanged;
             reader.FullScreenRequested += ToggleFullScreen;
+            reader.DirtyChanged += OnDirtyChanged;
+            reader.Renamed += OnRenamed;
+            reader.OpenRequested += made => Open([made]);
+            reader.IsOpenElsewhere = other => TabOf(Path.GetFullPath(other)) is not null;
             if (_windowed is not null) reader.SetImmersive(true);
         }
         Page.Content = reader;
@@ -292,9 +376,18 @@ public sealed partial class MainWindow : Window
 
     private void OnTabCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs args) => CloseTab(Tabs.TabItems.IndexOf(args.Tab));
 
-    private void CloseTab(int index)
+    private async void CloseTab(int index)
     {
         if (index < 0) return;
+        var closing = (TabViewItem)Tabs.TabItems[index];
+        if (_readers.TryGetValue((string)closing.Tag, out var typed)) typed.TakeTyping();
+        if (_readers.TryGetValue((string)closing.Tag, out var edited) && edited.HasUnsavedChanges)
+        {
+            Tabs.SelectedItem = closing;
+            if (!await MayDiscardAsync(edited)) return;
+            index = Tabs.TabItems.IndexOf(closing);
+            if (index < 0) return;
+        }
         bool wasSelected = Tabs.SelectedIndex == index;
         if (_readers.Remove((string)((TabViewItem)Tabs.TabItems[index]).Tag, out var reader)) reader.Dispose();
         _documents.Close(index);

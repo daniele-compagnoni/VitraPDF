@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Serilog;
 using VitraPdf.Core;
 using VitraPdf.Library;
+using VitraPdf.Qpdf;
 using VitraPdf.RenderHost;
 
 namespace VitraPdf.App;
@@ -49,6 +50,21 @@ public static partial class Program
     /// <summary>Starting the program with this argument makes it a render worker instead of the app.</summary>
     private const string WorkerArgument = "--render-worker";
 
+    private const string EditArgument = "--edit-worker";
+    private const string InspectArgument = "--inspect-worker";
+
+    internal static Task<DocumentDetails?> InspectAsync(SourceFile file, CancellationToken cancel) =>
+        EditHost.InspectInWorker(Environment.ProcessPath!, InspectArgument, file, cancel);
+
+    internal static Task<bool> SaveAttachmentAsync(SourceFile file, string name, string output) =>
+        EditHost.SaveAttachmentInWorker(Environment.ProcessPath!, InspectArgument, file, name, output);
+
+    /// <summary>Writes documents, each job in a process of its own.</summary>
+    internal static JobRunner Editor { get; } = EditHost.InWorker(Environment.ProcessPath!, EditArgument);
+
+    /// <summary>Private copies of documents being edited.</summary>
+    internal static string WorkFolder => Path.Combine(DataFolder, "work");
+
     /// <summary>Draws pages in worker processes.</summary>
     internal static RenderPool Renderer { get; } = new(() => WorkerConnection.StartProcess(Environment.ProcessPath!, WorkerArgument));
 
@@ -56,6 +72,8 @@ public static partial class Program
     private static int Main(string[] args)
     {
         if (args is [WorkerArgument, var map]) return Worker.Run(map);
+        if (args is [EditArgument]) return EditHost.Run(Console.OpenStandardInput());
+        if (args is [InspectArgument]) return EditHost.Inspect(Console.OpenStandardInput(), Console.OpenStandardOutput());
 
         var files = LaunchArguments.PdfFiles(args, Environment.CurrentDirectory);
         var name = $"VitraPDF-{Process.GetCurrentProcess().SessionId}-{(uint)DataFolder.ToUpperInvariant().Aggregate(17, (h, c) => h * 31 + c):x8}";
@@ -64,6 +82,7 @@ public static partial class Program
         if (instance is null && SingleInstance.Send(name, files, id => AllowSetForegroundWindow(id))) return 0;
 
         StartLogging();
+        if (instance is not null) ClearWorkFolder(); // only the first copy may: others share it
         // If the other copy did not answer, carry on as a normal window rather than do nothing.
         instance?.Listen(Receive);
         Receive(files);
@@ -105,6 +124,18 @@ public static partial class Program
         {
             if (_deliver is null) Waiting.Add(files);
             else _deliver(files);
+        }
+    }
+
+    private static void ClearWorkFolder()
+    {
+        try
+        {
+            if (Directory.Exists(WorkFolder)) Directory.Delete(WorkFolder, recursive: true);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Log.Warning("Old working copies could not be removed: {Error}", error.GetType().Name);
         }
     }
 

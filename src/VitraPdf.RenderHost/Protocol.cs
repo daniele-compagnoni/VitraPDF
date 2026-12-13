@@ -17,7 +17,7 @@ public enum OpenStatus : byte
     Failed,
 }
 
-public sealed record DocumentInfo(OpenStatus Status, IReadOnlyList<PageSize> Pages, bool MayPrint = true);
+public sealed record DocumentInfo(OpenStatus Status, IReadOnlyList<PageSize> Pages, bool MayPrint = true, DocumentRights Rights = DocumentRights.None);
 
 internal enum Command : byte
 {

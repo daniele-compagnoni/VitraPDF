@@ -21,6 +21,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
 {
     private readonly DocumentRef _document;
     private readonly PageSize _size;
+    private readonly int _source;
     private readonly int _turn;
     private readonly PageColours _colours;
     private readonly Image _preview = new() { Stretch = Stretch.Fill };
@@ -31,10 +32,12 @@ internal sealed partial class PageElement : Canvas, IDisposable
     private int _width, _height, _arrived;
     private bool _previewRequested;
 
-    /// <param name="size">The page's size before turning.</param>
-    public PageElement(DocumentRef document, int page, PageSize size, PageBox box, string name, int turn, PageColours colours)
+    /// <param name="page">The position in the document as shown.</param>
+    /// <param name="source">The page of <paramref name="document"/> that is drawn there.</param>
+    /// <param name="size">That page's size before turning.</param>
+    public PageElement(DocumentRef document, int page, int source, PageSize size, PageBox box, string name, int turn, PageColours colours)
     {
-        (_document, Page, _size, _turn, _colours) = (document, page, size, turn, colours);
+        (_document, Page, _source, _size, _turn, _colours) = (document, page, source, size, turn, colours);
         Box = box;
         Width = _preview.Width = box.Width;
         Height = _preview.Height = box.Height;
@@ -57,6 +60,9 @@ internal sealed partial class PageElement : Canvas, IDisposable
     };
 
     public int Page { get; }
+
+    /// <summary>Quarter turns the page is drawn with.</summary>
+    public int Turn => _turn;
 
     public PageBox Box { get; }
 
@@ -129,13 +135,13 @@ internal sealed partial class PageElement : Canvas, IDisposable
 
     private async Task SharpenAsync(TileRect tile, RenderPriority priority, CancellationToken cancel)
     {
-        var key = (_document.Id, Page, _width, tile, _turn, _colours);
+        var key = (_document.Id, _source, _width, tile, _turn, _colours);
         int width = _width, height = _height;
         try
         {
             if (!Bitmaps.Pages.TryGet(key, out var bitmap))
             {
-                using var rendered = await Program.Renderer.RenderAsync(_document, Page, width, height, tile, priority, cancel, _turn, _colours);
+                using var rendered = await Program.Renderer.RenderAsync(_document, _source, width, height, tile, priority, cancel, _turn, _colours);
                 if (rendered is null || cancel.IsCancellationRequested) return;
                 Bitmaps.Pages.Add(key, bitmap = Bitmaps.From(rendered));
             }
@@ -170,7 +176,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
         try
         {
             // Not tied to the zoom: the preview is good at any size.
-            var bitmap = await Bitmaps.ThumbnailAsync(_document, Page, _size, RenderPriority.Preview, _cancel.Token, _turn, _colours);
+            var bitmap = await Bitmaps.ThumbnailAsync(_document, _source, _size, RenderPriority.Preview, _cancel.Token, _turn, _colours);
             _preview.Source = bitmap;
         }
         catch (OperationCanceledException)

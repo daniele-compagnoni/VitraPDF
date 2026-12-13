@@ -91,9 +91,10 @@ public sealed class WorkerConnection : IDisposable
         var status = (OpenStatus)_reader.ReadByte();
         if (status != OpenStatus.Ok) return new DocumentInfo(status, []);
         bool mayPrint = _reader.ReadBoolean();
+        var rights = (DocumentRights)_reader.ReadByte();
         var pages = new PageSize[_reader.ReadInt32()];
         for (int i = 0; i < pages.Length; i++) pages[i] = new PageSize(_reader.ReadSingle(), _reader.ReadSingle());
-        return new DocumentInfo(status, pages, mayPrint);
+        return new DocumentInfo(status, pages, mayPrint, rights);
     }
 
     /// <summary>Fills <paramref name="pixels"/> with BGRA rows of the tile.</summary>

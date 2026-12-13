@@ -23,8 +23,22 @@ public sealed partial class ReaderView
             return;
         }
 
+        // What is printed is what is shown, so an edited document is first written out.
+        var document = _document;
+        bool asRead = _slots.Count == _sourcePages.Count && !_slots.Where((s, i) => s.Source != 0 || s.Page != i || s.Turn != 0).Any();
+        if (!asRead && _session is not null)
+        {
+            var made = _session.NewWorkFile();
+            if (await _session.WriteCopyAsync(made, _slots) != Qpdf.EditStatus.Ok || _disposed)
+            {
+                if (!_disposed) Tell(InfoBarSeverity.Warning, "PrintCannotRead");
+                return;
+            }
+            document = VitraPdf.RenderHost.DocumentRef.For(made, _session.Original.Password);
+        }
+
         var window = Microsoft.UI.Win32Interop.GetWindowFromWindowId(XamlRoot.ContentIslandEnvironment.AppWindowId);
-        var panel = new PrintPanel(_document, _pages, _current, window);
+        var panel = new PrintPanel(document, _pages, _current, window);
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
@@ -47,10 +61,10 @@ public sealed partial class ReaderView
         {
             return; // another dialog is already open
         }
-        Send(panel.Choice());
+        Send(document, panel.Choice());
     }
 
-    private async void Send(PrintChoice choice)
+    private async void Send(DocumentRef document, PrintChoice choice)
     {
         var cancel = _printing = new CancellationTokenSource();
         var cancelButton = new Button { Content = Strings.Get("Cancel") };
@@ -58,7 +72,6 @@ public sealed partial class ReaderView
         Notice.ActionButton = cancelButton;
         Tell(InfoBarSeverity.Informational, "PrintStarting");
 
-        var document = _document;
         var title = Path.GetFileName(_path);
         var queue = DispatcherQueue;
         int total = choice.Pages.Count * choice.Copies;
