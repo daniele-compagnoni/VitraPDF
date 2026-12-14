@@ -12,7 +12,7 @@ public sealed record DocumentDetails(string Version, bool Linearised, bool Encry
     IReadOnlyList<Attachment> Attachments, IReadOnlyList<LabelRange> Labels);
 
 /// <summary>Read a document's details, or with an attachment named, write that attachment out.</summary>
-public sealed record InspectRequest(string Path, string? Password = null, string? Attachment = null, string? Output = null);
+public sealed record InspectRequest(string Path, string? Password = null, string? Attachment = null, string? Output = null, bool Marks = false);
 
 /// <summary>Reads and writes what a document says about itself.</summary>
 internal static class Properties

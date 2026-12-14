@@ -678,4 +678,89 @@
   <data name="CmdOriginal" xml:space="preserve"><value>Page colours: original</value></data>
   <data name="CmdSepia" xml:space="preserve"><value>Page colours: sepia</value></data>
   <data name="CmdNight" xml:space="preserve"><value>Page colours: night</value></data>
+  <data name="AnnotateButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotate</value></data>
+  <data name="AnnotateButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Annotate</value></data>
+  <data name="ToolSelect.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select and move annotations</value></data>
+  <data name="ToolSelect.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Select and move annotations</value></data>
+  <data name="ToolHighlight.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Highlight text</value></data>
+  <data name="ToolHighlight.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Highlight text</value></data>
+  <data name="ToolUnderline.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Underline text</value></data>
+  <data name="ToolUnderline.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Underline text</value></data>
+  <data name="ToolStrikeOut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Strike through text</value></data>
+  <data name="ToolStrikeOut.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Strike through text</value></data>
+  <data name="ToolNote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sticky note</value></data>
+  <data name="ToolNote.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Sticky note</value></data>
+  <data name="ToolPen.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Draw with the pen</value></data>
+  <data name="ToolPen.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Draw with the pen</value></data>
+  <data name="ToolRectangle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ToolRectangle.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ToolEllipse.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="ToolEllipse.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="ToolLine.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Line</value></data>
+  <data name="ToolLine.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Line</value></data>
+  <data name="ToolArrow.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Arrow</value></data>
+  <data name="ToolArrow.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Arrow</value></data>
+  <data name="ToolText.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Text box</value></data>
+  <data name="ToolText.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Text box</value></data>
+  <data name="ToolStamp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Stamp</value></data>
+  <data name="ToolStamp.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Stamp</value></data>
+  <data name="ColourButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Colour</value></data>
+  <data name="ColourButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Colour</value></data>
+  <data name="SizeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Line width and text size</value></data>
+  <data name="SizeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Line width and text size</value></data>
+  <data name="NotesTab.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotations</value></data>
+  <data name="NotesTab.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Annotations</value></data>
+  <data name="NotesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotations</value></data>
+  <data name="FillButton.Content" xml:space="preserve"><value>Fill form</value></data>
+  <data name="FlattenItem.Text" xml:space="preserve"><value>Save a flattened copy…</value></data>
+  <data name="ColourYellow" xml:space="preserve"><value>Yellow</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="ColourBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColourPurple" xml:space="preserve"><value>Purple</value></data>
+  <data name="ColourOrange" xml:space="preserve"><value>Orange</value></data>
+  <data name="ColourBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="LineWidth" xml:space="preserve"><value>{0} pt line</value></data>
+  <data name="TextSize" xml:space="preserve"><value>{0} pt text</value></data>
+  <data name="StampApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="StampDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="StampConfidential" xml:space="preserve"><value>Confidential</value></data>
+  <data name="StampReviewed" xml:space="preserve"><value>Reviewed</value></data>
+  <data name="StampOwn" xml:space="preserve"><value>Your own words…</value></data>
+  <data name="KindHighlight" xml:space="preserve"><value>Highlight</value></data>
+  <data name="KindUnderline" xml:space="preserve"><value>Underline</value></data>
+  <data name="KindStrikeOut" xml:space="preserve"><value>Struck through</value></data>
+  <data name="KindNote" xml:space="preserve"><value>Note</value></data>
+  <data name="KindInk" xml:space="preserve"><value>Drawing</value></data>
+  <data name="KindRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="KindEllipse" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="KindLine" xml:space="preserve"><value>Line</value></data>
+  <data name="KindArrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="KindText" xml:space="preserve"><value>Text box</value></data>
+  <data name="KindStamp" xml:space="preserve"><value>Stamp</value></data>
+  <data name="KindOther" xml:space="preserve"><value>Annotation</value></data>
+  <data name="NoNotes" xml:space="preserve"><value>No annotations yet. Turn on Annotate to add one.</value></data>
+  <data name="EditWords" xml:space="preserve"><value>Edit words</value></data>
+  <data name="EditComment" xml:space="preserve"><value>Comment</value></data>
+  <data name="MarkColour" xml:space="preserve"><value>Colour</value></data>
+  <data name="DeleteMark" xml:space="preserve"><value>Delete</value></data>
+  <data name="NewNote" xml:space="preserve"><value>New note</value></data>
+  <data name="NewText" xml:space="preserve"><value>New text box</value></data>
+  <data name="TextCannotShow" xml:space="preserve"><value>Some of these characters cannot be shown on the page. Text boxes and stamps take Western European letters; comments take any.</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>The change is kept, but the page could not be redrawn.</value></data>
+  <data name="FlattenedName" xml:space="preserve"><value>flattened</value></data>
+  <data name="FlattenFailed" xml:space="preserve"><value>A flattened copy could not be made.</value></data>
+  <data name="CmdAnnotate" xml:space="preserve"><value>Show or hide the annotation tools</value></data>
+  <data name="CmdHighlight" xml:space="preserve"><value>Highlight text</value></data>
+  <data name="CmdPen" xml:space="preserve"><value>Draw with the pen</value></data>
+  <data name="CmdAddNote" xml:space="preserve"><value>Add a sticky note</value></data>
+  <data name="CmdAddText" xml:space="preserve"><value>Add a text box</value></data>
+  <data name="CmdSelectMarks" xml:space="preserve"><value>Select annotations</value></data>
+  <data name="CmdFillForm" xml:space="preserve"><value>Fill in the form</value></data>
+  <data name="CmdListNotes" xml:space="preserve"><value>List annotations</value></data>
+  <data name="CmdFlatten" xml:space="preserve"><value>Save a flattened copy…</value></data>
+  <data name="SettingsAnnotations.Text" xml:space="preserve"><value>Annotations</value></data>
+  <data name="SettingsAuthor.Header" xml:space="preserve"><value>Your name on annotations</value></data>
+  <data name="SettingsAuthor.Description" xml:space="preserve"><value>Written into the files you annotate. Leave it empty to add none.</value></data>
+  <data name="AuthorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Your name on annotations</value></data>
 </root>

@@ -39,3 +39,6 @@
 - Apps cannot make themselves the default PDF reader. You choose it once in Windows Settings.
 - Some PDFs are broken or nonstandard and will not behave identically in every reader.
 - Speed targets are goals to measure, not results already achieved.
+- Text boxes and stamps use the standard Helvetica font, so they take Western European characters only. Notes take any text.
+- A form field filled with other characters is left for the reader to draw, which most readers do.
+- Dynamic XFA forms are not supported. In forms that carry both, the XFA part is removed when a value is saved.

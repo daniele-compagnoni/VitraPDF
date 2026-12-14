@@ -4,21 +4,27 @@ namespace VitraPdf.Core;
 /// <param name="Source">0 is the document being edited; 1 and up are files pages were inserted from.</param>
 /// <param name="Page">The page's index in that source.</param>
 /// <param name="Turn">Quarter turns clockwise added to how the source shows it.</param>
-public sealed record PageSlot(int Source, int Page, int Turn = 0);
+/// <param name="Copy">Tells apart copies of one page, which have their own annotations.</param>
+public sealed record PageSlot(int Source, int Page, int Turn = 0, int Copy = 0)
+{
+    public PageRef Ref => new(Source, Page, Copy);
+}
 
 /// <summary>
 /// The document as it will be saved, described as changes to an original that is never touched.
 /// Every edit makes a new state, so undo is only going back to the one before.
 /// </summary>
 public sealed record EditState(IReadOnlyList<PageSlot> Pages, DocumentProperties? Properties = null, SecurityChange? Security = null,
-    IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null)
+    IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null,
+    IReadOnlyList<Mark>? Marks = null, IReadOnlyList<MarkRef>? Removed = null, IReadOnlyList<FieldValue>? Fields = null)
 {
     /// <summary>A document as it is on disk.</summary>
     public static EditState Unchanged(int pageCount) => new(Enumerable.Range(0, pageCount).Select(i => new PageSlot(0, i)).ToArray());
 
     /// <remarks>Null means "as in the file".</remarks>
     public bool Same(EditState other) => Pages.SequenceEqual(other.Pages) && Equals(Properties, other.Properties) && Security == other.Security
-        && Alike(Outline, other.Outline) && Alike(Attachments, other.Attachments) && Alike(Labels, other.Labels);
+        && Alike(Outline, other.Outline) && Alike(Attachments, other.Attachments) && Alike(Labels, other.Labels)
+        && Alike(Marks, other.Marks) && Alike(Removed, other.Removed) && Alike(Fields, other.Fields);
 
     private static bool Alike<T>(IReadOnlyList<T>? a, IReadOnlyList<T>? b) => a is null ? b is null : b is not null && a.SequenceEqual(b);
 
@@ -36,12 +42,71 @@ public sealed record EditState(IReadOnlyList<PageSlot> Pages, DocumentProperties
         return left.Length == 0 || left.Length == Pages.Count ? this : this with { Pages = left };
     }
 
-    /// <summary>Puts a copy of each chosen page straight after it.</summary>
+    /// <summary>Puts a copy of each chosen page straight after it, with annotations of its own.</summary>
     public EditState Duplicate(IReadOnlyCollection<int> at)
     {
         var chosen = at.ToHashSet();
-        return this with { Pages = Pages.SelectMany((p, i) => chosen.Contains(i) ? new[] { p, p } : [p]).ToArray() };
+        var copies = Pages.GroupBy(p => (p.Source, p.Page)).ToDictionary(g => g.Key, g => g.Max(p => p.Copy));
+        var pages = new List<PageSlot>();
+        var marks = Marks?.ToList() ?? [];
+        var removed = Removed?.ToList() ?? [];
+        for (int i = 0; i < Pages.Count; i++)
+        {
+            var page = Pages[i];
+            pages.Add(page);
+            if (!chosen.Contains(i)) continue;
+            var copy = page with { Copy = ++copies[(page.Source, page.Page)] };
+            pages.Add(copy);
+            marks.AddRange((Marks ?? []).Where(m => m.Page == page.Ref).Select(m => m with { Page = copy.Ref }));
+            removed.AddRange((Removed ?? []).Where(r => r.Page == page.Ref).Select(r => r with { Page = copy.Ref }));
+        }
+        return this with { Pages = pages, Marks = OrNone(marks), Removed = OrNone(removed) };
     }
+
+    /// <summary>Adds an annotation, or takes the place of the one it is a change of.</summary>
+    public EditState Put(Mark mark)
+    {
+        var marks = Marks?.ToList() ?? [];
+        int at = marks.FindIndex(mark.Is);
+        if (at < 0) marks.Add(mark);
+        else marks[at] = mark;
+        return this with { Marks = marks };
+    }
+
+    public EditState Erase(Mark mark) => this with
+    {
+        Marks = OrNone((Marks ?? []).Where(m => !m.Is(mark)).ToList()),
+        Removed = mark.Existing < 0 ? Removed : [.. Removed ?? [], new MarkRef(mark.Page, mark.Existing)],
+    };
+
+    public EditState Fill(FieldValue value) => this with
+    {
+        Fields = [.. (Fields ?? []).Where(f => f.Source != value.Source || f.Name != value.Name), value],
+    };
+
+    /// <summary>A page's annotations as they now are: the file's, less those removed or replaced, and then the new.</summary>
+    /// <param name="inFile">The annotations of the source page, whichever copy of it this is.</param>
+    public IReadOnlyList<Mark> MarksOn(PageSlot slot, IEnumerable<Mark> inFile)
+    {
+        var page = slot.Ref;
+        var changed = (Marks ?? []).Where(m => m.Page == page).ToList();
+        var result = new List<Mark>();
+        foreach (var mark in inFile)
+        {
+            if (Removed?.Contains(new MarkRef(page, mark.Existing)) == true) continue;
+            int at = changed.FindIndex(m => m.Existing == mark.Existing);
+            if (at < 0) result.Add(mark with { Page = page });
+            else
+            {
+                result.Add(changed[at]);
+                changed.RemoveAt(at);
+            }
+        }
+        result.AddRange(changed.Where(m => m.Existing < 0));
+        return result;
+    }
+
+    private static List<T>? OrNone<T>(List<T> list) => list.Count == 0 ? null : list;
 
     /// <summary>Moves pages, keeping their order among themselves.</summary>
     /// <param name="before">The position, counted before anything moves, that they end up in front of.</param>
@@ -119,4 +184,7 @@ public enum DocumentRights : byte
     Copy = 4,
     /// <summary>Not a permission: it has signatures, which a change would break.</summary>
     Signed = 8,
+    /// <summary>Add and change annotations.</summary>
+    Comment = 16,
+    FillForms = 32,
 }

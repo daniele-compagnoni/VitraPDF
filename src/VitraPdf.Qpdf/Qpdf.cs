@@ -102,6 +102,8 @@ internal sealed unsafe partial class Qpdf : IDisposable
     public uint Item(uint array, int index) => Checked(qpdf_oh_get_array_item(_q, array, index));
     public void Append(uint array, uint item) { qpdf_oh_append_item(_q, array, item); Check(); }
     public long Int(uint o) => IsInteger(o) ? Checked(qpdf_oh_get_int_value(_q, o)) : 0;
+    public bool IsNumber(uint o) => Checked(qpdf_oh_is_number(_q, o)) != 0;
+    public float Number(uint o) => IsNumber(o) ? (float)Checked(qpdf_oh_get_numeric_value(_q, o)) : 0;
     public string Name(uint o) => IsName(o) ? Text(qpdf_oh_get_name(_q, o)) : "";
     public string Utf8(uint o) => IsString(o) ? Text(qpdf_oh_get_utf8_value(_q, o)) : "";
     public string Unparse(uint o) => Text(qpdf_oh_unparse_resolved(_q, o));
@@ -220,6 +222,8 @@ internal sealed unsafe partial class Qpdf : IDisposable
     [LibraryImport(Dll)] private static partial void qpdf_oh_free_buffer(byte** buffer);
     [LibraryImport(Dll)] private static partial uint qpdf_oh_get_dict(nint q, uint o);
     [LibraryImport(Dll)] private static partial int qpdf_oh_is_stream(nint q, uint o);
+    [LibraryImport(Dll)] private static partial int qpdf_oh_is_number(nint q, uint o);
+    [LibraryImport(Dll)] private static partial double qpdf_oh_get_numeric_value(nint q, uint o);
     [LibraryImport(Dll)] private static partial uint qpdf_oh_copy_foreign_object(nint q, nint other, uint o);
     [LibraryImport(Dll)] private static partial void qpdf_cleanup(ref nint q);
     [LibraryImport(Dll)] private static partial void qpdf_silence_errors(nint q);

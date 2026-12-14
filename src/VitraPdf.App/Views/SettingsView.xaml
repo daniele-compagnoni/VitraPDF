@@ -37,6 +37,11 @@
                 <Button x:Uid="LibraryAddFolderSetting" Click="OnAddFolder" />
             </toolkit:SettingsCard>
 
+            <TextBlock x:Uid="SettingsAnnotations" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <toolkit:SettingsCard x:Uid="SettingsAuthor">
+                <TextBox x:Name="AuthorBox" x:Uid="AuthorBox" Width="240" MaxLength="100" LostFocus="OnAuthorChanged" />
+            </toolkit:SettingsCard>
+
             <TextBlock x:Uid="SettingsSaving" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
             <toolkit:SettingsCard x:Uid="SettingsBackup">
                 <ToggleSwitch x:Name="BackupSwitch" x:Uid="BackupSwitch" Toggled="OnBackupToggled" />

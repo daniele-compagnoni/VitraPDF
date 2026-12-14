@@ -18,6 +18,8 @@ public sealed partial class PdfDocument
             // Before revision 3 there was no separate permission to move pages about.
             if ((allowed & 0x400) != 0 && Native.FPDF_GetSecurityHandlerRevision(_document) != 2) rights |= DocumentRights.Assemble;
             if ((allowed & 0x10) != 0) rights |= DocumentRights.Copy;
+            if ((allowed & 0x20) != 0) rights |= DocumentRights.Comment | DocumentRights.FillForms;
+            if ((allowed & 0x100) != 0 && Native.FPDF_GetSecurityHandlerRevision(_document) != 2) rights |= DocumentRights.FillForms;
             if (Native.FPDF_GetSignatureCount(_document) > 0) rights |= DocumentRights.Signed;
             return rights;
         }

@@ -9,10 +9,13 @@ public sealed record SourceFile(string Path, string? Password = null);
 /// <param name="Source">Source 0 of the pages.</param>
 /// <param name="Inserted">Sources 1 and up.</param>
 /// <param name="AllowDamaged">Write even though qpdf had to repair the source. Never to replace the original.</param>
+/// <param name="Flatten">Draw annotations and fields into the pages.</param>
+/// <param name="Preview">Just the pages asked for, taken from the inserted sources, to look at before saving.</param>
 public sealed record EditJob(string Source, string? Password, IReadOnlyList<SourceFile> Inserted, IReadOnlyList<PageSlot> Pages,
     string Output, bool AllowDamaged = false, DocumentProperties? Properties = null, SecurityChange? Security = null,
     IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null,
-    AssembleOptions? Assemble = null);
+    AssembleOptions? Assemble = null, IReadOnlyList<Mark>? Marks = null, IReadOnlyList<MarkRef>? Removed = null,
+    IReadOnlyList<FieldValue>? Fields = null, bool Flatten = false, bool Preview = false);
 
 public enum EditStatus
 {
@@ -35,8 +38,8 @@ public static class PageEditor
         var sources = new List<Qpdf>(); // must all stay open until the output is written
         try
         {
-            // A new document is made from an empty one, with every input inserted into it.
-            var pdf = job.Assemble is null ? Qpdf.Open(job.Source, job.Password) : Qpdf.Empty();
+            // A new document, or a preview, is made from an empty one with every input inserted into it.
+            var pdf = job.Assemble is null && !job.Preview ? Qpdf.Open(job.Source, job.Password) : Qpdf.Empty();
             sources.Add(pdf);
             foreach (var file in job.Inserted) sources.Add(Qpdf.Open(file.Path, file.Password));
             foreach (var source in sources) source.PushInheritedAttributes();
@@ -45,7 +48,8 @@ public static class PageEditor
             var entries = job.Outline is null ? [] : Structure.Nodes(pdf);
             var targets = job.Outline is null ? [] : Structure.Outline(pdf).Select(item => item.Page).ToArray();
 
-            Apply(pdf, sources, job.Pages);
+            Apply(pdf, sources, job);
+            if (job.Preview) Assembly.FormDefaults(pdf, sources);
             if (job.Outline is not null)
                 Structure.WriteOutline(pdf, OutlineEdit.Prune(job.Outline, job.Pages), entries, targets, job.Pages);
             if (job.Attachments is not null) Structure.WriteAttachments(pdf, job.Attachments);
@@ -73,6 +77,7 @@ public static class PageEditor
             bool damaged = false;
             foreach (var source in sources) damaged |= source.HadWarnings();
             if (damaged && !job.AllowDamaged) return EditStatus.Damaged;
+            if (job.Flatten) Annotations.Flatten(pdf);
 
             pdf.Save(job.Output, security);
             return ReadsBack(job, security) ? EditStatus.Ok : EditStatus.Failed;
@@ -104,8 +109,9 @@ public static class PageEditor
         return written.PageCount == job.Pages.Count;
     }
 
-    private static void Apply(Qpdf pdf, IReadOnlyList<Qpdf> sources, IReadOnlyList<PageSlot> slots)
+    private static void Apply(Qpdf pdf, IReadOnlyList<Qpdf> sources, EditJob job)
     {
+        var slots = job.Pages;
         var originals = Enumerable.Range(0, pdf.PageCount).Select(pdf.Page).ToArray();
         var destinations = new Destinations(pdf); // while the pages are still where they were
         var labels = PageLabels.Read(pdf);
@@ -149,9 +155,69 @@ public static class PageEditor
             }
         }
 
+        ApplyMarks(pdf, sources, job);
+        if (job.Preview && pdf.Has(pdf.Root, "/AcroForm")) Keep(pdf, sources, "/NeedAppearances");
+
         if (deleted.Count > 0) Cleanup.Remove(pdf, originals, deleted, destinations);
         if (moved && labels is not null) PageLabels.Write(pdf, labels, slots);
     }
+
+    /// <summary>A preview keeps the form's own setting, where putting a form together turns it on.</summary>
+    private static void Keep(Qpdf pdf, IReadOnlyList<Qpdf> sources, string key)
+    {
+        var form = pdf.Get(pdf.Root, "/AcroForm");
+        pdf.Remove(form, key);
+        foreach (var source in sources.Skip(1))
+            if (source.Has(source.Root, "/AcroForm") && source.Has(source.Get(source.Root, "/AcroForm"), key))
+                pdf.Set(form, key, pdf.Parse(source.Unparse(source.Get(source.Get(source.Root, "/AcroForm"), key))));
+    }
+
+    /// <summary>Annotations and field values, put on the pages where they now are.</summary>
+    private static void ApplyMarks(Qpdf pdf, IReadOnlyList<Qpdf> sources, EditJob job)
+    {
+        if (job.Marks is null && job.Removed is null && job.Fields is null) return;
+
+        var boxes = new List<(int Source, string Name, uint Widget)>();
+        // What each page lists, before anything is changed, and which page first shows each source page.
+        var lists = Enumerable.Range(0, job.Pages.Count).Select(i => Annotations.Of(pdf, pdf.Page(i))).ToArray();
+        var first = new Dictionary<(int, int), int>();
+        for (int i = 0; i < job.Pages.Count; i++)
+        {
+            var slot = job.Pages[i];
+            var page = pdf.Page(i);
+            var here = lists[i];
+            var original = slot.Source == 0 ? null : Annotations.Of(sources[slot.Source], sources[slot.Source].Page(slot.Page));
+
+            // A change says which annotation it is by its place on the source page. A copy of a page
+            // was given no form boxes, so on it the later ones have moved up.
+            var handles = new Dictionary<int, uint>();
+            if (first.TryAdd((slot.Source, slot.Page), i))
+                for (int n = 0; n < here.Length; n++) handles[n] = here[n];
+            else
+            {
+                var source = original ?? lists[first[(slot.Source, slot.Page)]];
+                var sourcePdf = original is null ? pdf : sources[slot.Source];
+                int next = 0;
+                for (int n = 0; n < source.Length && next < here.Length; n++)
+                    if (!IsWidget(sourcePdf, source[n])) handles[n] = here[next++];
+            }
+
+            if (job.Fields is not null)
+                foreach (var (n, handle) in handles)
+                    if (IsWidget(pdf, handle))
+                        // The name the field had where it came from: an inserted one may have been renamed.
+                        boxes.Add((slot.Source, original is null ? Annotations.FieldName(pdf, handle)
+                            : Annotations.FieldName(sources[slot.Source], original[n]), handle));
+
+            var marks = job.Marks?.Where(m => m.Page == slot.Ref) ?? [];
+            var removed = job.Removed?.Where(r => r.Page == slot.Ref) ?? [];
+            Annotations.Apply(pdf, page, handles, marks.ToArray(), removed.ToArray());
+        }
+        if (job.Fields is not null) Annotations.Fill(pdf, boxes, job.Fields);
+    }
+
+    private static bool IsWidget(Qpdf pdf, uint annotation) =>
+        pdf.Has(annotation, "/Subtype") && pdf.Name(pdf.Get(annotation, "/Subtype")) == "/Widget";
 
     /// <summary>
     /// A copied page shares its comments with the page it was copied from. Give it its own.

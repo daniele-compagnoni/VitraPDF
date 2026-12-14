@@ -22,7 +22,11 @@ public sealed partial class ReaderView
     private Action? _takeTyping;
 
     /// <summary>Takes what is being typed in a field, before saving or asking about unsaved changes.</summary>
-    internal void TakeTyping() => _takeTyping?.Invoke();
+    internal void TakeTyping()
+    {
+        _takeTyping?.Invoke();
+        CloseField(keep: true);
+    }
 
     /// <summary>What the document will say about itself when saved.</summary>
     private DocumentProperties? CurrentProperties => _session?.History.Current.Properties ?? _original?.Properties;

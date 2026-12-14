@@ -95,9 +95,11 @@ public sealed partial class ReaderView
             if (_hits[i].Page == element.Page)
                 foreach (var area in _hits[i].Areas) marks.Add((area, i == _hit ? CurrentHitBrush : HitBrush));
 
+        foreach (var area in FieldAreas(element.Page)) marks.Add((area, FieldBrush));
         if (SelectedOn(element.Page) is var (text, first, last))
             foreach (var line in text.Lines(first, last)) marks.Add((line, SelectionBrush));
         element.SetMarks(marks);
+        ShowPicked(element);
     }
 
     private ((int Page, int Index) Start, (int Page, int Index) End) Ordered()
@@ -185,6 +187,7 @@ public sealed partial class ReaderView
         if (e.Pointer.PointerDeviceType == PointerDeviceType.Touch || !point.Properties.IsLeftButtonPressed) return;
         Scroller.Focus(FocusState.Pointer);
         _pressedAt = point.Position;
+        if (ToolPressed(e)) return;
         _pressedLink = LinkAt(point.Position);
         if (_pressedLink is not null) return;
 
@@ -209,6 +212,7 @@ public sealed partial class ReaderView
     private void OnMoved(object sender, PointerRoutedEventArgs e)
     {
         var point = e.GetCurrentPoint(Surface).Position;
+        if (ToolMoved(e)) return;
         if (_dragging)
         {
             _draggedAt = e.GetCurrentPoint(Scroller).Position;
@@ -219,7 +223,7 @@ public sealed partial class ReaderView
         }
 
         if (Under(point) is not { } hit) return;
-        var shape = LinkAt(point) is not null ? InputSystemCursorShape.Hand
+        var shape = LinkAt(point) is not null || ClickableAt(point) ? InputSystemCursorShape.Hand
             : hit.Inside && _texts.TryGet(KeyOf(hit.Element.Page), out var text) && text.Boxes.Any(b => b.Contains(hit.X, hit.Y)) ? InputSystemCursorShape.IBeam
             : InputSystemCursorShape.Arrow;
         hit.Element.SetCursor(shape);
@@ -262,6 +266,7 @@ public sealed partial class ReaderView
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
         var point = e.GetCurrentPoint(Surface).Position;
+        if (ToolReleased(e)) return;
         if (_dragging)
         {
             StopDragging();
@@ -269,11 +274,16 @@ public sealed partial class ReaderView
         }
         if (_pressedLink is { } link && LinkAt(point) == link) Follow(link);
         _pressedLink = null;
+        if (e.Pointer.PointerDeviceType != PointerDeviceType.Touch
+            && e.GetCurrentPoint(Surface).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonReleased) MarkupReleased(point);
     }
 
     private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (e.PointerDeviceType == PointerDeviceType.Touch && LinkAt(e.GetPosition(Surface)) is { } link) Follow(link);
+        if (e.PointerDeviceType != PointerDeviceType.Touch) return;
+        var at = e.GetPosition(Surface);
+        if (LinkAt(at) is { } link) Follow(link);
+        else TappedAt(at);
     }
 
     private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)

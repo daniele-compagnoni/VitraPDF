@@ -88,8 +88,42 @@ public sealed class EditSession : IDisposable
     }
 
     /// <summary>Writes some or all pages, as edited, to a new file: for extracting and printing.</summary>
-    public Task<EditStatus> WriteCopyAsync(string output, IReadOnlyList<PageSlot> pages, CancellationToken cancel = default) =>
-        _run(new EditJob(Original.Path, Original.Password, _inserted.ToArray(), pages, output, AllowDamaged: true), cancel);
+    /// <param name="state">The annotations and field values to put on them.</param>
+    /// <param name="flatten">Draw those into the pages, so they can no longer be changed.</param>
+    public Task<EditStatus> WriteCopyAsync(string output, IReadOnlyList<PageSlot> pages, EditState? state = null, bool flatten = false,
+        CancellationToken cancel = default) =>
+        _run(new EditJob(Original.Path, Original.Password, _inserted.ToArray(), pages, output, AllowDamaged: true,
+            Marks: state?.Marks, Removed: state?.Removed, Fields: state?.Fields, Flatten: flatten), cancel);
+
+    /// <summary>
+    /// Writes one page with its annotations and field values, to be looked at before saving. The page
+    /// is as its source has it, unturned.
+    /// </summary>
+    /// <returns>The file and the password that opens it, or null when it could not be made.</returns>
+    public async Task<SourceFile?> PreviewAsync(PageSlot slot, EditState state, CancellationToken cancel = default)
+    {
+        var source = slot.Source == 0 ? Original : _inserted[slot.Source - 1];
+        var page = new PageRef(1, slot.Page, slot.Copy);
+        // What was protected stays protected while it lies in the work folder.
+        var secret = source.Password is null ? null : Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
+        var output = NewWorkFile();
+        var job = new EditJob("", null, [source], [slot with { Source = 1, Turn = 0 }], output, AllowDamaged: true,
+            Security: secret is null ? null : new SecurityChange(false, secret, secret),
+            Marks: state.Marks?.Where(m => m.Page == slot.Ref).Select(m => m with { Page = page }).ToArray(),
+            Removed: state.Removed?.Where(r => r.Page == slot.Ref).Select(r => r with { Page = page }).ToArray(),
+            Fields: state.Fields?.Where(f => f.Source == slot.Source).Select(f => f with { Source = 1 }).ToArray(),
+            Preview: true);
+        return await _run(job, cancel) == EditStatus.Ok ? new SourceFile(output, secret) : null;
+    }
+
+    /// <summary>Writes the whole document as edited to a new file, leaving this editing as it is.</summary>
+    /// <param name="flatten">Draw annotations and fields into the pages.</param>
+    public Task<EditStatus> ExportAsync(string output, bool flatten = false, CancellationToken cancel = default) =>
+        _run(Job(History.Current, output, allowDamaged: true) with { Flatten = flatten }, cancel);
+
+    private EditJob Job(EditState state, string output, bool allowDamaged) => new(Original.Path, Original.Password, _inserted.ToArray(),
+        state.Pages, output, allowDamaged, state.Properties, state.Security, state.Outline, state.Attachments, state.Labels,
+        Marks: state.Marks, Removed: state.Removed, Fields: state.Fields);
 
     /// <param name="target">The file itself, or another one for Save As, which then becomes the file.</param>
     /// <param name="backup">Keep what was there before as a .bak file beside it.</param>
@@ -104,10 +138,8 @@ public sealed class EditSession : IDisposable
         {
             KeepOriginal();
             var saving = History.Current;
-            var job = new EditJob(Original.Path, Original.Password, _inserted.ToArray(), saving.Pages, temporary,
-                // Saving beside a damaged file is how its repaired form is kept; replacing it is not allowed.
-                AllowDamaged: !same, saving.Properties, saving.Security,
-                saving.Outline, saving.Attachments, saving.Labels);
+            // Saving beside a damaged file is how its repaired form is kept; replacing it is not allowed.
+            var job = Job(saving, temporary, allowDamaged: !same);
             switch (await _run(job, cancel))
             {
                 case EditStatus.NeedsPassword: return SaveResult.NeedsPassword;

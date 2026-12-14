@@ -45,10 +45,12 @@ public sealed partial class ReaderView
         _original = null;
         if (Inspector.Visibility == Visibility.Visible) Later(FillInspector);
         ShowEditState();
+        LoadInFile(0);
     }
 
     private void EndSession()
     {
+        ForgetMarks();
         foreach (var source in _inserted) Forget(source.Document);
         _inserted.Clear();
         _session?.Dispose();
@@ -181,7 +183,15 @@ public sealed partial class ReaderView
     private void Step(bool back)
     {
         if (_session is null || _saving) return;
-        if (back ? _session.History.Undo() : _session.History.Redo()) AfterEdit([]);
+        if (!(back ? _session.History.Undo() : _session.History.Redo())) return;
+        // Annotations and field values leave the pages where they are.
+        if (!_session.History.Current.Pages.SequenceEqual(_slots)) AfterEdit([]);
+        else
+        {
+            AfterMarks();
+            FillInspector();
+            if (PanelTabs.SelectedItem == OutlineTab) ListOutline();
+        }
     }
 
     /// <summary>Shows the document as it now is, keeping the reader near where they were.</summary>
@@ -194,6 +204,7 @@ public sealed partial class ReaderView
         // Places remembered by position no longer mean what they did.
         _navigation = new History();
         ShowHistory();
+        _picked = null;
         ClearSelection();
         ClearHits();
         ShowEditState();
@@ -209,6 +220,7 @@ public sealed partial class ReaderView
         Select(select);
         if (SearchBar.Visibility == Visibility.Visible) StartSearch();
         FillInspector();
+        RefreshPreviews();
     }
 
     /// <summary>Draws everything again, after the documents behind the pages were swapped.</summary>
@@ -300,6 +312,7 @@ public sealed partial class ReaderView
     {
         int source = _session!.AddSource(path, password);
         _inserted.Add(new Inserted(DocumentRef.For(_session.Inserted[source - 1].Path, password), sizes));
+        LoadInFile(source);
         var next = _session.History.Current.Insert(at, Enumerable.Range(0, sizes.Count).Select(page => new PageSlot(source, page)));
         if (_session.History.Do(next)) AfterEdit(Enumerable.Range(at, sizes.Count));
     }
@@ -322,7 +335,7 @@ public sealed partial class ReaderView
         var made = _session.NewWorkFile();
         try
         {
-            if (await _session.WriteCopyAsync(made, pages) != EditStatus.Ok)
+            if (await _session.WriteCopyAsync(made, pages, _session.History.Current) != EditStatus.Ok)
             {
                 Tell(InfoBarSeverity.Warning, "ExtractFailed");
                 return;

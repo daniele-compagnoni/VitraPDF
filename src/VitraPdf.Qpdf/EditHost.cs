@@ -1,12 +1,14 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using VitraPdf.Core;
 
 namespace VitraPdf.Qpdf;
 
 [JsonSerializable(typeof(EditJob))]
 [JsonSerializable(typeof(InspectRequest))]
 [JsonSerializable(typeof(DocumentDetails))]
+[JsonSerializable(typeof(PageMarks))]
 internal sealed partial class EditJson : JsonSerializerContext;
 
 /// <summary>
@@ -36,7 +38,8 @@ public static class EditHost
                 File.WriteAllBytes(target, data);
                 return (int)EditStatus.Ok;
             }
-            JsonSerializer.Serialize(output, Properties.Read(pdf), EditJson.Default.DocumentDetails);
+            if (request.Marks) JsonSerializer.Serialize(output, Annotations.Read(pdf), EditJson.Default.PageMarks);
+            else JsonSerializer.Serialize(output, Properties.Read(pdf), EditJson.Default.DocumentDetails);
             return (int)EditStatus.Ok;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -61,6 +64,27 @@ public static class EditHost
         {
             return null;
         }
+    }
+
+    /// <returns>Every page's annotations and form boxes, or null when the document cannot be read.</returns>
+    public static async Task<PageMarks?> MarksInWorker(string executable, string argument, SourceFile file, CancellationToken cancel = default)
+    {
+        var output = await AskWorker(executable, argument, new InspectRequest(file.Path, file.Password, Marks: true), cancel);
+        try
+        {
+            return output is null ? null : JsonSerializer.Deserialize(output, EditJson.Default.PageMarks);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The same in this process, for tests.</summary>
+    public static PageMarks ReadMarks(string path, string? password = null)
+    {
+        using var pdf = Qpdf.Open(path, password);
+        return Annotations.Read(pdf);
     }
 
     /// <returns>Whether the attachment was written.</returns>

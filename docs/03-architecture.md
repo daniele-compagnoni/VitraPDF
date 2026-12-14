@@ -83,6 +83,13 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Signed documents are only ever changed by **incremental update**. qpdf rewrites whole files, so it is not used on them without a clear warning.
 - Changes made by another program are detected before saving.
 
+**Annotations and form values** are edits like any other: described in memory, undone and redone, written by qpdf on save.
+
+- Every annotation VitraPDF writes carries its own appearance, so other readers draw it as it was made. Sticky notes are the exception: each reader draws its own icon.
+- A page that differs from its file is drawn from a one-page preview, written by qpdf and rendered by PDFium like any page. What is on screen is what will be saved.
+- Annotations from other programs are listed and can be deleted; notes, shapes, ink and text can also be moved. Their look is redrawn only if changed.
+- Form fields are filled on the page. Flattening draws annotations and values into the pages and always makes a new copy.
+
 Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days.
 
 Merge and split start from an empty document and insert the inputs into it, using the same code as page editing. Restrictions of an encrypted input are put on the result.

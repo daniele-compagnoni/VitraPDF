@@ -45,10 +45,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
         AddShortcuts();
         PanelRow.OfferMenus(MarksList);
         PanelRow.OfferMenus(OutlineList);
+        PanelRow.OfferMenus(NotesList);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         Scroller.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(OnWheel), handledEventsToo: true);
         WireSelection();
+        WireMarks();
         Watch();
         OpenDocument(); // before the view is on screen, so the worker gets going at once
     }
@@ -255,6 +257,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
             _elements[page].Dispose();
             Surface.Children.Remove(_elements[page]);
             _elements.Remove(page);
+            if (_outgoing.Remove(page, out var covering)) Surface.Children.Remove(covering);
+            if (_drafts.Remove(page, out var drawn)) Surface.Children.Remove(drawn);
         }
 
         _scaleSeen = DisplayScale;
@@ -269,19 +273,26 @@ public sealed partial class ReaderView : UserControl, IDisposable
             var box = BoxOf(page);
             if (!_elements.TryGetValue(page, out var element))
             {
-                var (document, source) = At(page);
-                element = new PageElement(document, page, source, SourceSize(_slots[page]), box,
-                    string.Format(Strings.Get("PageName"), page + 1), TurnOf(page), _colours);
-                element.Sharpened += OnSharpened;
+                element = MakeElement(page);
                 _elements.Add(page, element);
                 Surface.Children.Add(element);
                 Mark(element);
                 LoadTextAndLinks(page);
+                EnsurePreview(_slots[page]);
             }
             var view = new Rect(left - box.X, top - box.Y, width, height);
             view.Intersect(new Rect(0, 0, box.Width, box.Height));
             element.Update(zoom * _scaleSeen, view, visible, settled);
         }
+    }
+
+    private PageElement MakeElement(int page)
+    {
+        var (document, source) = Drawn(page);
+        var element = new PageElement(document, page, source, SourceSize(_slots[page]), BoxOf(page),
+            string.Format(Strings.Get("PageName"), page + 1), TurnOf(page), _colours);
+        element.Sharpened += OnSharpened;
+        return element;
     }
 
     private void OnSharpened(PageElement element)
@@ -296,9 +307,12 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void ClearElements()
     {
+        CloseField(keep: !_disposed);
         foreach (var element in _elements.Values) element.Dispose();
         _elements.Clear();
         Surface.Children.Clear();
+        _outgoing.Clear();
+        _drafts.Clear();
     }
 
     private void SetCurrent(int page)
@@ -481,7 +495,8 @@ public sealed partial class ReaderView : UserControl, IDisposable
     /// <summary>In single-page view, moving past the end of a page turns it.</summary>
     private void OnScrollerKey(object sender, KeyRoutedEventArgs e)
     {
-        if (!Single || _layout is null) return;
+        if (OnMarkKey(e.Key)) e.Handled = true;
+        if (e.Handled || !Single || _layout is null) return;
         bool atTop = Scroller.VerticalOffset <= 1, atEnd = Scroller.VerticalOffset >= Scroller.ScrollableHeight - 1;
         bool fitsAcross = Scroller.ScrollableWidth <= 1;
         int step = e.Key switch

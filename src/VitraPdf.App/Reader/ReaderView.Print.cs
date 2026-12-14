@@ -25,11 +25,11 @@ public sealed partial class ReaderView
 
         // What is printed is what is shown, so an edited document is first written out.
         var document = _document;
-        bool asRead = _slots.Count == _sourcePages.Count && !_slots.Where((s, i) => s.Source != 0 || s.Page != i || s.Turn != 0).Any();
+        bool asRead = _slots.Count == _sourcePages.Count && !_slots.Where((s, i) => s.Source != 0 || s.Page != i || s.Turn != 0).Any() && _session?.History.Current is not ({ Marks: not null } or { Removed: not null } or { Fields: not null });
         if (!asRead && _session is not null)
         {
             var made = _session.NewWorkFile();
-            if (await _session.WriteCopyAsync(made, _slots) != Qpdf.EditStatus.Ok || _disposed)
+            if (await _session.WriteCopyAsync(made, _slots, _session.History.Current) != Qpdf.EditStatus.Ok || _disposed)
             {
                 if (!_disposed) Tell(InfoBarSeverity.Warning, "PrintCannotRead");
                 return;

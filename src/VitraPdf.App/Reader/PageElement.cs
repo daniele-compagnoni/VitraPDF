@@ -26,6 +26,10 @@ internal sealed partial class PageElement : Canvas, IDisposable
     private readonly PageColours _colours;
     private readonly Image _preview = new() { Stretch = Stretch.Fill };
     private readonly Canvas _old = new(), _sharp = new(), _marks = new() { IsHitTestVisible = false };
+
+
+    /// <summary>The frame around a picked annotation.</summary>
+    public Canvas Picked { get; } = new() { IsHitTestVisible = false };
     private readonly HashSet<TileRect> _requested = [];
     private CancellationTokenSource _cancel = new();
     private InputSystemCursorShape _cursor = InputSystemCursorShape.Arrow;
@@ -50,6 +54,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
         Children.Add(_old);
         Children.Add(_sharp);
         Children.Add(_marks);
+        Children.Add(Picked);
     }
 
     private static Color Paper(PageColours colours) => colours switch

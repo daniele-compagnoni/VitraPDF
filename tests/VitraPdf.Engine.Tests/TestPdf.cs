@@ -35,6 +35,38 @@ internal static class TestPdf
         ]);
     }
 
+    /// <summary>A blank page shown turned, and cropped to less than its full size.</summary>
+    public static void WriteTurned(string path, int rotate) => Save(path,
+    [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        $"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 340 440] /CropBox [20 30 320 430] /Rotate {rotate} /Resources << >> >>",
+    ]);
+
+    /// <summary>
+    /// A 200 x 200 page with a text box near the top, then a check box, two radio buttons of one
+    /// field, and a list of colours. The check box and buttons have black blocks for "on".
+    /// </summary>
+    public static void WriteFields(string path)
+    {
+        const string on = "0 0 0 rg 0 0 20 20 re f";
+        static string Look(string content) => $"<< /Type /XObject /Subtype /Form /BBox [0 0 20 20] /Resources << >> /Length {content.Length} >>\nstream\n{content}\nendstream";
+        Save(path,
+        [
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R 6 0 R 9 0 R] /DA (0 g /Helv 0 Tf) >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Annots [4 0 R 5 0 R 7 0 R 8 0 R 9 0 R] /Resources << >> >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Tx /T (who) /Rect [20 170 180 190] /F 4 /P 3 0 R >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Btn /T (agree) /V /Off /AS /Off /Rect [20 140 40 160] /F 4 /P 3 0 R /AP << /N << /Yes 10 0 R /Off 11 0 R >> >> >>",
+            "<< /FT /Btn /Ff 32768 /T (pick) /V /Off /Kids [7 0 R 8 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /AS /Off /Rect [20 110 40 130] /F 4 /P 3 0 R /AP << /N << /a 10 0 R /Off 11 0 R >> >> >>",
+            "<< /Type /Annot /Subtype /Widget /Parent 6 0 R /AS /Off /Rect [60 110 80 130] /F 4 /P 3 0 R /AP << /N << /b 10 0 R /Off 11 0 R >> >> >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Ch /Ff 131072 /T (colour) /Opt [(Red) (Green)] /Rect [20 70 180 90] /F 4 /P 3 0 R >>",
+            Look(on),
+            Look(""),
+        ]);
+    }
+
     /// <summary>
     /// Two 200 x 200 pages. The first says "Alpha beta" and "gamma beta", links to page two and to a
     /// web address; the outline is "One" with "Two" nested under it.

@@ -2,6 +2,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Serilog;
@@ -48,7 +49,8 @@ public sealed partial class ReaderView
     {
         if (Thumbs is null || PanelEmpty is null) return; // still being built
         var tab = PanelTabs.SelectedItem;
-        bool pages = tab == PagesTab, outline = tab == OutlineTab, marks = tab == MarksTab, results = tab == ResultsTab;
+        bool pages = tab == PagesTab, outline = tab == OutlineTab, marks = tab == MarksTab, results = tab == ResultsTab, notes = tab == NotesTab;
+        NotesList.Visibility = notes ? Visibility.Visible : Visibility.Collapsed;
         Thumbs.Visibility = pages ? Visibility.Visible : Visibility.Collapsed;
         OutlineList.Visibility = outline ? Visibility.Visible : Visibility.Collapsed;
         MarksList.Visibility = marks ? Visibility.Visible : Visibility.Collapsed;
@@ -65,6 +67,7 @@ public sealed partial class ReaderView
         }
         else if (outline) ShowOutline();
         else if (marks) ShowBookmarks();
+        else if (notes) ListMarks();
         else if (_hits.Count == 0) Empty("NoResults");
     }
 
@@ -99,19 +102,24 @@ public sealed partial class ReaderView
         if (!Held(Windows.System.VirtualKey.Control) && !Held(Windows.System.VirtualKey.Shift)) GoTo((int)e.ClickedItem);
     }
 
-    private async void OnThumbnailContainer(ListViewBase sender, ContainerContentChangingEventArgs args)
+    private void OnThumbnailContainer(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.ItemContainer.ContentTemplateRoot is not PageThumbnail row) return;
+        if (_thumbnailRequests.Remove(row.Image, out var old)) old.Cancel();
+        row.Image.Source = null;
+        if (!args.InRecycleQueue && args.Item is int page && page < _pages.Count) LoadThumbnail(row, page, args.ItemContainer);
+    }
+
+    private async void LoadThumbnail(PageThumbnail row, int page, SelectorItem container)
+    {
         var image = row.Image;
         if (_thumbnailRequests.Remove(image, out var old)) old.Cancel();
-        image.Source = null;
-        if (args.InRecycleQueue || args.Item is not int page || page >= _pages.Count) return;
 
         var size = _pages[page].Turned(_turn);
-        var (document, source) = At(page);
+        var (document, source) = Drawn(page);
         var (sourceSize, turn) = (SourceSize(_slots[page]), TurnOf(page));
         row.Show(page + 1, size.Height / size.Width);
-        AutomationProperties.SetName(args.ItemContainer, string.Format(Strings.Get("PageName"), page + 1));
+        AutomationProperties.SetName(container, string.Format(Strings.Get("PageName"), page + 1));
 
         var cancel = new CancellationTokenSource();
         _thumbnailRequests[image] = cancel;

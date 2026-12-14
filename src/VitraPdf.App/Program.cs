@@ -73,6 +73,9 @@ public static partial class Program
     internal static Task<DocumentDetails?> InspectAsync(SourceFile file, CancellationToken cancel) =>
         EditHost.InspectInWorker(Environment.ProcessPath!, InspectArgument, file, cancel);
 
+    internal static Task<PageMarks?> MarksAsync(SourceFile file, CancellationToken cancel) =>
+        EditHost.MarksInWorker(Environment.ProcessPath!, InspectArgument, file, cancel);
+
     internal static Task<bool> SaveAttachmentAsync(SourceFile file, string name, string output) =>
         EditHost.SaveAttachmentInWorker(Environment.ProcessPath!, InspectArgument, file, name, output);
 

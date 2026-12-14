@@ -86,9 +86,11 @@
                             <MenuFlyoutItem x:Uid="ExtractItem" Click="OnExtract" />
                             <MenuFlyoutSeparator />
                             <MenuFlyoutItem x:Uid="SaveAsItem" Click="OnSaveAs" />
+                            <MenuFlyoutItem x:Uid="FlattenItem" Click="OnFlatten" />
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
+                <ToggleButton x:Name="AnnotateButton" x:Uid="AnnotateButton" Click="OnAnnotateButton"><FontIcon Glyph="&#xED63;" FontSize="16" /></ToggleButton>
                 <Button x:Uid="PrintButton" Click="OnPrintButton"><FontIcon Glyph="&#xE749;" FontSize="16" /></Button>
                 <ToggleButton x:Name="InspectorButton" x:Uid="InspectorButton" Click="OnInspectorButton"><FontIcon Glyph="&#xE946;" FontSize="16" /></ToggleButton>
                 <Button x:Uid="SearchButton" Click="OnSearchButton"><FontIcon Glyph="&#xE721;" FontSize="16" /></Button>
@@ -96,17 +98,49 @@
             </StackPanel>
         </Grid>
 
-        <Grid x:Name="SearchBar" Grid.Row="1" Visibility="Collapsed" Padding="8,4" Background="{ThemeResource PanelBrush}">
-            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
-                <TextBox x:Name="SearchBox" x:Uid="SearchBox" Width="260" TextChanged="OnSearchText" KeyDown="OnSearchKey" />
-                <ToggleButton x:Name="CaseButton" x:Uid="CaseButton" Content="Aa" Click="OnSearchOption" />
-                <ToggleButton x:Name="WordButton" x:Uid="WordButton" Content="“ ”" Click="OnSearchOption" />
-                <TextBlock x:Name="SearchCount" MinWidth="120" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
-                <Button x:Uid="PreviousHitButton" Click="OnPreviousHit"><FontIcon Glyph="&#xE70E;" FontSize="14" /></Button>
-                <Button x:Uid="NextHitButton" Click="OnNextHit"><FontIcon Glyph="&#xE70D;" FontSize="14" /></Button>
-                <Button x:Uid="CloseSearchButton" Click="OnCloseSearch"><FontIcon Glyph="&#xE711;" FontSize="14" /></Button>
-            </StackPanel>
-        </Grid>
+        <StackPanel Grid.Row="1">
+            <Grid x:Name="AnnotateBar" Visibility="Collapsed" Padding="8,4" Background="{ThemeResource PanelBrush}">
+                <StackPanel x:Name="ToolButtons" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                    <ToggleButton x:Uid="ToolSelect" Tag="Select" Click="OnTool"><FontIcon Glyph="&#xE8B0;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolHighlight" Tag="Highlight" Click="OnTool"><FontIcon Glyph="&#xE7E6;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolUnderline" Tag="Underline" Click="OnTool"><FontIcon Glyph="&#xE8DC;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolStrikeOut" Tag="StrikeOut" Click="OnTool"><FontIcon Glyph="&#xEDE0;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolNote" Tag="Note" Click="OnTool"><FontIcon Glyph="&#xE70B;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolPen" Tag="Pen" Click="OnTool"><FontIcon Glyph="&#xE76D;" FontSize="16" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolRectangle" Tag="Rectangle" Click="OnTool"><Rectangle Width="16" Height="12" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolEllipse" Tag="Ellipse" Click="OnTool"><Ellipse Width="16" Height="14" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolLine" Tag="Line" Click="OnTool"><Line X1="1" Y1="15" X2="15" Y2="1" Width="16" Height="16" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolArrow" Tag="Arrow" Click="OnTool"><Path Data="M 2,14 L 14,2 M 6,2 L 14,2 L 14,10" Width="16" Height="16" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" /></ToggleButton>
+                    <ToggleButton x:Uid="ToolText" Tag="Text" Click="OnTool"><FontIcon Glyph="&#xE8D2;" FontSize="16" /></ToggleButton>
+                    <DropDownButton x:Name="StampButton" x:Uid="ToolStamp">
+                        <FontIcon Glyph="&#xE8FB;" FontSize="16" />
+                        <DropDownButton.Flyout><MenuFlyout x:Name="StampMenu" Placement="Bottom" /></DropDownButton.Flyout>
+                    </DropDownButton>
+                    <AppBarSeparator />
+                    <DropDownButton x:Uid="ColourButton">
+                        <FontIcon Glyph="&#xE790;" FontSize="16" />
+                        <DropDownButton.Flyout><MenuFlyout x:Name="ColourMenu" Placement="Bottom" /></DropDownButton.Flyout>
+                    </DropDownButton>
+                    <DropDownButton x:Uid="SizeButton">
+                        <FontIcon Glyph="&#xEDA8;" FontSize="16" />
+                        <DropDownButton.Flyout><MenuFlyout x:Name="SizeMenu" Placement="Bottom" /></DropDownButton.Flyout>
+                    </DropDownButton>
+                    <Button x:Name="FillButton" x:Uid="FillButton" Visibility="Collapsed" Click="OnFillForm" />
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="SearchBar" Visibility="Collapsed" Padding="8,4" Background="{ThemeResource PanelBrush}">
+                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                    <TextBox x:Name="SearchBox" x:Uid="SearchBox" Width="260" TextChanged="OnSearchText" KeyDown="OnSearchKey" />
+                    <ToggleButton x:Name="CaseButton" x:Uid="CaseButton" Content="Aa" Click="OnSearchOption" />
+                    <ToggleButton x:Name="WordButton" x:Uid="WordButton" Content="“ ”" Click="OnSearchOption" />
+                    <TextBlock x:Name="SearchCount" MinWidth="120" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Uid="PreviousHitButton" Click="OnPreviousHit"><FontIcon Glyph="&#xE70E;" FontSize="14" /></Button>
+                    <Button x:Uid="NextHitButton" Click="OnNextHit"><FontIcon Glyph="&#xE70D;" FontSize="14" /></Button>
+                    <Button x:Uid="CloseSearchButton" Click="OnCloseSearch"><FontIcon Glyph="&#xE711;" FontSize="14" /></Button>
+                </StackPanel>
+            </Grid>
+    
+        </StackPanel>
 
         <InfoBar x:Name="Notice" Grid.Row="2" IsOpen="False" />
 
@@ -145,6 +179,9 @@
                     <SelectorBarItem x:Name="MarksTab" x:Uid="MarksTab">
                         <SelectorBarItem.Icon><FontIcon Glyph="&#xE7C1;" /></SelectorBarItem.Icon>
                     </SelectorBarItem>
+                    <SelectorBarItem x:Name="NotesTab" x:Uid="NotesTab">
+                        <SelectorBarItem.Icon><FontIcon Glyph="&#xE90A;" /></SelectorBarItem.Icon>
+                    </SelectorBarItem>
                     <SelectorBarItem x:Name="ResultsTab" x:Uid="ResultsTab">
                         <SelectorBarItem.Icon><FontIcon Glyph="&#xE721;" /></SelectorBarItem.Icon>
                     </SelectorBarItem>
@@ -163,6 +200,7 @@
                 <ListView x:Name="OutlineList" x:Uid="OutlineList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnOutlineClick" KeyDown="OnOutlineKey" />
                 <ListView x:Name="MarksList" x:Uid="MarksList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnBookmarkClick" />
                 <ListView x:Name="ResultsList" x:Uid="ResultsList" Grid.Row="1" Visibility="Collapsed" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnResultClick" />
+                <ListView x:Name="NotesList" x:Uid="NotesList" Grid.Row="1" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnNoteClick" />
                 <TextBlock x:Name="PanelEmpty" Grid.Row="1" Margin="16" TextWrapping="Wrap" TextAlignment="Center" Visibility="Collapsed"
                            VerticalAlignment="Top" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </Grid>

@@ -16,6 +16,7 @@ public sealed partial class SettingsView : UserControl
         RestoreSwitch.IsOn = settings.RestoreSession;
         HistorySwitch.IsOn = settings.KeepHistory;
         BackupSwitch.IsOn = settings.KeepBackup;
+        AuthorBox.Text = settings.AuthorName ?? "";
         VersionText.Text = typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "";
         ShowRegistration();
     }
@@ -44,6 +45,14 @@ public sealed partial class SettingsView : UserControl
     }
 
     private void OnBackupToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { KeepBackup = BackupSwitch.IsOn });
+
+    private void OnAuthorChanged(object sender, RoutedEventArgs e)
+    {
+        // AuthorName is settable rather than init, so copy before changing it.
+        var settings = Program.Settings with { };
+        settings.AuthorName = AuthorBox.Text.Trim();
+        if (settings != Program.Settings) Set(settings);
+    }
 
     private void OnAccentToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { UseWindowsAccent = AccentSwitch.IsOn });
 

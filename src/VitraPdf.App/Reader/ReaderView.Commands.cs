@@ -94,6 +94,15 @@ public sealed partial class ReaderView
             ("CmdOriginal", "", () => Colours(OriginalItem)),
             ("CmdSepia", "", () => Colours(SepiaItem)),
             ("CmdNight", "", () => Colours(NightItem)),
+            ("CmdAnnotate", "", () => ShowAnnotate(AnnotateBar.Visibility != Visibility.Visible)),
+            ("CmdHighlight", "", () => { if (HasSelection) MarkSelection(Tool.Highlight); else UseTool(Tool.Highlight); }),
+            ("CmdPen", "", () => UseTool(Tool.Pen)),
+            ("CmdAddNote", "", () => UseTool(Tool.Note)),
+            ("CmdAddText", "", () => UseTool(Tool.Text)),
+            ("CmdSelectMarks", "", () => UseTool(Tool.Select)),
+            ("CmdFillForm", "", () => { UseTool(Tool.None); StepField(1); }),
+            ("CmdListNotes", "", () => { PanelTabs.SelectedItem = NotesTab; ShowPanel(true); }),
+            ("CmdFlatten", "", SaveFlattened),
         ];
         return commands.Select(c => (Strings.Get(c.Item1), c.Item2, c.Item3));
     }
@@ -101,7 +110,14 @@ public sealed partial class ReaderView
     /// <summary>Escape undoes the most recent layer: search, then selection, then full screen.</summary>
     private void Escape()
     {
-        if (SearchBar.Visibility == Visibility.Visible) CloseSearch();
+        if (_drawingOn is not null) CancelDrawing();
+        else if (_picked is not null)
+        {
+            _picked = null;
+            MarkAll();
+        }
+        else if (_tool != Tool.None) UseTool(Tool.None);
+        else if (SearchBar.Visibility == Visibility.Visible) CloseSearch();
         else if (HasSelection) ClearSelection();
         else if (Toolbar.Visibility == Visibility.Collapsed) FullScreenRequested?.Invoke();
     }
@@ -110,6 +126,7 @@ public sealed partial class ReaderView
     internal void SetImmersive(bool immersive)
     {
         Toolbar.Visibility = immersive ? Visibility.Collapsed : Visibility.Visible;
+        AnnotateBar.Visibility = !immersive && AnnotateButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         SidePanel.Visibility = !immersive && PanelButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         Inspector.Visibility = !immersive && InspectorButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (immersive) CloseSearch();

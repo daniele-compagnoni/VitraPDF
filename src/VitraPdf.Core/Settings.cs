@@ -27,6 +27,9 @@ public sealed record AppSettings
 
     /// <summary>Saving over a file first keeps the old one beside it as .bak.</summary>
     public bool KeepBackup { get; init; }
+
+    /// <summary>Written into annotations as their author. Empty adds none.</summary>
+    public string AuthorName { get; set; } = "";
 }
 
 /// <summary>Settings as a small JSON file. A missing or damaged file gives the defaults.</summary>
