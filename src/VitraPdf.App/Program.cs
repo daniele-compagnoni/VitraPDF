@@ -44,6 +44,23 @@ public static partial class Program
 
     internal static LibraryStore? Library => Store.Value;
 
+    private static readonly DocumentReader Reading = new(() => WorkerConnection.StartProcess(Environment.ProcessPath!, WorkerArgument, quiet: true));
+
+    private static readonly Lazy<LibraryIndexer?> Index = new(() =>
+    {
+        if (Library is not { } library) return null;
+        var indexer = new LibraryIndexer(library, Reading.Read, EnergySaver, DataFolder);
+        indexer.Changed += waiting =>
+        {
+            if (waiting == 0) Reading.Dispose(); // the worker's memory is not kept for the next time
+        };
+        indexer.Failed += error => Log.Warning("The library could not be brought up to date: {Error}", error.GetType().Name);
+        return indexer;
+    });
+
+    /// <summary>Keeps the library in step with its folders. Null when there is no library.</summary>
+    internal static LibraryIndexer? Indexer => Index.Value;
+
     /// <summary>Whether files are waiting to be opened from the command line.</summary>
     internal static bool HasFiles { get; private set; }
 
@@ -108,6 +125,8 @@ public static partial class Program
         });
 
         Reader.PrintJobs.Wait();
+        if (Index.IsValueCreated) Index.Value?.Dispose();
+        Reading.Dispose();
         Renderer.Dispose();
         if (Store.IsValueCreated) Store.Value?.Dispose();
         Log.Information("Closed");
@@ -189,6 +208,16 @@ public static partial class Program
     [LibraryImport("user32")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool AllowSetForegroundWindow(int processId);
+
+    /// <summary>Whether Windows is saving battery, so background work should wait.</summary>
+    private static unsafe bool EnergySaver()
+    {
+        byte* status = stackalloc byte[12]; // SYSTEM_POWER_STATUS; the fourth byte says so
+        return GetSystemPowerStatus(status) != 0 && status[3] == 1;
+    }
+
+    [LibraryImport("kernel32")]
+    private static unsafe partial int GetSystemPowerStatus(byte* status);
 }
 
 /// <summary>

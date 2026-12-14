@@ -54,6 +54,50 @@ public sealed partial class ReaderView
         Add(VirtualKey.Y, ctrl, Redo);
     }
 
+    /// <summary>What the command palette offers while this document is in front.</summary>
+    internal IEnumerable<(string Name, string Keys, Action Run)> PaletteCommands()
+    {
+        if (_layout is null) return [];
+
+        void Layout(Microsoft.UI.Xaml.Controls.RadioMenuFlyoutItem item)
+        {
+            item.IsChecked = true;
+            OnLayoutItem(item, new RoutedEventArgs());
+        }
+        void Colours(Microsoft.UI.Xaml.Controls.RadioMenuFlyoutItem item)
+        {
+            item.IsChecked = true;
+            OnColoursItem(item, new RoutedEventArgs());
+        }
+
+        (string, string, Action)[] commands =
+        [
+            ("CmdFind", "Ctrl+F", OpenSearch),
+            ("CmdGoToPage", "Ctrl+G", () => { PageBox.Focus(FocusState.Keyboard); PageBox.SelectAll(); }),
+            ("CmdBookmark", "Ctrl+D", AddBookmark),
+            ("CmdSave", "Ctrl+S", Save),
+            ("CmdSaveAs", "Ctrl+Shift+S", SaveAs),
+            ("CmdUndo", "Ctrl+Z", Undo),
+            ("CmdRedo", "Ctrl+Y", Redo),
+            ("CmdPrint", "Ctrl+P", Print),
+            ("CmdRotateRight", "Ctrl+R", () => Rotate(1)),
+            ("CmdRotateLeft", "Ctrl+Shift+R", () => Rotate(3)),
+            ("CmdFitWidth", "Ctrl+2", () => UseFit(Fit.Width)),
+            ("CmdFitPage", "Ctrl+0", () => UseFit(Fit.Page)),
+            ("CmdActualSize", "Ctrl+1", () => ZoomByHand(1)),
+            ("CmdSidePanel", "F4", TogglePanel),
+            ("CmdInformation", "F9", ToggleInspector),
+            ("CmdContinuous", "", () => Layout(ContinuousItem)),
+            ("CmdOnePage", "", () => Layout(SingleItem)),
+            ("CmdTwoPages", "", () => Layout(TwoItem)),
+            ("CmdBook", "", () => Layout(BookItem)),
+            ("CmdOriginal", "", () => Colours(OriginalItem)),
+            ("CmdSepia", "", () => Colours(SepiaItem)),
+            ("CmdNight", "", () => Colours(NightItem)),
+        ];
+        return commands.Select(c => (Strings.Get(c.Item1), c.Item2, c.Item3));
+    }
+
     /// <summary>Escape undoes the most recent layer: search, then selection, then full screen.</summary>
     private void Escape()
     {

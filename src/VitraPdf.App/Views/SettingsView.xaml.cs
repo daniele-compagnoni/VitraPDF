@@ -26,6 +26,13 @@ public sealed partial class SettingsView : UserControl
 
     public event EventHandler? ClearHistoryRequested;
 
+    public event EventHandler? AddFolderRequested;
+
+    private void OnAddFolder(object sender, RoutedEventArgs e) => AddFolderRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Picks a theme as if it had been chosen here, so the box keeps up.</summary>
+    internal void ChooseTheme(ThemeChoice theme) => ThemeBox.SelectedIndex = (int)theme;
+
     private void Set(AppSettings settings)
     {
         if (settings != Program.Settings) Changed?.Invoke(this, settings);

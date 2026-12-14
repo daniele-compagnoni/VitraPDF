@@ -17,6 +17,9 @@ public enum OpenStatus : byte
     Failed,
 }
 
+/// <summary>What a document says about itself, for the library.</summary>
+public sealed record DocumentNames(string Title, string Author, string Subject, string Keywords, string Created);
+
 public sealed record DocumentInfo(OpenStatus Status, IReadOnlyList<PageSize> Pages, bool MayPrint = true, DocumentRights Rights = DocumentRights.None);
 
 internal enum Command : byte
@@ -32,6 +35,8 @@ internal enum Command : byte
     PrintStart,
     PrintPage,
     PrintEnd,
+    Details,
+    Words,
 }
 
 /// <summary>Messages between the app and a worker. Pixels travel through shared memory, not through here.</summary>

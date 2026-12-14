@@ -15,6 +15,10 @@
                            Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                 <GridView x:Name="Cards" x:Uid="Cards" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnCardClick" />
 
+                <TextBlock x:Name="FavouritesHeading" x:Uid="FavouritesHeading" Visibility="Collapsed" Margin="0,16,0,0"
+                           Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                <ListView x:Name="FavouritesList" x:Uid="FavouritesList" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnRecentClick" />
+
                 <TextBlock x:Name="RecentHeading" x:Uid="RecentHeading" Visibility="Collapsed" Margin="0,16,0,0"
                            Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                 <ListView x:Name="RecentList" x:Uid="RecentList" Visibility="Collapsed" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnRecentClick" />

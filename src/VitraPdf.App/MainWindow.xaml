@@ -17,6 +17,7 @@
             <KeyboardAccelerator Modifiers="Control" Key="Tab" Invoked="OnNextTabKey" />
             <KeyboardAccelerator Modifiers="Control,Shift" Key="Tab" Invoked="OnPreviousTabKey" />
             <KeyboardAccelerator Key="F11" Invoked="OnFullScreenKey" />
+            <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="OnPaletteKey" />
         </Grid.KeyboardAccelerators>
 
         <!-- Title bar: the mark, then the tabs, then room to drag the window. -->
@@ -46,7 +47,7 @@
                 <NavigationViewItem x:Uid="RailLibrary" Tag="library">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE8F1;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Uid="RailDesk" Tag="desk">
+                <NavigationViewItem x:Uid="RailDesk" Tag="desk" AllowDrop="True" DragOver="OnDeskRailDragOver" Drop="OnDeskRailDrop">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xF0E2;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -68,5 +69,7 @@
                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
             </Grid>
         </NavigationView>
+        <!-- The command palette lies over everything; it is added from code. -->
+        <Grid x:Name="Overlay" Grid.RowSpan="2" />
     </Grid>
 </Window>

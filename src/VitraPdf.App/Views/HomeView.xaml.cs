@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Serilog;
 using VitraPdf.App.Reader;
+using VitraPdf.Core;
 using VitraPdf.Library;
 using VitraPdf.RenderHost;
 
@@ -22,6 +23,7 @@ public sealed partial class HomeView : UserControl
         InitializeComponent();
         PanelRow.OfferMenus(Cards);
         PanelRow.OfferMenus(RecentList);
+        PanelRow.OfferMenus(FavouritesList);
         // Low priority: when files are opened at start-up, this view is gone again before it does any work.
         Loaded += (_, _) => ((App)Application.Current).Post(DispatcherQueue, Refresh, DispatcherQueuePriority.Low);
     }
@@ -38,6 +40,7 @@ public sealed partial class HomeView : UserControl
         _version++;
         _pictures.Clear();
         Show([]);
+        Refresh();
     }
 
     private async void Refresh()
@@ -49,12 +52,24 @@ public sealed partial class HomeView : UserControl
             var recent = await Task.Run(() => Program.Library?.Recent(MostListed * 2)
                 .Where(d => File.Exists(d.Path)).Take(MostListed).ToList() ?? []);
             if (version != _version) return;
+            var favourites = await Task.Run(() => Program.Library?.Find(new LibraryQuery(Favourite: true), LibraryOrder.Name)
+                .Where(d => !d.Missing).Take(MostListed).ToList() ?? []);
+            if (version != _version) return;
+            ShowFavourites(favourites);
             Show(recent);
         }
         catch (Exception error) when (error is IOException or Microsoft.Data.Sqlite.SqliteException)
         {
             Log.Warning("The history could not be read: {Error}", error.GetType().Name);
         }
+    }
+
+    private void ShowFavourites(IReadOnlyList<LibraryItem> favourites)
+    {
+        FavouritesList.Items.Clear();
+        FavouritesHeading.Visibility = FavouritesList.Visibility = favourites.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var document in favourites)
+            FavouritesList.Items.Add(new PanelRow(Path.GetFileName(document.Path), Path.GetDirectoryName(document.Path)) { Item = document });
     }
 
     private void Show(IReadOnlyList<RecentDocument> recent)
@@ -141,5 +156,6 @@ public sealed partial class HomeView : UserControl
     private void OnRecentClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is PanelRow { Item: RecentDocument document }) FileRequested?.Invoke(document.Path);
+        else if (e.ClickedItem is PanelRow { Item: LibraryItem favourite }) FileRequested?.Invoke(favourite.Path);
     }
 }

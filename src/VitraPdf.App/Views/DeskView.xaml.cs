@@ -138,6 +138,18 @@ public sealed partial class DeskView : UserControl
         if (_desk != 0) Keep(library => library.SaveDesk(_desk, _history.Current.ToJson(), Surface.PanX, Surface.PanY, Surface.Zoom));
     }
 
+    /// <summary>Reads the desk back after its files were renamed; what could be undone is forgotten then.</summary>
+    public void Reload()
+    {
+        if (!_loaded || _desk == 0) return;
+        SavedDesk? saved = null;
+        Keep(library => saved = library.LoadDesk(_desk));
+        if (saved is null || saved.State.Length == 0 || saved.State == _history.Current.ToJson()) return;
+        _saveSoon.Stop();
+        Load(_desk);
+        _ = RefreshCardsAsync();
+    }
+
     private void ListDesks()
     {
         IReadOnlyList<DeskName> desks = [];

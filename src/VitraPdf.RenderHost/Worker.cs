@@ -63,6 +63,12 @@ public static unsafe partial class Worker
                     case Command.Outline:
                         Outline(reader, documents, writer);
                         break;
+                    case Command.Details:
+                        Details(reader, documents, writer);
+                        break;
+                    case Command.Words:
+                        Words(reader, documents, writer);
+                        break;
                     case Command.PrintStart:
                         print?.Dispose();
                         print = StartPrint(reader, writer);
@@ -193,6 +199,24 @@ public static unsafe partial class Worker
             writer.Write(text.Chars[i]);
             writer.Write(text.Boxes[i]);
         }
+    }
+
+    private static void Details(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        var values = Read(reference, documents,
+            d => new[] { d.GetInfo("Title"), d.GetInfo("Author"), d.GetInfo("Subject"), d.GetInfo("Keywords"), d.GetInfo("CreationDate") },
+            ["", "", "", "", ""]);
+        foreach (var value in values) writer.Write(value);
+    }
+
+    private static void Words(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)
+    {
+        var reference = reader.ReadDocumentRef();
+        int first = reader.ReadInt32(), count = reader.ReadInt32();
+        var pages = Read(reference, documents,
+            d => Enumerable.Range(first, Math.Clamp(d.PageCount - first, 0, count)).Select(d.GetWords).ToArray(), []);
+        writer.WriteList(pages, writer.Write);
     }
 
     private static void Search(BinaryReader reader, Dictionary<int, PdfDocument> documents, BinaryWriter writer)

@@ -19,7 +19,7 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<string, ReaderView> _readers = [];
     private readonly HomeView _home;
     private readonly SettingsView _settingsView;
-    private readonly PlaceholderView _library;
+    private readonly LibraryView _library;
     private readonly DeskView _desk;
     private bool _errorShown, _restoring;
     private AppWindowPresenter? _windowed; // what to go back to from full screen
@@ -47,7 +47,9 @@ public sealed partial class MainWindow : Window
         _settingsView.Changed += OnSettingsChanged;
         _settingsView.ClearHistoryRequested += (_, _) => ClearHistory();
         _settingsView.OpenLogsRequested += (_, _) => OpenFolder(Program.LogFolder);
-        _library = new PlaceholderView("LibraryEmpty");
+        _library = CreateLibrary();
+        Overlay.Children.Add(_palette);
+        _settingsView.AddFolderRequested += (_, _) => _library.AddFolder(Root.XamlRoot);
         _desk = new DeskView();
         _desk.OpenRequested += OpenAt;
 
@@ -316,7 +318,9 @@ public sealed partial class MainWindow : Window
             _desk.Add([(string)tab.Tag]);
             ShowSpace("desk");
         };
-        tab.ContextFlyout = new MenuFlyout { Items = { toDesk } };
+        var toLibrary = new MenuFlyoutItem { Text = Strings.Get("TabAddToLibrary") };
+        toLibrary.Click += (_, _) => _library.Add([(string)tab.Tag]);
+        tab.ContextFlyout = new MenuFlyout { Items = { toDesk, toLibrary } };
         Tabs.TabItems.Insert(index, tab);
         Log.Information("Opened a document; {Count} tabs", _documents.Paths.Count);
         return tab;
@@ -373,6 +377,7 @@ public sealed partial class MainWindow : Window
     private void ShowSpace(string name)
     {
         if (_windowed is not null) ToggleFullScreen();
+        _palette.Close(restoreFocus: false);
         Tabs.SelectedItem = null;
         Page.Content = name switch
         {

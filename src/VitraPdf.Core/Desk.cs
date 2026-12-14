@@ -76,6 +76,13 @@ public sealed partial record DeskState(IReadOnlyList<DeskCard> Cards)
         return stacks.Length == 0 ? this : state;
     }
 
+    /// <summary>A file was renamed: the cards that show it follow.</summary>
+    public DeskState Repath(string from, string to)
+    {
+        bool Is(DeskItem item) => string.Equals(item.Path, from, StringComparison.OrdinalIgnoreCase);
+        return Change(c => !c.Items.Any(Is) ? c : c with { Items = c.Items.Select(i => Is(i) ? i with { Path = to } : i).ToArray() });
+    }
+
     public DeskState Rename(int id, string name) =>
         Change(c => c.Id == id && c.IsStack ? c with { Name = name } : c);
 

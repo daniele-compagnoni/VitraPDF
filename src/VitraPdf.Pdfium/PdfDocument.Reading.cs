@@ -7,7 +7,7 @@ namespace VitraPdf.Pdfium;
 public sealed unsafe partial class PdfDocument
 {
     private const int Unit = 1_000_000; // page fractions are asked of PDFium in millionths
-    private const int OutlineLimit = 20_000, LinkLimit = 5_000;
+    private const int OutlineLimit = 20_000, LinkLimit = 5_000, MostWords = 200_000; // characters of one page
 
     public PageText GetText(int index)
     {
@@ -35,7 +35,36 @@ public sealed unsafe partial class PdfDocument
         }
     }
 
-    public IReadOnlyList<SearchHit> Search(int index, string query, bool matchCase, bool wholeWord, int limit)
+    /// <summary>A page's words alone, for the library's index.</summary>
+    public string GetWords(int index)
+    {
+        var page = LoadPage(index);
+        if (page == 0) return "";
+        var text = Native.FPDFText_LoadPage(page);
+        if (text == 0) return "";
+        try
+        {
+            var codes = new int[Math.Clamp(Native.FPDFText_CountChars(text), 0, MostWords)];
+            for (int i = 0; i < codes.Length; i++) codes[i] = (int)Native.FPDFText_GetUnicode(text, i);
+            return PageWords.Clean(codes);
+        }
+        finally
+        {
+            Native.FPDFText_ClosePage(text);
+        }
+    }
+
+    /// <summary>An entry of the information dictionary, such as Title; empty when there is none.</summary>
+    public string GetInfo(string key)
+    {
+        uint bytes = Native.FPDF_GetMetaText(_document, key, null, 0);
+        if (bytes <= 2 || bytes > 8192) return "";
+        var buffer = new char[bytes / 2];
+        fixed (char* pointer = buffer) Native.FPDF_GetMetaText(_document, key, pointer, bytes);
+        return new string(buffer, 0, buffer.Length - 1).Trim();
+    }
+
+    public IReadOnlyList<SearchHit> Search(int index,string query, bool matchCase, bool wholeWord, int limit)
     {
         var hits = new List<SearchHit>();
         var page = LoadPage(index);

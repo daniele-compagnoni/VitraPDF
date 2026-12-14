@@ -60,7 +60,7 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Priority queue: visible tiles, then neighbouring pages, then thumbnails. Stale requests are cancelled.
 - Large zoom levels render in tiles.
 - A low-resolution image appears first and is replaced by the sharp one.
-- Memory cache with a fixed budget. A disk cache for thumbnails is not built yet (with the library, Phase 8).
+- Memory cache with a fixed budget. The library keeps a small cover of each document in its database; other thumbnails are not cached on disk.
 - The ScrollViewer does scrolling and pinch zoom on the compositor; the app only decides which pages to draw.
 - A running render is not interrupted; only waiting ones are cancelled.
 - Printing uses a worker of its own, one request per page, drawn through GDI from a separate copy of the document (form fields and comments are flattened into that copy). A document whose author forbids printing is not printed.
@@ -69,7 +69,7 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 
 **Startup**: the window and first page do not wait for the indexer or Desk. The library is opened on another thread while the window is built, because the last tabs are read from it.
 
-**Indexing** runs at low priority and pauses on battery saver.
+**Indexing** runs on one low-priority thread with a worker process of its own, starts a few seconds after the window, and pauses on battery saver. Folders are watched and also scanned every 15 minutes. Files that are only in the cloud are listed but not read, so nothing is downloaded. Password-protected files are listed but their words are not kept. Words split by a space-free script, such as Chinese, are only found as whole runs.
 
 ## 4. Documents and saving
 
@@ -107,15 +107,18 @@ Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equiva
 | reading_state | page, position on it, zoom, fit, layout, rotation (built) |
 | bookmarks | personal bookmarks (built) |
 | session | the tabs to reopen (built) |
-| tags, collections | organisation |
-| page_text (FTS5) | search index |
+| folders | watched folders (built) |
+| tags, collections | organisation; a collection with a saved query is a smart one (built) |
+| pages, page_search (FTS5) | the words of each page and their index (built) |
+| covers | a small picture of each first page, compressed (built) |
+| renames | the last renaming, so it can be undone (built) |
 | desks | Each desk's name, view, cards and zones as JSON |
 | recipes | Saved merge, split and transform settings. Never passwords |
 | signatures | saved signature appearances, encrypted with Windows DPAPI |
 
 A document is known by its path. A renamed or moved file is recognised by a fingerprint of its content (length and both ends), so it keeps its place and bookmarks. Clearing the history keeps bookmarks. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.
 
-Settings and library can be exported and imported as a backup.
+Settings and library can be exported and imported as a backup (not built yet).
 
 ## 7. Testing
 

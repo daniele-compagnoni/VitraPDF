@@ -32,6 +32,11 @@
                 <ToggleSwitch x:Name="RestoreSwitch" x:Uid="RestoreSwitch" Toggled="OnRestoreToggled" />
             </toolkit:SettingsCard>
 
+            <TextBlock x:Uid="SettingsLibrary" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <toolkit:SettingsCard x:Uid="SettingsFolders">
+                <Button x:Uid="LibraryAddFolderSetting" Click="OnAddFolder" />
+            </toolkit:SettingsCard>
+
             <TextBlock x:Uid="SettingsSaving" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
             <toolkit:SettingsCard x:Uid="SettingsBackup">
                 <ToggleSwitch x:Name="BackupSwitch" x:Uid="BackupSwitch" Toggled="OnBackupToggled" />

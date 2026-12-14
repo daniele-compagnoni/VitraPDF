@@ -9,7 +9,7 @@
   <data name="RailDesk.Content" xml:space="preserve"><value>Desk</value></data>
   <data name="HomeEmpty.Text" xml:space="preserve"><value>Open a PDF, or drop one anywhere on this window.</value></data>
   <data name="HomeOpen.Content" xml:space="preserve"><value>Open a PDF (Ctrl+O)</value></data>
-  <data name="LibraryEmpty" xml:space="preserve"><value>Your library will live here: watched folders, tags and search. It arrives in Phase 8.</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>Watch a folder or add files, then find any document by a phrase inside it. Your files stay where they are.</value></data>
   <data name="FileMissing" xml:space="preserve"><value>This file is no longer there.</value></data>
   <data name="DropCaption" xml:space="preserve"><value>Open in new tab</value></data>
   <data name="SettingsTitle.Text" xml:space="preserve"><value>Settings</value></data>
@@ -151,7 +151,7 @@
   <data name="SettingsClear.Description" xml:space="preserve"><value>Forgets what you opened and where you were. Bookmarks are kept.</value></data>
   <data name="ClearButton.Content" xml:space="preserve"><value>Clear history</value></data>
   <data name="ClearTitle" xml:space="preserve"><value>Clear reading history?</value></data>
-  <data name="ClearText" xml:space="preserve"><value>VitraPDF will forget what you opened and where you stopped. Your files and bookmarks are not touched. This cannot be undone.</value></data>
+  <data name="ClearText" xml:space="preserve"><value>VitraPDF will forget what you opened and where you stopped. Your files, bookmarks and library are not touched. This cannot be undone.</value></data>
   <data name="ClearConfirm" xml:space="preserve"><value>Clear history</value></data>
   <data name="HistoryNotCleared" xml:space="preserve"><value>The history could not be cleared.</value></data>
   <data name="PrintButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Print</value></data>
@@ -548,4 +548,134 @@
   <data name="SavedMany" xml:space="preserve"><value>Saved {0} files to {1}</value></data>
   <data name="SaveToFolderFailed" xml:space="preserve"><value>Could not save to {0}.</value></data>
   <data name="DeleteDeskUnsaved" xml:space="preserve"><value>Unsaved results on it: {0}. They will be discarded.</value></data>
+  <data name="LibraryPlaces.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Parts of the library</value></data>
+  <data name="LibraryDocuments.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Documents</value></data>
+  <data name="LibrarySearch.PlaceholderText" xml:space="preserve"><value>Search names, details and pages (Ctrl+F)</value></data>
+  <data name="LibrarySearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search the library</value></data>
+  <data name="LibraryOrderBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Order</value></data>
+  <data name="OrderBest.Content" xml:space="preserve"><value>Best match</value></data>
+  <data name="OrderName.Content" xml:space="preserve"><value>Name</value></data>
+  <data name="OrderAdded.Content" xml:space="preserve"><value>Newest</value></data>
+  <data name="OrderOpened.Content" xml:space="preserve"><value>Last read</value></data>
+  <data name="SaveSearchButton.Content" xml:space="preserve"><value>Save search</value></data>
+  <data name="SaveSearchButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Keep this search as a smart collection</value></data>
+  <data name="LibraryAddFolder.Content" xml:space="preserve"><value>Watch folder…</value></data>
+  <data name="LibraryAddFiles.Content" xml:space="preserve"><value>Add files…</value></data>
+  <data name="UndoRename.Content" xml:space="preserve"><value>Undo</value></data>
+  <data name="LibraryUnavailable" xml:space="preserve"><value>The library could not be opened. Reading still works; see the logs in Settings.</value></data>
+  <data name="NothingFound" xml:space="preserve"><value>Nothing found.</value></data>
+  <data name="NoDuplicates" xml:space="preserve"><value>No duplicates found.</value></data>
+  <data name="PlaceEmpty" xml:space="preserve"><value>Nothing here yet. Right-click a document to mark, tag or collect it.</value></data>
+  <data name="IndexingOne" xml:space="preserve"><value>Reading {0} file…</value></data>
+  <data name="IndexingMany" xml:space="preserve"><value>Reading {0} files…</value></data>
+  <data name="PlaceAll" xml:space="preserve"><value>All documents</value></data>
+  <data name="PlaceFavourites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="PlaceMissing" xml:space="preserve"><value>Missing</value></data>
+  <data name="PlaceDuplicates" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="HeadingCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="HeadingTags" xml:space="preserve"><value>Tags</value></data>
+  <data name="HeadingFolders" xml:space="preserve"><value>Watched folders</value></data>
+  <data name="SmartName" xml:space="preserve"><value>{0} (saved search)</value></data>
+  <data name="StatusNone" xml:space="preserve"><value>No status</value></data>
+  <data name="StatusToRead" xml:space="preserve"><value>To read</value></data>
+  <data name="StatusReading" xml:space="preserve"><value>Reading</value></data>
+  <data name="StatusDone" xml:space="preserve"><value>Done</value></data>
+  <data name="IndexPending" xml:space="preserve"><value>Not read yet</value></data>
+  <data name="IndexLocked" xml:space="preserve"><value>Password protected</value></data>
+  <data name="IndexFailed" xml:space="preserve"><value>Cannot be read</value></data>
+  <data name="IndexOnlineOnly" xml:space="preserve"><value>Online only</value></data>
+  <data name="StateMissing" xml:space="preserve"><value>Missing</value></data>
+  <data name="StateFavourite" xml:space="preserve"><value>Favourite</value></data>
+  <data name="SnippetAt" xml:space="preserve"><value>Page {0}: {1}</value></data>
+  <data name="SameFile" xml:space="preserve"><value>Same file</value></data>
+  <data name="SameWords" xml:space="preserve"><value>Nearly the same words</value></data>
+  <data name="DropAddToLibrary" xml:space="preserve"><value>Add to library</value></data>
+  <data name="MenuAddToDesk" xml:space="preserve"><value>Add to Desk</value></data>
+  <data name="MenuFavourite" xml:space="preserve"><value>Add to favourites</value></data>
+  <data name="MenuUnfavourite" xml:space="preserve"><value>Remove from favourites</value></data>
+  <data name="MenuStatus" xml:space="preserve"><value>Reading status</value></data>
+  <data name="MenuTags" xml:space="preserve"><value>Tags</value></data>
+  <data name="MenuNewTag" xml:space="preserve"><value>New tag…</value></data>
+  <data name="MenuCollect" xml:space="preserve"><value>Add to collection</value></data>
+  <data name="MenuNewCollection" xml:space="preserve"><value>New collection…</value></data>
+  <data name="MenuUncollect" xml:space="preserve"><value>Remove from this collection</value></data>
+  <data name="MenuRenameByPattern" xml:space="preserve"><value>Rename by pattern…</value></data>
+  <data name="MenuUndoRename" xml:space="preserve"><value>Undo last renaming</value></data>
+  <data name="MenuLocate" xml:space="preserve"><value>Locate file…</value></data>
+  <data name="MenuRemoveFromLibrary" xml:space="preserve"><value>Remove from library</value></data>
+  <data name="MenuStopWatching" xml:space="preserve"><value>Stop watching</value></data>
+  <data name="MenuDeleteCollection" xml:space="preserve"><value>Delete collection</value></data>
+  <data name="MenuDeleteTag" xml:space="preserve"><value>Delete tag</value></data>
+  <data name="NewTagTitle" xml:space="preserve"><value>New tag</value></data>
+  <data name="TagNameBox" xml:space="preserve"><value>Tag name</value></data>
+  <data name="NewCollectionTitle" xml:space="preserve"><value>New collection</value></data>
+  <data name="CollectionNameBox" xml:space="preserve"><value>Collection name</value></data>
+  <data name="SaveSearchTitle" xml:space="preserve"><value>Save this search</value></data>
+  <data name="NameTaken" xml:space="preserve"><value>A saved search is already called {0}.</value></data>
+  <data name="DocumentGone" xml:space="preserve"><value>{0} is no longer there.</value></data>
+  <data name="RemoveFromLibraryTitle" xml:space="preserve"><value>Remove from the library?</value></data>
+  <data name="RemoveFromLibraryText" xml:space="preserve"><value>Documents to remove: {0}. The files themselves are not deleted.</value></data>
+  <data name="RenameTitle" xml:space="preserve"><value>Rename by pattern</value></data>
+  <data name="PatternBox" xml:space="preserve"><value>Pattern</value></data>
+  <data name="PatternHelp" xml:space="preserve"><value>Use {author}, {title}, {year}, {subject}, {pages} and {name} (the present name). A / makes a folder. What a document lacks is left out.</value></data>
+  <data name="RenameInPlace" xml:space="preserve"><value>Each file stays in its folder.</value></data>
+  <data name="RenameChooseFolder" xml:space="preserve"><value>Move into a folder…</value></data>
+  <data name="RenameInto" xml:space="preserve"><value>Files are moved into {0}</value></data>
+  <data name="RenamePreview" xml:space="preserve"><value>New names</value></data>
+  <data name="RenameNothing" xml:space="preserve"><value>No name would change.</value></data>
+  <data name="RenameLeftOut" xml:space="preserve"><value>Left out because they are missing or open in a tab: {0}</value></data>
+  <data name="RenameConfirm" xml:space="preserve"><value>Rename</value></data>
+  <data name="Renamed" xml:space="preserve"><value>Renamed: {0}.</value></data>
+  <data name="RenamedSome" xml:space="preserve"><value>Renamed {0} of {1}. The others could not be moved.</value></data>
+  <data name="RenameUndone" xml:space="preserve"><value>Names put back: {0}.</value></data>
+  <data name="RenameUndoneSome" xml:space="preserve"><value>Put back {0} of {1} names.</value></data>
+  <data name="SettingsLibrary.Text" xml:space="preserve"><value>Library</value></data>
+  <data name="SettingsFolders.Header" xml:space="preserve"><value>Watched folders</value></data>
+  <data name="SettingsFolders.Description" xml:space="preserve"><value>Their PDFs are listed in the Library and can be searched. The words are kept on this computer only.</value></data>
+  <data name="LibraryAddFolderSetting.Content" xml:space="preserve"><value>Watch folder…</value></data>
+  <data name="FavouritesHeading.Text" xml:space="preserve"><value>Favourites</value></data>
+  <data name="FavouritesList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Favourites</value></data>
+  <data name="TabAddToLibrary" xml:space="preserve"><value>Add to Library</value></data>
+  <data name="PaletteSearch" xml:space="preserve"><value>Type an action or a file name</value></data>
+  <data name="PaletteResults" xml:space="preserve"><value>Actions and files</value></data>
+  <data name="CmdSearchLibrary" xml:space="preserve"><value>Search the library for "{0}"</value></data>
+  <data name="CmdSwitchTo" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="CmdOpen" xml:space="preserve"><value>Open file…</value></data>
+  <data name="CmdHome" xml:space="preserve"><value>Go to Home</value></data>
+  <data name="CmdLibrary" xml:space="preserve"><value>Go to Library</value></data>
+  <data name="CmdDesk" xml:space="preserve"><value>Go to Desk</value></data>
+  <data name="CmdSettings" xml:space="preserve"><value>Go to Settings</value></data>
+  <data name="CmdCloseTab" xml:space="preserve"><value>Close tab</value></data>
+  <data name="CmdNextTab" xml:space="preserve"><value>Next tab</value></data>
+  <data name="CmdFullScreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="CmdAddFolder" xml:space="preserve"><value>Watch a folder…</value></data>
+  <data name="CmdRescan" xml:space="preserve"><value>Look for changes in watched folders</value></data>
+  <data name="CmdUndoRename" xml:space="preserve"><value>Undo last renaming</value></data>
+  <data name="CmdThemeLight" xml:space="preserve"><value>Light theme</value></data>
+  <data name="CmdThemeDark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="CmdThemeSystem" xml:space="preserve"><value>Theme as Windows</value></data>
+  <data name="CmdDocumentToDesk" xml:space="preserve"><value>Add this document to the Desk</value></data>
+  <data name="CmdDocumentToLibrary" xml:space="preserve"><value>Add this document to the Library</value></data>
+  <data name="CmdFind" xml:space="preserve"><value>Find in this document</value></data>
+  <data name="CmdGoToPage" xml:space="preserve"><value>Go to page</value></data>
+  <data name="CmdBookmark" xml:space="preserve"><value>Add bookmark</value></data>
+  <data name="CmdSave" xml:space="preserve"><value>Save</value></data>
+  <data name="CmdSaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="CmdUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="CmdRedo" xml:space="preserve"><value>Redo</value></data>
+  <data name="CmdPrint" xml:space="preserve"><value>Print…</value></data>
+  <data name="CmdRotateRight" xml:space="preserve"><value>Rotate view right</value></data>
+  <data name="CmdRotateLeft" xml:space="preserve"><value>Rotate view left</value></data>
+  <data name="CmdFitWidth" xml:space="preserve"><value>Fit width</value></data>
+  <data name="CmdFitPage" xml:space="preserve"><value>Fit page</value></data>
+  <data name="CmdActualSize" xml:space="preserve"><value>Actual size</value></data>
+  <data name="CmdSidePanel" xml:space="preserve"><value>Show or hide the side panel</value></data>
+  <data name="CmdInformation" xml:space="preserve"><value>Show or hide document information</value></data>
+  <data name="CmdContinuous" xml:space="preserve"><value>Layout: continuous</value></data>
+  <data name="CmdOnePage" xml:space="preserve"><value>Layout: one page at a time</value></data>
+  <data name="CmdTwoPages" xml:space="preserve"><value>Layout: two pages</value></data>
+  <data name="CmdBook" xml:space="preserve"><value>Layout: book</value></data>
+  <data name="CmdOriginal" xml:space="preserve"><value>Page colours: original</value></data>
+  <data name="CmdSepia" xml:space="preserve"><value>Page colours: sepia</value></data>
+  <data name="CmdNight" xml:space="preserve"><value>Page colours: night</value></data>
 </root>

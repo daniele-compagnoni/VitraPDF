@@ -9,6 +9,11 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="ms-appx:///Theme/PaperAndInk.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!--  Here rather than in the theme file, so its brushes follow a theme change.  -->
+            <Style x:Key="PaletteCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource PanelBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

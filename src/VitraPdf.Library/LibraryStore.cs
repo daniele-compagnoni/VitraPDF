@@ -26,7 +26,7 @@ public sealed record SavedDesk(long Id, string Name, string State, double PanX, 
 /// What VitraPDF remembers about documents, in one SQLite file. Nothing here is ever written
 /// into the documents themselves. Safe to call from any thread.
 /// </summary>
-public sealed class LibraryStore : IDisposable
+public sealed partial class LibraryStore : IDisposable
 {
     private readonly object _gate = new();
     private readonly SqliteConnection _database;
@@ -74,9 +74,9 @@ public sealed class LibraryStore : IDisposable
                 CREATE TABLE IF NOT EXISTS recipes (
                     id INTEGER PRIMARY KEY, kind INTEGER NOT NULL, name TEXT NOT NULL COLLATE NOCASE, settings TEXT NOT NULL,
                     UNIQUE (kind, name));
-                PRAGMA user_version = 1;
                 """;
             command.ExecuteNonQuery();
+            Upgrade(database);
             return database;
         }
         catch
@@ -118,7 +118,7 @@ public sealed class LibraryStore : IDisposable
                 if (moved.Path is not null) Execute("UPDATE documents SET path = $b WHERE id = $a", id = moved.Id, path);
             }
             id ??= (long)Scalar("INSERT INTO documents (path, fingerprint, page_count) VALUES ($a, $b, $c) RETURNING id", path, fingerprint, pageCount)!;
-            Execute("UPDATE documents SET fingerprint = $b, page_count = $c WHERE id = $a", id, fingerprint, pageCount);
+            Execute("UPDATE documents SET fingerprint = $b, page_count = $c, missing = 0 WHERE id = $a", id, fingerprint, pageCount);
             if (keepHistory) Execute("UPDATE documents SET last_opened = $b WHERE id = $a", id, Now());
             return id.Value;
         }
@@ -163,7 +163,7 @@ public sealed class LibraryStore : IDisposable
         }
     }
 
-    /// <summary>Forgets what was opened and where. Bookmarks stay, because they were made on purpose.</summary>
+    /// <summary>Forgets what was opened and where. Bookmarks and the library stay: they were made on purpose.</summary>
     public void ClearHistory()
     {
         lock (_gate)
@@ -171,7 +171,7 @@ public sealed class LibraryStore : IDisposable
             Execute("UPDATE documents SET last_opened = NULL");
             Execute("DELETE FROM reading_state");
             Execute("DELETE FROM session");
-            Execute("DELETE FROM documents WHERE id NOT IN (SELECT document_id FROM bookmarks)");
+            Execute("DELETE FROM documents WHERE library = 0 AND id NOT IN (SELECT document_id FROM bookmarks)");
             Execute("VACUUM"); // so removed paths do not linger in the file
             Execute("PRAGMA wal_checkpoint(TRUNCATE)");
         }

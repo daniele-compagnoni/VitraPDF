@@ -2,6 +2,21 @@
 
 Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
 
+## Phase 8: the library
+
+Run on 14 December 2026 with a release build of the libraries, not the app, on made-up text: 1,000 documents of 20 pages with 400 words each.
+
+| Measure | Result |
+|---|---|
+| Storing the words of 20,000 pages | 8.9 s, a database of 113 MB |
+| Finding a phrase that is on one page | 29 ms |
+| A common word, in all 1,000 documents | 210 ms |
+| Listing 1,000 documents | 7 ms |
+| Looking for duplicates among them | 21 ms |
+| Reading 100 two-page files through PDFium | 0.2 s |
+
+Not measured: reading large real documents, and how smoothly the app runs while it does so.
+
 ## Phase 6: the Desk
 
 Run on 13 December 2026, 2560 x 1600 at 240 Hz, with 200 page cards from a 756-page document, all on screen and dragged together for five seconds, three times.

@@ -89,6 +89,8 @@ internal static unsafe partial class Native
     [LibraryImport(Dll)] public static partial nint FPDFBookmark_GetDest(nint document, nint bookmark);
     [LibraryImport(Dll)] public static partial nint FPDFBookmark_GetAction(nint bookmark);
 
+    [LibraryImport(Dll, StringMarshalling = StringMarshalling.Utf8)] public static partial uint FPDF_GetMetaText(nint document, string tag, void* buffer, uint length);
+
     // Filled-in form fields are drawn by a separate pass that needs a form environment.
     [LibraryImport(Dll)] public static partial nint FPDFDOC_InitFormFillEnvironment(nint document, void* formInfo);
     [LibraryImport(Dll)] public static partial void FPDFDOC_ExitFormFillEnvironment(nint form);

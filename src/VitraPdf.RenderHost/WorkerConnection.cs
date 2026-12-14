@@ -34,7 +34,8 @@ public sealed class WorkerConnection : IDisposable
     }
 
     /// <param name="program">A program that calls <see cref="Worker.Run"/> when given the argument and a name.</param>
-    public static WorkerConnection StartProcess(string program, string argument)
+    /// <param name="quiet">For work nobody is waiting on: it gives way to everything else.</param>
+    public static WorkerConnection StartProcess(string program, string argument, bool quiet = false)
     {
         var (name, map) = CreateMap();
         var start = new ProcessStartInfo(program)
@@ -47,6 +48,11 @@ public sealed class WorkerConnection : IDisposable
         start.ArgumentList.Add(argument);
         start.ArgumentList.Add(name);
         var process = Process.Start(start)!;
+        if (quiet)
+        {
+            try { process.PriorityClass = ProcessPriorityClass.BelowNormal; }
+            catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        }
 
         return new WorkerConnection(map, process.StandardInput.BaseStream, process.StandardOutput.BaseStream,
             kill: () =>
@@ -132,6 +138,23 @@ public sealed class WorkerConnection : IDisposable
         var boxes = new NormRect[count];
         for (int i = 0; i < count; i++) (chars[i], boxes[i]) = (_reader.ReadInt32(), _reader.ReadRect());
         return new PageText(chars, boxes);
+    }
+
+    public DocumentNames Details(DocumentRef document)
+    {
+        Begin(Command.Details, document);
+        _writer.Flush();
+        return new DocumentNames(_reader.ReadString(), _reader.ReadString(), _reader.ReadString(), _reader.ReadString(), _reader.ReadString());
+    }
+
+    /// <summary>The words of a run of pages, one string each.</summary>
+    public string[] Words(DocumentRef document, int firstPage, int pages)
+    {
+        Begin(Command.Words, document);
+        _writer.Write(firstPage);
+        _writer.Write(pages);
+        _writer.Flush();
+        return _reader.ReadList(_reader.ReadString);
     }
 
     public IReadOnlyList<SearchHit> Search(DocumentRef document, string query, bool matchCase, bool wholeWord, int firstPage, int pages, int limit)
