@@ -412,7 +412,7 @@ public sealed partial class ReaderView
         try
         {
             KeepOriginal();
-            result = await _session.SaveAsync(target, backup: Program.Settings.KeepBackup, cancel.Token);
+            result = await _session.SaveAsync(target, Program.Settings.KeepBackup, verbatim: _rights.HasFlag(DocumentRights.Signed), cancel.Token);
         }
         catch (OperationCanceledException)
         {

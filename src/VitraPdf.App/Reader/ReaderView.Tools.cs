@@ -15,7 +15,7 @@ namespace VitraPdf.App.Reader;
 /// <summary>The annotation bar, and what the pointer does with each of its tools.</summary>
 public sealed partial class ReaderView
 {
-    private enum Tool { None, Select, Highlight, Underline, StrikeOut, Note, Pen, Rectangle, Ellipse, Line, Arrow, Text, Stamp }
+    private enum Tool { None, Select, Highlight, Underline, StrikeOut, Note, Pen, Rectangle, Ellipse, Line, Arrow, Text, Stamp, Signature, SignArea }
 
     private static readonly (string Name, int Colour)[] Palette =
     [
@@ -116,6 +116,7 @@ public sealed partial class ReaderView
         foreach (var button in ToolButtons.Children.OfType<ToggleButton>())
             button.IsChecked = (string?)button.Tag == tool.ToString();
         StampButton.Opacity = tool == Tool.Stamp ? 1 : 0.8;
+        if (tool != Tool.SignArea) _signChoice = null;
         CancelDrawing();
         if (tool != Tool.Select && _picked is not null) _picked = null;
         if (tool is not (Tool.None or Tool.Highlight or Tool.Underline or Tool.StrikeOut)) ClearSelection();
@@ -124,7 +125,7 @@ public sealed partial class ReaderView
 
     private void PickColour(int colour)
     {
-        if (_picked is { } picked && picked.Kind != MarkKind.Other)
+        if (_picked is { } picked && picked.Kind is not (MarkKind.Other or MarkKind.Signature))
         {
             _ = ReviseMarksAsync(state => state.Put(picked with { Colour = colour, Redraw = true }));
             return;
@@ -263,7 +264,7 @@ public sealed partial class ReaderView
             _draggedMark = _picked;
             if (_draggedMark is not { CanMove: true }) return true;
         }
-        else if (_tool is Tool.Note or Tool.Stamp)
+        else if (_tool is Tool.Note or Tool.Stamp or Tool.Signature)
         {
             Place(hit.Element, hit.X, hit.Y);
             return true;
@@ -341,6 +342,9 @@ public sealed partial class ReaderView
         var seen = mark.Area.Turned(_drawingOn!.Turn);
         var (u, v) = Core.Turn.ToView(x, y, _drawingOn.Turn);
         var sized = seen with { Right = Math.Max(u, seen.Left + 0.01f), Bottom = Math.Max(v, seen.Top + 0.01f) };
+        // A signature keeps its proportions.
+        if (mark.Kind == MarkKind.Signature && seen.Right > seen.Left)
+            sized = sized with { Bottom = seen.Top + (sized.Right - seen.Left) * (seen.Bottom - seen.Top) / (seen.Right - seen.Left) };
         return mark.Fitted(sized.Turned(4 - _drawingOn.Turn));
     }
 
@@ -417,6 +421,12 @@ public sealed partial class ReaderView
             DropUnfinished(element.Page); // a click, not a shape
             return true;
         }
+        if (_tool == Tool.SignArea)
+        {
+            DropUnfinished(element.Page);
+            SignAreaDrawn(page, area);
+            return true;
+        }
         var kind = _tool switch { Tool.Ellipse => MarkKind.Ellipse, Tool.Line => MarkKind.Line, Tool.Arrow => MarkKind.Arrow, _ => MarkKind.Rectangle };
         Add(element, Core.Mark.Added(_slots[page].Ref, kind, area) with
         {
@@ -457,6 +467,11 @@ public sealed partial class ReaderView
     /// <summary>A note or stamp, placed with one click.</summary>
     private async void Place(PageElement element, float x, float y)
     {
+        if (_tool == Tool.Signature)
+        {
+            PlaceSignature(element, x, y);
+            return;
+        }
         var slot = _slots[element.Page];
         Mark mark;
         if (_tool == Tool.Note)
@@ -550,7 +565,7 @@ public sealed partial class ReaderView
     {
         if (_tool != Tool.Select || _picked is not { } mark) return false;
         if (key == VirtualKey.Delete) RemoveMark(mark);
-        else if (key == VirtualKey.Enter) EditWords(mark);
+        else if (key == VirtualKey.Enter && mark.Kind != MarkKind.Signature) EditWords(mark);
         else if (mark.CanMove && key is VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down)
         {
             int page = -1;
@@ -625,6 +640,6 @@ public sealed partial class ReaderView
     private void TappedAt(Point point)
     {
         if (_tool == Tool.None) ClickedAt(point);
-        else if (_tool is Tool.Note or Tool.Stamp && Under(point) is { Inside: true } hit) Place(hit.Element, hit.X, hit.Y);
+        else if (_tool is Tool.Note or Tool.Stamp or Tool.Signature && Under(point) is { Inside: true } hit) Place(hit.Element, hit.X, hit.Y);
     }
 }

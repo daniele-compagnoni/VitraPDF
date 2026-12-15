@@ -90,6 +90,15 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Annotations from other programs are listed and can be deleted; notes, shapes, ink and text can also be moved. Their look is redrawn only if changed.
 - Form fields are filled on the page. Flattening draws annotations and values into the pages and always makes a new copy.
 
+**Signatures**
+
+- A certificate signature is added by incremental update, in two halves. A worker (`--sign-worker`) reads the file with qpdf and appends the new objects with room for the signature. The app then fills that room in with `SignedCms`, so private keys and `.pfx` passwords never reach a process that parses the file.
+- In an encrypted file the appended strings and streams are encrypted with the file's own key, which qpdf does not hand out; `PdfEncryption` derives it from the password (revisions 2 to 6).
+- Signing always writes a new file, which is checked before it is put in place.
+- Checking: the worker lists the signature dictionaries, and `Verifier` checks them against the file's bytes in the app. The part a byte range leaves out must be exactly that signature.
+- Save As of a signed document with nothing changed copies its bytes, since rewriting would break its signatures.
+- A visual signature is an ordinary stamp annotation holding a picture with a transparency mask. It is edited, previewed and flattened like any annotation and proves nothing by itself.
+
 Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days.
 
 Merge and split start from an empty document and insert the inputs into it, using the same code as page editing. Restrictions of an encrypted input are put on the result.
@@ -121,7 +130,7 @@ Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equiva
 | renames | the last renaming, so it can be undone (built) |
 | desks | Each desk's name, view, cards and zones as JSON |
 | recipes | Saved merge, split and transform settings. Never passwords |
-| signatures | saved signature appearances, encrypted with Windows DPAPI |
+| signatures | saved signature appearances, encrypted with Windows DPAPI (built) |
 
 A document is known by its path. A renamed or moved file is recognised by a fingerprint of its content (length and both ends), so it keeps its place and bookmarks. Clearing the history keeps bookmarks. Private keys stay in the Windows certificate store and `.pfx` passwords are never saved.
 

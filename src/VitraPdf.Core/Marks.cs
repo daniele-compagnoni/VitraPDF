@@ -13,6 +13,8 @@ public enum MarkKind : byte
     Arrow,
     Text,
     Stamp,
+    /// <summary>A signature as a picture: drawn, typed or imported. It proves nothing by itself.</summary>
+    Signature,
     /// <summary>A kind made elsewhere: it can be commented on and removed, not redrawn.</summary>
     Other,
 }
@@ -54,6 +56,9 @@ public sealed record Mark(PageRef Page, MarkKind Kind, NormRect Area)
 
     public float FontSize { get; init; } = 12;
 
+    /// <summary>What a signature looks like, until it is in a file. One read from a file keeps its drawing there.</summary>
+    public SignaturePicture? Picture { get; init; }
+
     /// <summary>The words of a text box or stamp, else the comment.</summary>
     public string Text { get; init; } = "";
 
@@ -76,7 +81,7 @@ public sealed record Mark(PageRef Page, MarkKind Kind, NormRect Area)
     public bool CanMove => !IsMarkup && Kind != MarkKind.Other;
 
     public bool CanResize => Kind is MarkKind.Ink or MarkKind.Rectangle or MarkKind.Ellipse or MarkKind.Line or MarkKind.Arrow
-        or MarkKind.Text or MarkKind.Stamp;
+        or MarkKind.Text or MarkKind.Stamp or MarkKind.Signature;
 
     public static NormRect Around(IEnumerable<PagePoint> points)
     {

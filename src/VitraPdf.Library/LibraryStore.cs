@@ -71,6 +71,7 @@ public sealed partial class LibraryStore : IDisposable
                 CREATE TABLE IF NOT EXISTS desks (
                     id INTEGER PRIMARY KEY, name TEXT NOT NULL, state TEXT NOT NULL,
                     pan_x REAL NOT NULL, pan_y REAL NOT NULL, zoom REAL NOT NULL, used TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS signatures (id INTEGER PRIMARY KEY, data BLOB NOT NULL);
                 CREATE TABLE IF NOT EXISTS recipes (
                     id INTEGER PRIMARY KEY, kind INTEGER NOT NULL, name TEXT NOT NULL COLLATE NOCASE, settings TEXT NOT NULL,
                     UNIQUE (kind, name));
@@ -312,6 +313,22 @@ public sealed partial class LibraryStore : IDisposable
         command.CommandText = sql;
         for (int i = 0; i < values.Length; i++) command.Parameters.AddWithValue($"${(char)('a' + i)}", values[i] ?? DBNull.Value);
         return command;
+    }
+
+    /// <summary>Saved signature pictures, as the app protected them.</summary>
+    public IReadOnlyList<(long Id, byte[] Data)> Signatures()
+    {
+        lock (_gate) return Query("SELECT id, data FROM signatures ORDER BY id", r => (r.GetInt64(0), (byte[])r.GetValue(1)));
+    }
+
+    public void AddSignature(byte[] data)
+    {
+        lock (_gate) Execute("INSERT INTO signatures (data) VALUES ($a)", data);
+    }
+
+    public void DeleteSignature(long id)
+    {
+        lock (_gate) Execute("DELETE FROM signatures WHERE id = $a", id);
     }
 
     private void Execute(string sql, params object?[] values)

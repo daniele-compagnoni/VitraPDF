@@ -30,6 +30,9 @@ public sealed record AppSettings
 
     /// <summary>Written into annotations as their author. Empty adds none.</summary>
     public string AuthorName { get; set; } = "";
+
+    /// <summary>Address of a timestamp server for certificate signatures. Empty asks none.</summary>
+    public string TimestampServer { get; set; } = "";
 }
 
 /// <summary>Settings as a small JSON file. A missing or damaged file gives the defaults.</summary>

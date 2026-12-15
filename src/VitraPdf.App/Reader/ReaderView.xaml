@@ -91,6 +91,11 @@
                     </DropDownButton.Flyout>
                 </DropDownButton>
                 <ToggleButton x:Name="AnnotateButton" x:Uid="AnnotateButton" Click="OnAnnotateButton"><FontIcon Glyph="&#xED63;" FontSize="16" /></ToggleButton>
+                <DropDownButton x:Name="SignButton" x:Uid="SignButton">
+                    <DropDownButton.Flyout>
+                        <Flyout x:Name="SignFlyout" Placement="Bottom" Opening="OnSignFlyoutOpening" />
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <Button x:Uid="PrintButton" Click="OnPrintButton"><FontIcon Glyph="&#xE749;" FontSize="16" /></Button>
                 <ToggleButton x:Name="InspectorButton" x:Uid="InspectorButton" Click="OnInspectorButton"><FontIcon Glyph="&#xE946;" FontSize="16" /></ToggleButton>
                 <Button x:Uid="SearchButton" Click="OnSearchButton"><FontIcon Glyph="&#xE721;" FontSize="16" /></Button>

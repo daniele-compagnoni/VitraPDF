@@ -111,6 +111,7 @@ internal static class Annotations
         };
         // Stamps of other programs are often pictures: they can be moved away, not redrawn as words.
         if (kind == MarkKind.Stamp && !pdf.Has(annotation, "/VPUpright")) kind = MarkKind.Other;
+        if (kind == MarkKind.Stamp && pdf.Has(annotation, "/VPSignature")) kind = MarkKind.Signature;
 
         var rect = Numbers(pdf, annotation, "/Rect");
         var area = rect.Length == 4 ? space.FromUser(rect[0], rect[1], rect[2], rect[3]) : new NormRect(0, 0, 0, 0);
@@ -353,7 +354,7 @@ internal static class Annotations
             MarkKind.Ellipse => "/Circle",
             MarkKind.Line or MarkKind.Arrow => "/Line",
             MarkKind.Text => "/FreeText",
-            MarkKind.Stamp => "/Stamp",
+            MarkKind.Stamp or MarkKind.Signature => "/Stamp",
             _ => throw new QpdfException("This kind of annotation cannot be added."),
         };
         var annotation = pdf.NewDictionary();
@@ -372,6 +373,13 @@ internal static class Annotations
 
     private static void Change(Qpdf pdf, uint annotation, PageSpace space, Mark mark)
     {
+        if (mark.Kind == MarkKind.Signature && mark.Picture is null)
+        {
+            // Its drawing is already in the file, and readers fit that to wherever the box now is.
+            if (mark.Redraw) pdf.Set(annotation, "/Rect", Array(pdf, space.ToUser(mark.Area)));
+            pdf.Set(annotation, "/M", pdf.NewText(Now()));
+            return;
+        }
         if (mark.Redraw && mark.Kind != MarkKind.Other)
         {
             Draw(pdf, annotation, space, mark);
@@ -437,7 +445,8 @@ internal static class Annotations
             pdf.Set(annotation, "/LE", pdf.Parse(mark.Kind == MarkKind.Arrow ? "[/None /OpenArrow]" : "[/None /None]"));
         }
 
-        if (mark.Kind is MarkKind.Text or MarkKind.Stamp) pdf.Set(annotation, "/VPUpright", pdf.NewInt(mark.Upright));
+        if (mark.Kind is MarkKind.Text or MarkKind.Stamp or MarkKind.Signature) pdf.Set(annotation, "/VPUpright", pdf.NewInt(mark.Upright));
+        if (mark.Kind == MarkKind.Signature) pdf.Set(annotation, "/VPSignature", pdf.Parse("true"));
         if (mark.Kind == MarkKind.Note) pdf.Set(annotation, "/VPUpright", pdf.NewInt(mark.Upright));
 
         var normal = pdf.NewDictionary();
@@ -448,6 +457,26 @@ internal static class Annotations
 
     private static string FontResource(string name, string font) =>
         $"/Font << /{name} << /Type /Font /Subtype /Type1 /BaseFont /{font} /Encoding /WinAnsiEncoding >> >>";
+
+    /// <returns>The new image, with its transparency as a mask.</returns>
+    private static uint Image(Qpdf pdf, SignaturePicture picture)
+    {
+        uint Samples(byte[] data, string space)
+        {
+            var stream = pdf.NewFlateStream(data);
+            var about = pdf.StreamDictionary(stream);
+            pdf.Set(about, "/Type", pdf.NewName("/XObject"));
+            pdf.Set(about, "/Subtype", pdf.NewName("/Image"));
+            pdf.Set(about, "/Width", pdf.NewInt(picture.Width));
+            pdf.Set(about, "/Height", pdf.NewInt(picture.Height));
+            pdf.Set(about, "/ColorSpace", pdf.NewName(space));
+            pdf.Set(about, "/BitsPerComponent", pdf.NewInt(8));
+            return pdf.Indirect(stream);
+        }
+        var image = Samples(picture.Colour, "/DeviceRGB");
+        pdf.Set(pdf.StreamDictionary(image), "/SMask", Samples(picture.Alpha, "/DeviceGray"));
+        return image;
+    }
 
     private static uint Form(Qpdf pdf, Appearance appearance)
     {
@@ -468,7 +497,14 @@ internal static class Annotations
         pdf.Set(about, "/Subtype", pdf.NewName("/Form"));
         pdf.Set(about, "/BBox", Array(pdf, appearance.Box));
         pdf.Set(about, "/Matrix", Array(pdf, appearance.Matrix));
-        pdf.Set(about, "/Resources", pdf.Parse(resources.ToString()));
+        var named = pdf.Parse(resources.ToString());
+        if (appearance.Picture is { } picture)
+        {
+            var images = pdf.NewDictionary();
+            pdf.Set(images, "/Im", Image(pdf, picture));
+            pdf.Set(named, "/XObject", images);
+        }
+        pdf.Set(about, "/Resources", named);
         return form;
     }
 

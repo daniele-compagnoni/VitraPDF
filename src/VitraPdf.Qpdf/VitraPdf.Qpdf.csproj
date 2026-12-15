@@ -5,6 +5,10 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="VitraPdf.Signing" />
+    <InternalsVisibleTo Include="VitraPdf.Engine.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VitraPdf.Core\VitraPdf.Core.csproj" />
   </ItemGroup>
   <!-- qpdf is downloaded, not committed: see tools\get-qpdf.ps1. These reach every program that uses this library. -->

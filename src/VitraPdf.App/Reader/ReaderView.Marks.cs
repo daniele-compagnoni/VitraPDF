@@ -268,8 +268,8 @@ public sealed partial class ReaderView
             item.Click += (_, _) => run();
             menu.Items.Add(item);
         }
-        Add(mark.Kind is MarkKind.Text or MarkKind.Stamp ? "EditWords" : "EditComment", () => EditWords(mark));
-        if (mark.Kind != MarkKind.Other)
+        if (mark.Kind != MarkKind.Signature) Add(mark.Kind is MarkKind.Text or MarkKind.Stamp ? "EditWords" : "EditComment", () => EditWords(mark));
+        if (mark.Kind is not (MarkKind.Other or MarkKind.Signature))
         {
             var colours = new MenuFlyoutSubItem { Text = Strings.Get("MarkColour") };
             foreach (var (name, colour) in Palette)

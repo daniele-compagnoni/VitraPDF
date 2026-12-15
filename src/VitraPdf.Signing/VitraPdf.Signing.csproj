@@ -1,8 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VitraPdf.Core\VitraPdf.Core.csproj" />
+    <ProjectReference Include="..\VitraPdf.Qpdf\VitraPdf.Qpdf.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="VitraPdf.Engine.Tests" />
   </ItemGroup>
 </Project>

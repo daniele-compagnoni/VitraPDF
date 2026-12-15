@@ -13,7 +13,7 @@ namespace VitraPdf.Core;
 /// <param name="Font">The standard font used, named /F in the content, or null.</param>
 /// <param name="Alpha">Below 1, or with <paramref name="Multiply"/>, the content expects a graphics state named /G.</param>
 public sealed record Appearance(float[] Rect, float[] Box, float[] Matrix, string Content, string? Font = null,
-    float Alpha = 1, bool Multiply = false)
+    float Alpha = 1, bool Multiply = false, SignaturePicture? Picture = null)
 {
     private static readonly float[] Straight = [1, 0, 0, 1, 0, 0];
 
@@ -38,6 +38,7 @@ public sealed record Appearance(float[] Rect, float[] Box, float[] Matrix, strin
             case MarkKind.Rectangle or MarkKind.Ellipse:
                 return Shape(mark, space, alpha);
             case MarkKind.Note or MarkKind.Text or MarkKind.Stamp:
+            case MarkKind.Signature when mark.Picture is not null:
                 return Upright(mark, space, alpha);
             default:
                 return null;
@@ -179,6 +180,10 @@ public sealed record Appearance(float[] Rect, float[] Box, float[] Matrix, strin
             case MarkKind.Note:
                 NoteIcon(draw, mark.Colour, width, height);
                 break;
+            case MarkKind.Signature:
+                // The picture fills the box; it is named /Im.
+                draw.Op($"q {Number(width)} 0 0 {Number(height)} 0 0 cm /Im Do Q");
+                break;
             case MarkKind.Text:
                 if (WinAnsi.Encode(mark.Text) is null) return null;
                 font = Regular;
@@ -190,7 +195,7 @@ public sealed record Appearance(float[] Rect, float[] Box, float[] Matrix, strin
                 StampFace(draw, mark, width, height);
                 break;
         }
-        return new Appearance(rect, [0, 0, width, height], Turned(turns), draw.ToString(), font, alpha);
+        return new Appearance(rect, [0, 0, width, height], Turned(turns), draw.ToString(), font, alpha, Picture: mark.Picture);
     }
 
     /// <summary>Quarter turns anticlockwise, which undoes a page shown turned clockwise.</summary>

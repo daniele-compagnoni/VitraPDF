@@ -7,6 +7,7 @@ using VitraPdf.Core;
 using VitraPdf.Library;
 using VitraPdf.Qpdf;
 using VitraPdf.RenderHost;
+using VitraPdf.Signing;
 
 namespace VitraPdf.App;
 
@@ -69,6 +70,10 @@ public static partial class Program
 
     private const string EditArgument = "--edit-worker";
     private const string InspectArgument = "--inspect-worker";
+    private const string SignArgument = "--sign-worker";
+
+    /// <summary>Prepares and reads signatures, each time in a process of its own.</summary>
+    internal static ISignatureWork Signatures { get; } = new SignatureWorker(Environment.ProcessPath!, SignArgument);
 
     internal static Task<DocumentDetails?> InspectAsync(SourceFile file, CancellationToken cancel) =>
         EditHost.InspectInWorker(Environment.ProcessPath!, InspectArgument, file, cancel);
@@ -97,6 +102,7 @@ public static partial class Program
         if (args is [WorkerArgument, var map]) return Worker.Run(map);
         if (args is [EditArgument]) return EditHost.Run(Console.OpenStandardInput());
         if (args is [InspectArgument]) return EditHost.Inspect(Console.OpenStandardInput(), Console.OpenStandardOutput());
+        if (args is [SignArgument]) return SignatureWorker.Run(Console.OpenStandardInput(), Console.OpenStandardOutput());
 
         var files = LaunchArguments.PdfFiles(args, Environment.CurrentDirectory);
         var name = $"VitraPDF-{Process.GetCurrentProcess().SessionId}-{(uint)DataFolder.ToUpperInvariant().Aggregate(17, (h, c) => h * 31 + c):x8}";

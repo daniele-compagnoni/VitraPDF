@@ -17,6 +17,7 @@ public sealed partial class SettingsView : UserControl
         HistorySwitch.IsOn = settings.KeepHistory;
         BackupSwitch.IsOn = settings.KeepBackup;
         AuthorBox.Text = settings.AuthorName ?? "";
+        TimestampBox.Text = settings.TimestampServer ?? "";
         VersionText.Text = typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "";
         ShowRegistration();
     }
@@ -45,6 +46,13 @@ public sealed partial class SettingsView : UserControl
     }
 
     private void OnBackupToggled(object sender, RoutedEventArgs e) => Set(Program.Settings with { KeepBackup = BackupSwitch.IsOn });
+
+    private void OnTimestampChanged(object sender, RoutedEventArgs e)
+    {
+        var settings = Program.Settings with { };
+        settings.TimestampServer = TimestampBox.Text.Trim();
+        if (settings != Program.Settings) Set(settings);
+    }
 
     private void OnAuthorChanged(object sender, RoutedEventArgs e)
     {

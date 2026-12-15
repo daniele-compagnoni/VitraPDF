@@ -25,7 +25,6 @@
 ## Risks
 | Risk | Impact | Response |
 |---|---|---|
-| Our signing writer does not handle encrypted files yet | Cannot sign them | Add before Phase 10 ends; refuse them until then |
 | Young signing libraries, if ever needed as a fallback | Bugs or abandonment | SimpleSign damaged an encrypted file in Phase 1; review source before adopting any |
 | Workers read untrusted files with the user's full rights | A PDFium flaw could reach user files | Restrict worker rights in Phase 12 |
 | Desk movement done the obvious way is slow | Stutter | Drive it from the compositor; measure in Phase 6 |
@@ -42,3 +41,8 @@
 - Text boxes and stamps use the standard Helvetica font, so they take Western European characters only. Notes take any text.
 - A form field filled with other characters is left for the reader to draw, which most readers do.
 - Dynamic XFA forms are not supported. In forms that carry both, the XFA part is removed when a value is saved.
+- Checking a signature works offline, so whether its certificate has been revoked is not checked, and neither is who issued a timestamp.
+- "Changed after it was signed" says that something was added later, not what: a second signature and an edit look the same until you open the signed version.
+- A new signature always gets a field of its own. Signing into an empty field the author left for it is not supported.
+- Signatures of the older `adbe.pkcs7.sha1` and `adbe.x509.rsa_sha1` kinds, and document timestamps, are shown as ones VitraPDF cannot check.
+- A visible certificate signature uses Helvetica, so other than Western European characters show as `?` in the box. The signature itself keeps them.

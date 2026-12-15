@@ -127,7 +127,8 @@ public sealed class EditSession : IDisposable
 
     /// <param name="target">The file itself, or another one for Save As, which then becomes the file.</param>
     /// <param name="backup">Keep what was there before as a .bak file beside it.</param>
-    public async Task<SaveResult> SaveAsync(string target, bool backup = false, CancellationToken cancel = default)
+    /// <param name="verbatim">With nothing changed, another file gets the same bytes rather than a rewritten copy, which would break a signature.</param>
+    public async Task<SaveResult> SaveAsync(string target, bool backup = false, bool verbatim = false, CancellationToken cancel = default)
     {
         bool same = string.Equals(target, FilePath, StringComparison.OrdinalIgnoreCase);
         if (same && ChangedOutside) return SaveResult.ChangedOutside;
@@ -140,7 +141,14 @@ public sealed class EditSession : IDisposable
             var saving = History.Current;
             // Saving beside a damaged file is how its repaired form is kept; replacing it is not allowed.
             var job = Job(saving, temporary, allowDamaged: !same);
-            switch (await _run(job, cancel))
+            bool asItIs = verbatim && !same && !History.IsModified;
+            if (asItIs)
+            {
+                if (ChangedOutside) return SaveResult.ChangedOutside;
+                File.Copy(FilePath, temporary);
+                File.SetAttributes(temporary, FileAttributes.Normal);
+            }
+            switch (asItIs ? EditStatus.Ok : await _run(job, cancel))
             {
                 case EditStatus.NeedsPassword: return SaveResult.NeedsPassword;
                 case EditStatus.Damaged: return SaveResult.Damaged;

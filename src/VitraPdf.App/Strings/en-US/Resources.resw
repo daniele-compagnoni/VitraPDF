@@ -763,4 +763,83 @@
   <data name="SettingsAuthor.Header" xml:space="preserve"><value>Your name on annotations</value></data>
   <data name="SettingsAuthor.Description" xml:space="preserve"><value>Written into the files you annotate. Leave it empty to add none.</value></data>
   <data name="AuthorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Your name on annotations</value></data>
+  <data name="SignButton.Content" xml:space="preserve"><value>Sign</value></data>
+  <data name="SignButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sign</value></data>
+  <data name="SignatureNew" xml:space="preserve"><value>New signature…</value></data>
+  <data name="SignatureNewTitle" xml:space="preserve"><value>New signature</value></data>
+  <data name="SignatureUse" xml:space="preserve"><value>Place this signature</value></data>
+  <data name="SignatureDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="SignatureDeleteTitle" xml:space="preserve"><value>Delete this signature?</value></data>
+  <data name="SignatureDeleteText" xml:space="preserve"><value>It is removed from VitraPDF. Documents you already put it on keep it.</value></data>
+  <data name="SignaturePlace" xml:space="preserve"><value>Click on the page where the signature should go.</value></data>
+  <data name="SignatureDraw" xml:space="preserve"><value>Draw</value></data>
+  <data name="SignatureType" xml:space="preserve"><value>Type</value></data>
+  <data name="SignatureImage" xml:space="preserve"><value>Picture</value></data>
+  <data name="SignatureTypeName" xml:space="preserve"><value>Your name</value></data>
+  <data name="SignatureClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="SignatureChooseImage" xml:space="preserve"><value>Choose a picture…</value></data>
+  <data name="SignatureClearWhite" xml:space="preserve"><value>Make the white background see-through</value></data>
+  <data name="SignatureKeep" xml:space="preserve"><value>Save and use</value></data>
+  <data name="SignatureEmpty0" xml:space="preserve"><value>Draw your signature in the box first.</value></data>
+  <data name="SignatureEmpty1" xml:space="preserve"><value>Type your name first.</value></data>
+  <data name="SignatureEmpty2" xml:space="preserve"><value>Choose a picture that can be opened and has something other than white in it.</value></data>
+  <data name="KindSignature" xml:space="preserve"><value>Signature</value></data>
+  <data name="SignCertificate" xml:space="preserve"><value>Sign with a certificate…</value></data>
+  <data name="SignCheck" xml:space="preserve"><value>Check signatures</value></data>
+  <data name="SignTitle" xml:space="preserve"><value>Sign with a certificate</value></data>
+  <data name="SignContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="SignWith" xml:space="preserve"><value>Certificate</value></data>
+  <data name="SignNoCertificates" xml:space="preserve"><value>No certificates found in Windows</value></data>
+  <data name="SignCertificateLine" xml:space="preserve"><value>{0} (issued by {1}, valid to {2})</value></data>
+  <data name="SignPfxChoose" xml:space="preserve"><value>Use a certificate file…</value></data>
+  <data name="SignPfxPassword" xml:space="preserve"><value>Password of the certificate file</value></data>
+  <data name="SignReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="SignLocation" xml:space="preserve"><value>Location (optional)</value></data>
+  <data name="SignVisible" xml:space="preserve"><value>Show the signature on a page</value></data>
+  <data name="SignTimestamp" xml:space="preserve"><value>Add a trusted timestamp. This sends a fingerprint of the signature to {0}; the document is not sent.</value></data>
+  <data name="SignSaveTitle" xml:space="preserve"><value>Save your changes first?</value></data>
+  <data name="SignSaveText" xml:space="preserve"><value>A certificate signature covers the file as it is saved, so your changes have to be saved before signing.</value></data>
+  <data name="SignSaveFirst" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="SignDrawBox" xml:space="preserve"><value>Drag a box on the page where the signature should appear.</value></data>
+  <data name="SignBoxTooSmall" xml:space="preserve"><value>That box is too small to read a signature in. Drag a larger one.</value></data>
+  <data name="SignedName" xml:space="preserve"><value>signed</value></data>
+  <data name="AsSignedName" xml:space="preserve"><value>as signed</value></data>
+  <data name="SignedByLine" xml:space="preserve"><value>Digitally signed by {0}</value></data>
+  <data name="Signing" xml:space="preserve"><value>Signing…</value></data>
+  <data name="SignNewName" xml:space="preserve"><value>Choose a new name for the signed copy. The file that is open stays as it is.</value></data>
+  <data name="SignBadPfx" xml:space="preserve"><value>That certificate file could not be opened. Check the password, and that the file contains a private key.</value></data>
+  <data name="SignNoKey" xml:space="preserve"><value>The document was not signed: no certificate key could be used.</value></data>
+  <data name="SignNeedsPassword" xml:space="preserve"><value>The document was not signed: its password was not accepted.</value></data>
+  <data name="SignDamaged" xml:space="preserve"><value>This file is damaged, so it cannot be signed safely. Use Save as to make a repaired copy, then sign that.</value></data>
+  <data name="SignNotAllowed" xml:space="preserve"><value>The author of this document does not allow signing it without the owner password.</value></data>
+  <data name="SignCertified" xml:space="preserve"><value>This document is certified as final. Adding a signature would invalidate that, so it was not signed.</value></data>
+  <data name="SignUnsupported" xml:space="preserve"><value>This document is encrypted in a way VitraPDF cannot add a signature to.</value></data>
+  <data name="SignFailed" xml:space="preserve"><value>The document could not be signed.</value></data>
+  <data name="SignNoTimestamp" xml:space="preserve"><value>The timestamp server did not give a usable answer, so nothing was signed. Try again, or sign without a timestamp.</value></data>
+  <data name="SignCannotReplace" xml:space="preserve"><value>The signed copy could not be written there. Try another folder or name.</value></data>
+  <data name="SectionSignatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="SignatureChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="SignatureCheckFailed" xml:space="preserve"><value>The signatures could not be checked.</value></data>
+  <data name="SignatureNone" xml:space="preserve"><value>This file has no certificate signatures.</value></data>
+  <data name="SignatureUnsaved" xml:space="preserve"><value>You have unsaved changes. This is about the file as last saved; saving your changes will invalidate its signatures.</value></data>
+  <data name="SignatureStateIntact" xml:space="preserve"><value>Not changed since it was signed</value></data>
+  <data name="SignatureStateIntactText" xml:space="preserve"><value>The signature is valid and covers the whole file.</value></data>
+  <data name="SignatureStateAddedTo" xml:space="preserve"><value>Changed after it was signed</value></data>
+  <data name="SignatureStateAddedToText" xml:space="preserve"><value>The signature is valid for an earlier version. Something was added later, which may be another signature or an edit.</value></data>
+  <data name="SignatureStateBroken" xml:space="preserve"><value>Signature not valid</value></data>
+  <data name="SignatureStateBrokenText" xml:space="preserve"><value>What was signed has been altered, or the signature is damaged.</value></data>
+  <data name="SignatureStateUnsupported" xml:space="preserve"><value>Cannot be checked</value></data>
+  <data name="SignatureStateUnsupportedText" xml:space="preserve"><value>VitraPDF does not know this kind of signature. That does not mean it is wrong.</value></data>
+  <data name="SignatureSigner" xml:space="preserve"><value>Signed by</value></data>
+  <data name="SignatureIssuer" xml:space="preserve"><value>Certificate issued by</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>Windows trusts this certificate. Whether it has been revoked since is not checked.</value></data>
+  <data name="SignatureNotTrusted" xml:space="preserve"><value>Windows does not trust this certificate, so the name on it has not been confirmed by anyone.</value></data>
+  <data name="SignatureTimeStamped" xml:space="preserve"><value>Signed on (trusted timestamp)</value></data>
+  <data name="SignatureTimeClaimed" xml:space="preserve"><value>Signed on (by the clock of the signer)</value></data>
+  <data name="SignatureOpenSigned" xml:space="preserve"><value>Save the version that was signed…</value></data>
+  <data name="SettingsSignatures.Text" xml:space="preserve"><value>Signatures</value></data>
+  <data name="SettingsTimestamp.Header" xml:space="preserve"><value>Timestamp server</value></data>
+  <data name="SettingsTimestamp.Description" xml:space="preserve"><value>Optional. A server that confirms when you signed, used only when you sign with a certificate. Leave empty to stay offline.</value></data>
+  <data name="TimestampBox.PlaceholderText" xml:space="preserve"><value>https://</value></data>
+  <data name="TimestampBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Timestamp server</value></data>
 </root>

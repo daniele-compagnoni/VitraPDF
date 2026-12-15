@@ -107,6 +107,16 @@ internal sealed unsafe partial class Qpdf : IDisposable
     public string Name(uint o) => IsName(o) ? Text(qpdf_oh_get_name(_q, o)) : "";
     public string Utf8(uint o) => IsString(o) ? Text(qpdf_oh_get_utf8_value(_q, o)) : "";
     public string Unparse(uint o) => Text(qpdf_oh_unparse_resolved(_q, o));
+    /// <summary>A string's bytes as they are, with no decoding of text.</summary>
+    public byte[] Bytes(uint o)
+    {
+        if (!IsString(o)) return [];
+        nuint length = 0;
+        var pointer = qpdf_oh_get_binary_string_value(_q, o, &length);
+        Check();
+        return new ReadOnlySpan<byte>((void*)pointer, checked((int)length)).ToArray();
+    }
+    public int Generation(uint o) => Checked(qpdf_oh_get_generation(_q, o));
     /// <summary>The object's number, or 0 for one written inline.</summary>
     public int Id(uint o) => Checked(qpdf_oh_get_object_id(_q, o));
     public uint NewInt(long value) => qpdf_oh_new_integer(_q, value);
@@ -142,6 +152,16 @@ internal sealed unsafe partial class Qpdf : IDisposable
         var stream = Checked(qpdf_oh_new_stream(_q));
         fixed (byte* bytes = data)
             qpdf_oh_replace_stream_data(_q, stream, bytes, (nuint)data.Length, qpdf_oh_new_null(_q), qpdf_oh_new_null(_q));
+        Check();
+        return stream;
+    }
+
+    /// <summary>A stream of data that is already deflated.</summary>
+    public uint NewFlateStream(byte[] deflated)
+    {
+        var stream = Checked(qpdf_oh_new_stream(_q));
+        fixed (byte* bytes = deflated)
+            qpdf_oh_replace_stream_data(_q, stream, bytes, (nuint)deflated.Length, NewName("/FlateDecode"), qpdf_oh_new_null(_q));
         Check();
         return stream;
     }
@@ -267,6 +287,7 @@ internal sealed unsafe partial class Qpdf : IDisposable
     [LibraryImport(Dll)] private static partial long qpdf_oh_get_int_value(nint q, uint o);
     [LibraryImport(Dll)] private static partial nint qpdf_oh_get_name(nint q, uint o);
     [LibraryImport(Dll)] private static partial nint qpdf_oh_get_utf8_value(nint q, uint o);
+    [LibraryImport(Dll)] private static partial nint qpdf_oh_get_binary_string_value(nint q, uint o, nuint* length);
     [LibraryImport(Dll)] private static partial nint qpdf_oh_unparse_resolved(nint q, uint o);
     [LibraryImport(Dll)] private static partial int qpdf_oh_get_object_id(nint q, uint o);
     [LibraryImport(Dll)] private static partial uint qpdf_oh_new_null(nint q);

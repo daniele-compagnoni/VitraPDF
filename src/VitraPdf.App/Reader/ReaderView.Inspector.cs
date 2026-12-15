@@ -14,7 +14,7 @@ namespace VitraPdf.App.Reader;
 /// <summary>The panel on the right: what the document is, what it says about itself, and its protection.</summary>
 public sealed partial class ReaderView
 {
-    private enum Section { Information, Properties, Xml, Attachments, Labels, Security }
+    private enum Section { Information, Properties, Xml, Attachments, Labels, Security, Signatures }
 
     private DocumentDetails? _original; // what the file said before any edit
     private bool _fillingInspector;
@@ -85,6 +85,7 @@ public sealed partial class ReaderView
             case Section.Attachments: ShowAttachments(); break;
             case Section.Labels: ShowLabels(); break;
             case Section.Security: ShowSecurity(); break;
+            case Section.Signatures: await ShowSignaturesAsync(session, fill); break;
         }
         _fillingInspector = false;
     }
