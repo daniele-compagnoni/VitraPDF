@@ -431,7 +431,7 @@ public sealed partial class ReaderView
         {
             var bytes = await File.ReadAllBytesAsync(session.FilePath);
             if (length <= 0 || length > bytes.Length) throw new IOException();
-            await File.WriteAllBytesAsync(target, bytes[..(int)length]);
+            await Task.Run(() => SafeFile.Write(target, bytes.AsMemory(0, (int)length)));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

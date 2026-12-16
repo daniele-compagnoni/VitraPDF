@@ -285,6 +285,27 @@ public sealed partial class LibraryStore : IDisposable
         lock (_gate) return Query("SELECT state FROM desks", r => r.GetString(0));
     }
 
+    /// <summary>Removes results that no desk shows any more, once they are two weeks old.</summary>
+    /// <remarks>
+    /// These are files nobody has saved anywhere else, so anything short of knowing what the desks
+    /// show means nothing is removed: a desk that cannot be read, or a database that was replaced.
+    /// </remarks>
+    public void ClearOldResults(string folder)
+    {
+        if (!Directory.Exists(folder)) return;
+        if (Directory.EnumerateFiles(Path.GetDirectoryName(_database.DataSource)!, "library.db.damaged-*").Any()) return;
+
+        var shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var json in DeskStates())
+        {
+            if (json.Length == 0) continue; // a desk nothing was ever put on
+            if (!DeskState.TryFromJson(json, out var state)) return;
+            shown.UnionWith(state.Cards.SelectMany(card => card.Items).Select(item => item.Path));
+        }
+        foreach (var file in Directory.EnumerateFiles(folder))
+            if (!shown.Contains(file) && File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-14)) File.Delete(file);
+    }
+
     public IReadOnlyList<SavedRecipe> Recipes(ZoneKind kind)
     {
         lock (_gate)

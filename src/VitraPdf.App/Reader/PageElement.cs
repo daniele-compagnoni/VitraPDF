@@ -1,6 +1,7 @@
 using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -35,6 +36,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
     private InputSystemCursorShape _cursor = InputSystemCursorShape.Arrow;
     private int _width, _height, _arrived;
     private bool _previewRequested;
+    private readonly string _name;
 
     /// <param name="page">The position in the document as shown.</param>
     /// <param name="source">The page of <paramref name="document"/> that is drawn there.</param>
@@ -49,7 +51,7 @@ internal sealed partial class PageElement : Canvas, IDisposable
         UseLayoutRounding = false; // tiles must meet exactly
         SetLeft(this, box.X);
         SetTop(this, box.Y);
-        AutomationProperties.SetName(this, name);
+        _name = name;
         Children.Add(_preview);
         Children.Add(_old);
         Children.Add(_sharp);
@@ -63,6 +65,32 @@ internal sealed partial class PageElement : Canvas, IDisposable
         PageColours.Night => Color.FromArgb(255, 30, 30, 30),
         _ => Colors.White, // paper stays white in every theme
     };
+
+    /// <summary>The words on the page, or null while they have not been read yet.</summary>
+    public Func<string?> Words { get; set; } = () => null;
+
+    // A Canvas has no peer of its own, and without one a screen reader does not know the page is there.
+    protected override AutomationPeer OnCreateAutomationPeer() => new PagePeer(this);
+
+    private sealed partial class PagePeer(PageElement page) : FrameworkElementAutomationPeer(page)
+    {
+        private const int MostRead = 20_000;
+
+        protected override string GetClassNameCore() => "PdfPage";
+
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+
+        protected override bool IsContentElementCore() => true;
+
+        protected override bool IsControlElementCore() => true;
+
+        protected override string GetNameCore() => page.Words() switch
+        {
+            null => page._name,
+            var words when string.IsNullOrWhiteSpace(words) => string.Format(Strings.Get("PageNoText"), page._name),
+            var words => $"{page._name}. {(words.Length > MostRead ? words[..MostRead] : words)}",
+        };
+    }
 
     public int Page { get; }
 

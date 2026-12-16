@@ -101,7 +101,7 @@ public sealed partial class ReaderView
         {
             if (file.Source is not null)
             {
-                File.Copy(file.Source, target, overwrite: true);
+                SafeFile.Copy(file.Source, target);
                 saved = true;
             }
             else saved = await Program.SaveAttachmentAsync(_session.Original, file.Name, target);

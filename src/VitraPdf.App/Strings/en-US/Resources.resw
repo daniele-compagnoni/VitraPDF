@@ -920,6 +920,7 @@
   <data name="TextFileType" xml:space="preserve"><value>Text</value></data>
   <data name="TextDone" xml:space="preserve"><value>The text was saved.</value></data>
   <data name="TextNone" xml:space="preserve"><value>This document has no text to export. Scanned pages are pictures.</value></data>
+  <data name="PageNoText" xml:space="preserve"><value>{0}. No readable text on this page.</value></data>
   <data name="NotifyCopyReady" xml:space="preserve"><value>Your copy is ready.</value></data>
   <data name="NotifyImagesReady" xml:space="preserve"><value>Your images are ready.</value></data>
   <data name="NotifyDeskDone" xml:space="preserve"><value>Your documents on the Desk are ready.</value></data>

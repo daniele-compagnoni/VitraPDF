@@ -291,6 +291,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         var (document, source) = Drawn(page);
         var element = new PageElement(document, page, source, SourceSize(_slots[page]), BoxOf(page),
             string.Format(Strings.Get("PageName"), page + 1), TurnOf(page), _colours);
+        element.Words = () => page < _slots.Count && _texts.TryGet(KeyOf(page), out var text) ? text.Substring(0, text.Count - 1) : null;
         element.Sharpened += OnSharpened;
         return element;
     }

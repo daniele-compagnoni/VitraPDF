@@ -2,6 +2,39 @@
 
 Speed targets are in the [product specification](01-product-spec.md). Results are recorded per phase.
 
+## Phase 12: hardening
+
+Run on 16 December 2026 against the native build and its sandboxed workers, without a window (`tools/fuzz`), on the same computer as Phase 3.
+
+| Measure | Target | Result |
+|---|---|---|
+| First results of a search in a 1,000-page file, common word | under 1 s | 18 ms |
+| The same, for a word that is only on page 1,000 | under 1 s | 0.55 to 0.63 s |
+| Merge 20 files, 1,000 pages in total (plain text pages) | under 3 s | 0.12 s median, 1.9 s for the first run |
+| Starting a sandboxed worker and drawing a first page | | 29 ms median, 1 s for the first run |
+
+With a window, on the native build, same day:
+
+| Measure | Target | Result |
+|---|---|---|
+| Cold start to first sharp page, 5 pages, 5 runs | under 1 s | 0.34 to 0.38 s |
+| Opening a file while the app is running, launch to sharp page, 7 runs | under 200 ms | 95 ms median |
+| Scrolling, 1,000 pages | | no blank or blurry frames at 3,000 or 12,000 px/s; jump to a new page 34 ms |
+| Scrolling, scanned at 300 dpi (583 MB) | | no blank frames at 3,000 px/s, 1.2% at 12,000 px/s; jump to a new page 142 ms |
+| Scrolling, the dense vector file of Phase 3 | | clean at 3,000 px/s, 49% blank at 12,000 px/s; jump to a new page 242 ms, as before |
+| Jump to a cached page | under 16 ms | 15 to 19 ms, at the limit of the timer |
+| Memory with one typical document | under 250 MB | app 158 MB after opening, 235 MB after fast scrolling, plus about 22 MB of workers |
+| Dragging 200 cards on the Desk (240 Hz display) | | 237 frames per second, as in Phase 6 |
+
+A dense file made harder than the Phase 3 one takes 2.6 s to jump to a new page. The Phase 11 build measures the same on it, run back to back: the sandbox costs nothing that shows.
+
+Robustness, same build and tool:
+
+| Files | Result |
+|---|---|
+| 1,132 PDFs from the pdf.js test suite | No failure reached the app. 3 broke or hung PDFium and were contained. 969 were saved in place and look the same afterwards; the rest were refused and left untouched |
+| 6,000 randomly damaged versions of them, after the fixes of this phase | No failure reached the app, and no file was saved looking different. The run before the fixes found 5 that were |
+
 ## Phase 8: the library
 
 Run on 14 December 2026 with a release build of the libraries, not the app, on made-up text: 1,000 documents of 20 pages with 400 words each.

@@ -347,7 +347,7 @@ public sealed partial class ReaderView
                 Tell(InfoBarSeverity.Warning, "FlattenFailed");
                 return;
             }
-            File.Copy(made, target, overwrite: true);
+            SafeFile.Copy(made, target);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

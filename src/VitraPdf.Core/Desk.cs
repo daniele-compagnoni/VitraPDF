@@ -144,21 +144,25 @@ public sealed partial record DeskState(IReadOnlyList<DeskCard> Cards)
     public string ToJson() => JsonSerializer.Serialize(this, DeskJson.Default.DeskState);
 
     /// <summary>An empty desk when the text cannot be understood.</summary>
-    public static DeskState FromJson(string json)
+    public static DeskState FromJson(string json) => TryFromJson(json, out var state) ? state : Empty;
+
+    public static bool TryFromJson(string json, out DeskState desk)
     {
+        desk = Empty;
         try
         {
             var state = JsonSerializer.Deserialize(json, DeskJson.Default.DeskState);
-            if (state?.Cards is null) return Empty;
-            return state with
+            if (state?.Cards is null) return false;
+            desk = state with
             {
                 Cards = state.Cards.Where(c => c?.Items is { Count: > 0 }).ToArray(),
                 Zones = state.Zones?.Where(z => z is not null && Enum.IsDefined(z.Kind)).DistinctBy(z => z.Kind).ToArray() ?? [],
             };
+            return true;
         }
         catch (JsonException)
         {
-            return Empty;
+            return false;
         }
     }
 }

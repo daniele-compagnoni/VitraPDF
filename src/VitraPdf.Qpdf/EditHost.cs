@@ -25,17 +25,18 @@ public static class EditHost
     }
 
     /// <summary>The worker side of reading a document's details, which go out as JSON.</summary>
-    public static int Inspect(Stream input, Stream output)
+    public static int Inspect(Stream input, Stream output, Action? restrict = null)
     {
         var request = JsonSerializer.Deserialize(input, EditJson.Default.InspectRequest);
         if (request is null) return (int)EditStatus.Failed;
+        if (request.Output is null) restrict?.Invoke(); // only saving an attachment has anything to write
         try
         {
             using var pdf = Qpdf.Open(request.Path, request.Password);
             if (request is { Attachment: { } name, Output: { } target })
             {
                 if (Structure.AttachmentData(pdf, name) is not { } data) return (int)EditStatus.Failed;
-                File.WriteAllBytes(target, data);
+                SafeFile.Write(target, data);
                 return (int)EditStatus.Ok;
             }
             if (request.Marks) JsonSerializer.Serialize(output, Annotations.Read(pdf), EditJson.Default.PageMarks);

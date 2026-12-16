@@ -35,6 +35,7 @@ public static unsafe partial class Worker
         var writer = new BinaryWriter(output);
         var documents = new Dictionary<int, PdfDocument>();
         PrintSession? print = null;
+        bool first = true;
         try
         {
             while (true)
@@ -42,6 +43,11 @@ public static unsafe partial class Worker
                 Command command;
                 try { command = (Command)reader.ReadByte(); }
                 catch (EndOfStreamException) { return; } // the app is gone
+
+                // A worker asked to print keeps its rights, which the spooler needs, and does nothing else.
+                // Any other gives them up before it has read a byte of a document.
+                if (first && ownProcess && command != Command.PrintStart) Sandbox.Enter();
+                first = false;
 
                 switch (command)
                 {

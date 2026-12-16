@@ -101,6 +101,43 @@ public sealed class EditSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Damage_that_only_shows_while_writing_stops_the_original_being_replaced()
+    {
+        // Nothing reads the font until the file is written out, so that is when its damage is found.
+        TestPdf.WriteText(In("a.pdf"));
+        var text = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(In("a.pdf")));
+        var damaged = text.Replace("/Type /Font", "/Type /Fo)>");
+        Assert.NotEqual(text, damaged);
+        var bytes = System.Text.Encoding.Latin1.GetBytes(damaged);
+        File.WriteAllBytes(In("a.pdf"), bytes);
+
+        using var session = new EditSession(In("a.pdf"), null, 2, In("work"), Run);
+        Assert.Equal(SaveResult.Damaged, await session.SaveAsync(In("a.pdf"), cancel: TestContext.Current.CancellationToken));
+        Assert.Equal(bytes, File.ReadAllBytes(In("a.pdf")));
+        Assert.Empty(Directory.GetFiles(_folder, "*.vitrapdf-tmp"));
+    }
+
+    [Fact]
+    public async Task A_file_with_more_pages_than_were_shown_is_not_saved_over()
+    {
+        TestPdf.Write(In("a.pdf"), (100, 100), (200, 100), (300, 100));
+        using var session = new EditSession(In("a.pdf"), null, 2, In("work"), Run); // the viewer found two
+
+        Assert.Equal(SaveResult.Damaged, await session.SaveAsync(In("a.pdf"), cancel: TestContext.Current.CancellationToken));
+        Assert.Equal([100, 200, 300], Widths(In("a.pdf")));
+    }
+
+    [Fact]
+    public async Task A_file_with_fewer_pages_than_were_shown_is_not_saved_over()
+    {
+        TestPdf.Write(In("a.pdf"), (100, 100), (200, 100));
+        using var session = new EditSession(In("a.pdf"), null, 3, In("work"), Run);
+
+        Assert.Equal(SaveResult.Damaged, await session.SaveAsync(In("a.pdf"), cancel: TestContext.Current.CancellationToken));
+        Assert.Equal([100, 200], Widths(In("a.pdf")));
+    }
+
+    [Fact]
     public async Task A_locked_document_is_saved_still_locked()
     {
         File.Copy(Path.Combine(AppContext.BaseDirectory, "fixtures", "password.pdf"), In("locked.pdf"));

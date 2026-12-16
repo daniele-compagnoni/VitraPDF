@@ -26,7 +26,7 @@
 | Risk | Impact | Response |
 |---|---|---|
 | Young signing libraries, if ever needed as a fallback | Bugs or abandonment | SimpleSign damaged an encrypted file in Phase 1; review source before adopting any |
-| Workers read untrusted files with the user's full rights | A PDFium flaw could reach user files | Restrict worker rights in Phase 12 |
+| Workers that parse untrusted files | A PDFium flaw could reach user files | Render workers run at low integrity since Phase 12. They can still read files and use the network; an AppContainer would close that, at a much higher cost. Workers that write files (save, merge, sign) and the print worker are not restricted |
 | Desk movement done the obvious way is slow | Stutter | Drive it from the compositor; measure in Phase 6 |
 | A later feature breaks under NativeAOT | Rework, or fall back to ReadyToRun | Publish with NativeAOT from Phase 2 on |
 | Explorer context menu needs packaged COM code | Extra complexity | Isolated project, late phase, app works without it |
@@ -51,3 +51,5 @@
 - Reducing the size does not work out how large each picture is drawn: it assumes a picture could fill its page. A small logo saved at a huge resolution shrinks less than it could.
 - The right-click entries, receiving from Share, taskbar recents and notifications need the MSIX package. The plain build has none of them.
 - The MSIX is not code-signed yet, so it installs only with Developer Mode (`tools\package.ps1 -Install`). Signing belongs to Phase 13.
+- A file is called damaged, and not saved over, on qpdf's word or a page count that differs. Damage that both engines read without complaint, and read differently, is not noticed.
+- A screen reader hears a page as its plain text, in the order the file stores it. The structure of tagged PDFs (headings, tables, picture descriptions) is not passed on.

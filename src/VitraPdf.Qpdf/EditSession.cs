@@ -30,6 +30,7 @@ public sealed class EditSession : IDisposable
     private readonly JobRunner _run;
     private readonly List<SourceFile> _inserted = [];
     private (long Length, DateTime Written) _stamp;
+    private readonly int _pageCount;
 
     /// <param name="workRoot">Where private copies go; a folder of its own is made inside.</param>
     public EditSession(string path, string? password, int pageCount, string workRoot, JobRunner run)
@@ -38,6 +39,7 @@ public sealed class EditSession : IDisposable
         Original = new SourceFile(path, password);
         FilePassword = password;
         History = new EditHistory(EditState.Unchanged(pageCount));
+        _pageCount = pageCount;
         _work = Path.Combine(workRoot, Guid.NewGuid().ToString("N"));
         _run = run;
         _stamp = Stamp(path);
@@ -124,7 +126,7 @@ public sealed class EditSession : IDisposable
 
     private EditJob Job(EditState state, string output, bool allowDamaged) => new(Original.Path, Original.Password, _inserted.ToArray(),
         state.Pages, output, allowDamaged, state.Properties, state.Security, state.Outline, state.Attachments, state.Labels,
-        Marks: state.Marks, Removed: state.Removed, Fields: state.Fields);
+        Marks: state.Marks, Removed: state.Removed, Fields: state.Fields, SourcePages: _pageCount);
 
     /// <param name="target">The file itself, or another one for Save As, which then becomes the file.</param>
     /// <param name="backup">Keep what was there before as a .bak file beside it.</param>
@@ -159,6 +161,7 @@ public sealed class EditSession : IDisposable
 
             try
             {
+                SafeFile.Flush(temporary); // or a power cut could leave an empty file in the document's place
                 if (File.Exists(target)) File.Replace(temporary, target, backup ? target + ".bak" : null, ignoreMetadataErrors: true);
                 else File.Move(temporary, target);
             }

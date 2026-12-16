@@ -72,9 +72,19 @@ internal static class Protocol
         foreach (var item in items) write(item);
     }
 
+    /// <summary>More than any real document has of anything that travels as a list, and little enough to allocate.</summary>
+    public const int MostItems = 8_000_000;
+
+    /// <summary>How many items follow. The worker may have been taken over, so its word is not enough.</summary>
+    public static int ReadCount(this BinaryReader reader)
+    {
+        int count = reader.ReadInt32();
+        return count is >= 0 and <= MostItems ? count : throw new IOException("A worker sent a count that cannot be right.");
+    }
+
     public static T[] ReadList<T>(this BinaryReader reader, Func<T> read)
     {
-        var items = new T[reader.ReadInt32()];
+        var items = new T[reader.ReadCount()];
         for (int i = 0; i < items.Length; i++) items[i] = read();
         return items;
     }

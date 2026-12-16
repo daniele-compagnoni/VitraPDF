@@ -385,7 +385,7 @@ public sealed partial class DeskView
         if (await PickSaveAsync(Stem(from)) is not { } to || string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return;
         try
         {
-            await Task.Run(() => File.Copy(from, to, overwrite: true)); // the window has asked about replacing
+            await Task.Run(() => SafeFile.Copy(from, to)); // the window has asked about replacing
             Saved(from, to);
             Tell(InfoBarSeverity.Success, "SavedOne", 1, Path.GetDirectoryName(to)!);
         }

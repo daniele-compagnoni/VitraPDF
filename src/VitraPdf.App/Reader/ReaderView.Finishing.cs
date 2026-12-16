@@ -90,7 +90,7 @@ public sealed partial class ReaderView
         Tell(InfoBarSeverity.Informational, "FinishWorking");
         var started = DateTime.UtcNow;
         var made = await make();
-        File.Copy(made.Path, target, overwrite: true);
+        SafeFile.Copy(made.Path, target);
         if (_disposed) return;
         Notice.IsOpen = false;
         Notifications.Finished(started, "NotifyCopyReady");
@@ -498,7 +498,8 @@ public sealed partial class ReaderView
         {
             Program.Renderer.Close(document);
         }
-        await File.WriteAllTextAsync(target, text.ToString());
+        var bytes = Encoding.UTF8.GetBytes(text.ToString());
+        await Task.Run(() => SafeFile.Write(target, bytes));
         if (_disposed) return;
         if (string.IsNullOrWhiteSpace(text.ToString())) Tell(InfoBarSeverity.Informational, "TextNone");
         else Tell(InfoBarSeverity.Success, "TextDone");

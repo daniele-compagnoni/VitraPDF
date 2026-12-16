@@ -11,11 +11,13 @@ public sealed record SourceFile(string Path, string? Password = null);
 /// <param name="AllowDamaged">Write even though qpdf had to repair the source. Never to replace the original.</param>
 /// <param name="Flatten">Draw annotations and fields into the pages.</param>
 /// <param name="Preview">Just the pages asked for, taken from the inserted sources, to look at before saving.</param>
+/// <param name="SourcePages">How many pages the viewer found in the source. A file the two engines count differently is damaged.</param>
 public sealed record EditJob(string Source, string? Password, IReadOnlyList<SourceFile> Inserted, IReadOnlyList<PageSlot> Pages,
     string Output, bool AllowDamaged = false, DocumentProperties? Properties = null, SecurityChange? Security = null,
     IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null,
     AssembleOptions? Assemble = null, IReadOnlyList<Mark>? Marks = null, IReadOnlyList<MarkRef>? Removed = null,
-    IReadOnlyList<FieldValue>? Fields = null, bool Flatten = false, bool Preview = false, Finish? Finish = null);
+    IReadOnlyList<FieldValue>? Fields = null, bool Flatten = false, bool Preview = false, Finish? Finish = null,
+    int? SourcePages = null);
 
 public enum EditStatus
 {
@@ -43,6 +45,10 @@ public static class PageEditor
             sources.Add(pdf);
             foreach (var file in job.Inserted) sources.Add(Qpdf.Open(file.Path, file.Password));
             foreach (var source in sources) source.PushInheritedAttributes();
+
+            // Pages are named by number, so a number must mean the same page here as it did on screen.
+            if (!job.AllowDamaged && job.SourcePages is { } shown && shown != pdf.PageCount) return EditStatus.Damaged;
+            if (job.Pages.Any(slot => slot.Page < 0 || slot.Page >= sources[slot.Source].PageCount)) return EditStatus.Failed;
 
             // The outline is gathered first: deleting pages tidies the one in the file.
             var entries = job.Outline is null ? [] : Structure.Nodes(pdf);
@@ -82,6 +88,12 @@ public static class PageEditor
             if (job.Finish is not null) Finisher.Apply(pdf, job.Finish, shrinker);
 
             pdf.Save(job.Output, security, compact: job.Finish?.Compress is not null);
+            // Objects nobody touched are only read while writing, so their damage is only known now.
+            if (!job.AllowDamaged)
+            {
+                foreach (var source in sources) damaged |= source.HadWarnings();
+                if (damaged) return EditStatus.Damaged;
+            }
             return ReadsBack(job, security) ? EditStatus.Ok : EditStatus.Failed;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

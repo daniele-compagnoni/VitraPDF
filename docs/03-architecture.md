@@ -49,7 +49,8 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Rendering runs in a small pool of **worker processes**, which gives real parallelism for thumbnails, search and the visible page. A worker is the app's own program started with `--render-worker`; the code is in `VitraPdf.RenderHost`.
 - Bitmaps return through **shared memory**, without copying through a pipe.
 - A malformed PDF can crash only a worker. It restarts and the app stays open.
-- PDF JavaScript is never executed. Restricted rights for workers are not done yet (Phase 12).
+- PDF JavaScript is never executed.
+- Render workers and the workers that only read a document's details give up their rights before they read a file (`Sandbox`): low integrity, so they cannot change the user's files or settings, no privileges, no child processes, no injected extensions and, in the native build, no new code. They can still read files. The print worker keeps its rights, which the spooler needs. The app checks the lengths in what a worker answers before acting on them.
 - A worker that exceeds its memory budget reopens its document. Error reporting is off in workers and every request has a timeout.
 - The pool starts with one, grows to three when work waits, and lets the extra ones exit when idle.
 - A worker holds a file open only while reading it, so other programs can save over it.
@@ -74,10 +75,10 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 ## 4. Documents and saving
 
 - Edits are a list of **operations** on an unchanged source. This gives undo and redo, and fast previews.
-- Saving writes a temporary file, reopens it to check it, then replaces the target in one step.
+- Saving writes a temporary file, reopens it to check it, flushes it to disk, then replaces the target in one step. Other writes over a file the user picked (copies, exports, attachments) go through `SafeFile`, which does the same.
 - Editing one document changes it in place, which keeps tags, page labels, named destinations, attachments, metadata and restrictions. Only merge, extract and split build new files, and they rebuild the outline, links and form fields.
 - Deleting a page also erases its object and tidies the bookmarks and links that pointed to it.
-- A file that opens with warnings is never overwritten: a damaged file can appear to recover as blank pages.
+- A file that qpdf has to repair is never overwritten: a damaged file can appear to recover as blank pages. qpdf reads objects as it needs them, so this is checked again after writing. Nor is a file in which qpdf and PDFium count different numbers of pages.
 - Restrictions on a source file are never dropped silently.
 - An optional backup of the original is kept when overwriting.
 - Signed documents are only ever changed by **incremental update**. qpdf rewrites whole files, so it is not used on them without a clear warning.
@@ -106,7 +107,7 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Text is drawn in a form XObject whose coordinates are the page as it is shown, so rotated and already cropped pages need no special cases.
 - Reducing the size packs objects and re-encodes large pictures with the JPEG codec that is part of Windows (`PictureShrinker`). Masks, CMYK and other unusual pictures are left as they are, and a picture is only replaced if it gets clearly smaller.
 
-Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days.
+Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days, unless a desk cannot be read or the database was found damaged.
 
 Merge and split start from an empty document and insert the inputs into it, using the same code as page editing. Restrictions of an encrypted input are put on the result.
 
@@ -160,7 +161,7 @@ Settings and library can be exported and imported as a backup (not built yet).
 
 ## 8. Testing
 
-- A corpus of awkward PDFs: huge, broken, encrypted, signed, scanned, forms, right-to-left, mixed page sizes. Personal documents never go into the repository.
+- `tools/fuzz` runs a folder of awkward PDFs, or random damage done to them, through the workers of the native build, and checks that every file saved in place still looks the same. Run it before a release; how is at the top of its `Program.cs`. Personal documents never go into the repository.
 - Round-trip tests: after every operation, reopen the output and check pages, text and metadata.
 - Signatures are checked in at least one other PDF reader.
 - Benchmarks for every speed target, with results recorded per phase.

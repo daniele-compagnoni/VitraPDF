@@ -98,7 +98,7 @@ public sealed class WorkerConnection : IDisposable
         if (status != OpenStatus.Ok) return new DocumentInfo(status, []);
         bool mayPrint = _reader.ReadBoolean();
         var rights = (DocumentRights)_reader.ReadByte();
-        var pages = new PageSize[_reader.ReadInt32()];
+        var pages = new PageSize[_reader.ReadCount()];
         for (int i = 0; i < pages.Length; i++) pages[i] = new PageSize(_reader.ReadSingle(), _reader.ReadSingle());
         return new DocumentInfo(status, pages, mayPrint, rights);
     }
@@ -133,7 +133,7 @@ public sealed class WorkerConnection : IDisposable
         _writer.Write(page);
         _writer.Flush();
 
-        int count = _reader.ReadInt32();
+        int count = _reader.ReadCount();
         var chars = new int[count];
         var boxes = new NormRect[count];
         for (int i = 0; i < count; i++) (chars[i], boxes[i]) = (_reader.ReadInt32(), _reader.ReadRect());

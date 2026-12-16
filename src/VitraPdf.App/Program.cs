@@ -101,7 +101,7 @@ public static partial class Program
     {
         if (args is [WorkerArgument, var map]) return Worker.Run(map);
         if (args is [EditArgument]) return EditHost.Run(Console.OpenStandardInput(), new PictureShrinker());
-        if (args is [InspectArgument]) return EditHost.Inspect(Console.OpenStandardInput(), Console.OpenStandardOutput());
+        if (args is [InspectArgument]) return EditHost.Inspect(Console.OpenStandardInput(), Console.OpenStandardOutput(), () => Sandbox.Enter());
         if (args is [SignArgument]) return SignatureWorker.Run(Console.OpenStandardInput(), Console.OpenStandardOutput());
 
         var request = LaunchRequest.Parse(args, Environment.CurrentDirectory);
@@ -183,11 +183,7 @@ public static partial class Program
     {
         try
         {
-            if (!Directory.Exists(ResultsFolder) || Library is not { } library) return;
-            var shown = library.DeskStates().SelectMany(state => DeskState.FromJson(state).Cards)
-                .SelectMany(card => card.Items).Select(item => item.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var file in Directory.EnumerateFiles(ResultsFolder))
-                if (!shown.Contains(file) && File.GetLastWriteTimeUtc(file) < DateTime.UtcNow.AddDays(-14)) File.Delete(file);
+            Library?.ClearOldResults(ResultsFolder);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
