@@ -15,7 +15,7 @@ public sealed record EditJob(string Source, string? Password, IReadOnlyList<Sour
     string Output, bool AllowDamaged = false, DocumentProperties? Properties = null, SecurityChange? Security = null,
     IReadOnlyList<OutlineItem>? Outline = null, IReadOnlyList<Attachment>? Attachments = null, IReadOnlyList<LabelRange>? Labels = null,
     AssembleOptions? Assemble = null, IReadOnlyList<Mark>? Marks = null, IReadOnlyList<MarkRef>? Removed = null,
-    IReadOnlyList<FieldValue>? Fields = null, bool Flatten = false, bool Preview = false);
+    IReadOnlyList<FieldValue>? Fields = null, bool Flatten = false, bool Preview = false, Finish? Finish = null);
 
 public enum EditStatus
 {
@@ -33,7 +33,7 @@ public enum EditStatus
 /// </summary>
 public static class PageEditor
 {
-    public static EditStatus Write(EditJob job)
+    public static EditStatus Write(EditJob job, IPictureShrinker? shrinker = null)
     {
         var sources = new List<Qpdf>(); // must all stay open until the output is written
         try
@@ -79,7 +79,9 @@ public static class PageEditor
             if (damaged && !job.AllowDamaged) return EditStatus.Damaged;
             if (job.Flatten) Annotations.Flatten(pdf);
 
-            pdf.Save(job.Output, security);
+            if (job.Finish is not null) Finisher.Apply(pdf, job.Finish, shrinker);
+
+            pdf.Save(job.Output, security, compact: job.Finish?.Compress is not null);
             return ReadsBack(job, security) ? EditStatus.Ok : EditStatus.Failed;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

@@ -224,6 +224,14 @@
                         <TextBox x:Name="SetAuthor" x:Uid="AuthorBox2" LostFocus="OnTransformChanged" />
                         <TextBox x:Name="SetSubject" x:Uid="SubjectBox" LostFocus="OnTransformChanged" />
                         <TextBox x:Name="SetKeywords" x:Uid="KeywordsBox" LostFocus="OnTransformChanged" />
+                        <TextBox x:Name="SetWatermark" x:Uid="TransformWatermark" LostFocus="OnTransformChanged" />
+                        <CheckBox x:Name="AddPageNumbers" x:Uid="TransformNumbers" Click="OnTransformChanged" />
+                        <ComboBox x:Name="CompressBox" x:Uid="TransformReduce" HorizontalAlignment="Stretch" SelectionChanged="OnTransformChosen">
+                            <ComboBoxItem x:Uid="TransformReduceNone" />
+                            <ComboBoxItem x:Uid="TransformReduceLossless" />
+                            <ComboBoxItem x:Uid="TransformReduceBalanced" />
+                            <ComboBoxItem x:Uid="TransformReduceSmall" />
+                        </ComboBox>
                         <PasswordBox x:Name="TransformPassword" x:Uid="OutputPassword2" PasswordChanged="OnTransformTyped" />
                     </StackPanel>
 

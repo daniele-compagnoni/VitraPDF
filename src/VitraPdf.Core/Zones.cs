@@ -24,7 +24,13 @@ public sealed record SplitOptions(SplitMode Mode = SplitMode.EveryPages, int Pag
 /// <param name="Turn">Quarter turns clockwise for every page.</param>
 /// <param name="ClearMetadata">Take out what the document says about itself.</param>
 public sealed record TransformOptions(int Turn = 0, bool ClearMetadata = false, string Title = "", string Author = "",
-    string Subject = "", string Keywords = "");
+    string Subject = "", string Keywords = "", string Watermark = "", bool PageNumbers = false, Compression? Compress = null)
+{
+    /// <summary>What is drawn on or done to the copy, or null when nothing is.</summary>
+    public Finish? Finish => Watermark.Length == 0 && !PageNumbers && Compress is null ? null
+        : new Finish(PageNumbers ? [new PageLine("{page}", Corner.BottomCentre)] : null,
+            Watermark: Watermark.Length == 0 ? null : new Watermark(Watermark), Compress: Compress);
+}
 
 /// <summary>An area of the desk that acts on the cards in it.</summary>
 /// <param name="Folder">Where the out tray saves to.</param>

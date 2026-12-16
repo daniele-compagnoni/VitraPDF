@@ -87,6 +87,15 @@
                             <MenuFlyoutSeparator />
                             <MenuFlyoutItem x:Uid="SaveAsItem" Click="OnSaveAs" />
                             <MenuFlyoutItem x:Uid="FlattenItem" Click="OnFlatten" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="CropItem" Click="OnCropItem" />
+                            <MenuFlyoutItem x:Uid="NumbersItem" Click="OnNumbersItem" />
+                            <MenuFlyoutItem x:Uid="ReduceItem" Click="OnReduceItem" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="ImagesItem" Click="OnImagesItem" />
+                            <MenuFlyoutItem x:Uid="TextItem" Click="OnTextItem" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem x:Uid="ShareItem" Click="OnShareButton" />
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>

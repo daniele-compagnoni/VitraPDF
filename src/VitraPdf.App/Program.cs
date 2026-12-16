@@ -100,11 +100,14 @@ public static partial class Program
     private static int Main(string[] args)
     {
         if (args is [WorkerArgument, var map]) return Worker.Run(map);
-        if (args is [EditArgument]) return EditHost.Run(Console.OpenStandardInput());
+        if (args is [EditArgument]) return EditHost.Run(Console.OpenStandardInput(), new PictureShrinker());
         if (args is [InspectArgument]) return EditHost.Inspect(Console.OpenStandardInput(), Console.OpenStandardOutput());
         if (args is [SignArgument]) return SignatureWorker.Run(Console.OpenStandardInput(), Console.OpenStandardOutput());
 
-        var files = LaunchArguments.PdfFiles(args, Environment.CurrentDirectory);
+        var request = LaunchRequest.Parse(args, Environment.CurrentDirectory);
+        if (Sharing.Received(Path.Combine(DataFolder, "received")) is { Length: > 0 } shared)
+            request = new LaunchRequest(LaunchVerb.Open, shared);
+        var files = request.ToArguments();
         var name = $"VitraPDF-{Process.GetCurrentProcess().SessionId}-{(uint)DataFolder.ToUpperInvariant().Aggregate(17, (h, c) => h * 31 + c):x8}";
 
         using var instance = SingleInstance.TryClaim(name);
@@ -117,7 +120,7 @@ public static partial class Program
         Receive(files);
         Renderer.WorkerFailed += error => Log.Warning("A render worker was replaced: {Error}", error.GetType().Name);
         Settings = SettingsFile.Load();
-        HasFiles = files.Length > 0;
+        HasFiles = request is { Verb: LaunchVerb.Open, Files.Count: > 0 };
         if (HasFiles) Renderer.Warm(); // start drawing while the window is still being built
         bool first = instance is not null;
         _ = Task.Run(() =>

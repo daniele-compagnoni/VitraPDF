@@ -118,8 +118,9 @@ public sealed class EditSession : IDisposable
 
     /// <summary>Writes the whole document as edited to a new file, leaving this editing as it is.</summary>
     /// <param name="flatten">Draw annotations and fields into the pages.</param>
-    public Task<EditStatus> ExportAsync(string output, bool flatten = false, CancellationToken cancel = default) =>
-        _run(Job(History.Current, output, allowDamaged: true) with { Flatten = flatten }, cancel);
+    /// <param name="finish">Cropping, page numbers, a watermark or compression for the copy.</param>
+    public Task<EditStatus> ExportAsync(string output, bool flatten = false, Finish? finish = null, CancellationToken cancel = default) =>
+        _run(Job(History.Current, output, allowDamaged: true) with { Flatten = flatten, Finish = finish }, cancel);
 
     private EditJob Job(EditState state, string output, bool allowDamaged) => new(Original.Path, Original.Password, _inserted.ToArray(),
         state.Pages, output, allowDamaged, state.Properties, state.Security, state.Outline, state.Attachments, state.Labels,

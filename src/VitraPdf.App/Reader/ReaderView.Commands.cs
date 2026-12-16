@@ -103,6 +103,12 @@ public sealed partial class ReaderView
             ("CmdFillForm", "", () => { UseTool(Tool.None); StepField(1); }),
             ("CmdListNotes", "", () => { PanelTabs.SelectedItem = NotesTab; ShowPanel(true); }),
             ("CmdFlatten", "", SaveFlattened),
+            ("CmdCrop", "", CropPages),
+            ("CmdNumbers", "", AddNumbers),
+            ("CmdReduce", "", ReduceSize),
+            ("CmdImages", "", ExportImages),
+            ("CmdText", "", ExportText),
+            ("CmdShare", "", Share),
         ];
         return commands.Select(c => (Strings.Get(c.Item1), c.Item2, c.Item3));
     }

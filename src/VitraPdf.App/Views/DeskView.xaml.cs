@@ -324,6 +324,19 @@ public sealed partial class DeskView : UserControl
 
     // ---- putting files on the desk ----
 
+    /// <summary>Files sent from Explorer: onto the desk, or into its Merge zone.</summary>
+    internal void Receive(LaunchRequest request)
+    {
+        if (request.Verb != LaunchVerb.Merge)
+        {
+            Add(request.Files);
+            return;
+        }
+        Surface.Select([]); // what happened to be selected is not part of this
+        UseZone(ZoneKind.Merge);
+        Add(request.Files, into: ZoneKind.Merge);
+    }
+
     private async void OnAddFiles(object sender, RoutedEventArgs e) => Add(await PickFilesAsync());
 
     /// <summary>Puts documents on the desk, at a point of it or in the first free place, or into a zone.</summary>

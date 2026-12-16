@@ -18,10 +18,10 @@ internal sealed partial class EditJson : JsonSerializerContext;
 public static class EditHost
 {
     /// <summary>The worker side: one job, then the process ends. The exit code is the outcome.</summary>
-    public static int Run(Stream input)
+    public static int Run(Stream input, IPictureShrinker? shrinker = null)
     {
         var job = JsonSerializer.Deserialize(input, EditJson.Default.EditJob);
-        return (int)(job is null ? EditStatus.Failed : PageEditor.Write(job));
+        return (int)(job is null ? EditStatus.Failed : PageEditor.Write(job, shrinker));
     }
 
     /// <summary>The worker side of reading a document's details, which go out as JSON.</summary>

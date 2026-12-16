@@ -1,5 +1,32 @@
 namespace VitraPdf.Core;
 
+public enum LaunchVerb { Open, Desk, Merge }
+
+/// <summary>What the app was asked to do with some files, from a command line or another copy of the app.</summary>
+public sealed record LaunchRequest(LaunchVerb Verb, IReadOnlyList<string> Files)
+{
+    private const string DeskArgument = "--desk", MergeArgument = "--merge";
+
+    public static LaunchRequest Parse(IReadOnlyList<string> arguments, string workingFolder)
+    {
+        var verb = arguments.FirstOrDefault() switch
+        {
+            DeskArgument => LaunchVerb.Desk,
+            MergeArgument => LaunchVerb.Merge,
+            _ => LaunchVerb.Open,
+        };
+        return new LaunchRequest(verb, LaunchArguments.PdfFiles(arguments, workingFolder));
+    }
+
+    /// <summary>The same request as arguments, with full paths, to hand to the copy that is running.</summary>
+    public string[] ToArguments() => Verb switch
+    {
+        LaunchVerb.Desk => [DeskArgument, .. Files],
+        LaunchVerb.Merge => [MergeArgument, .. Files],
+        _ => [.. Files],
+    };
+}
+
 public static class LaunchArguments
 {
     /// <summary>The PDF files named on a command line, as full paths. Anything else is ignored.</summary>

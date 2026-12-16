@@ -22,10 +22,10 @@
             </toolkit:SettingsCard>
 
             <TextBlock x:Uid="SettingsOpening" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
-            <toolkit:SettingsCard x:Uid="SettingsOpenWith">
+            <toolkit:SettingsCard x:Name="OpenWithCard" x:Uid="SettingsOpenWith">
                 <Button x:Name="RegisterButton" Click="OnRegister" />
             </toolkit:SettingsCard>
-            <toolkit:SettingsCard x:Uid="SettingsDefault">
+            <toolkit:SettingsCard x:Name="DefaultCard" x:Uid="SettingsDefault">
                 <Button x:Name="DefaultButton" x:Uid="DefaultButton" Click="OnChooseDefault" />
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Uid="SettingsRestore">

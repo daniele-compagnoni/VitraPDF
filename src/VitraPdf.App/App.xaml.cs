@@ -26,7 +26,11 @@ public partial class App : Application
         Program.Deliver(files => Post(_window.DispatcherQueue, () => _window.OpenFromOutside(files)));
 
         // The window and the first page come first.
-        _ = Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ => Program.Indexer?.Start(), TaskScheduler.Default);
+        _ = Task.Delay(TimeSpan.FromSeconds(3)).ContinueWith(_ =>
+        {
+            Program.Indexer?.Start();
+            RecentOnTaskbar.Refresh();
+        }, TaskScheduler.Default);
     }
 
     /// <summary>Overrides the system accent with ink, or removes the override.</summary>

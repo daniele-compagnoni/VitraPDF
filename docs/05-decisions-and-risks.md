@@ -46,3 +46,8 @@
 - A new signature always gets a field of its own. Signing into an empty field the author left for it is not supported.
 - Signatures of the older `adbe.pkcs7.sha1` and `adbe.x509.rsa_sha1` kinds, and document timestamps, are shown as ones VitraPDF cannot check.
 - A visible certificate signature uses Helvetica, so other than Western European characters show as `?` in the box. The signature itself keeps them.
+- Cropping hides what is outside the new edges. It does not remove it from the file, so it is not a way to redact.
+- Page numbers, headers, footers and watermarks use Helvetica and take Western European characters only.
+- Reducing the size does not work out how large each picture is drawn: it assumes a picture could fill its page. A small logo saved at a huge resolution shrinks less than it could.
+- The right-click entries, receiving from Share, taskbar recents and notifications need the MSIX package. The plain build has none of them.
+- The MSIX is not code-signed yet, so it installs only with Developer Mode (`tools\package.ps1 -Install`). Signing belongs to Phase 13.

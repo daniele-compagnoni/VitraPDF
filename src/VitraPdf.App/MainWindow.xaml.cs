@@ -193,6 +193,7 @@ public sealed partial class MainWindow : Window
         _desk.SaveNow();
         SaveSession();
         foreach (var reader in _readers.Values) reader.Dispose(); // removes the private copies
+        RecentOnTaskbar.Refresh();
     }
 
     private void ClearHistory()
@@ -203,6 +204,7 @@ public sealed partial class MainWindow : Window
             foreach (var reader in _readers.Values) reader.RecordAgain();
             SaveSession(); // the tabs open now are not history
             _home.Forget();
+            RecentOnTaskbar.Refresh();
         }
         catch (Exception error) when (error is IOException or Microsoft.Data.Sqlite.SqliteException)
         {
@@ -270,9 +272,15 @@ public sealed partial class MainWindow : Window
     // ---- opening ----
 
     /// <summary>Files from the command line, Explorer or a second copy of the app.</summary>
-    internal void OpenFromOutside(string[] files)
+    internal void OpenFromOutside(string[] arguments)
     {
-        Open(files);
+        var request = LaunchRequest.Parse(arguments, Environment.CurrentDirectory);
+        if (request.Files.Count == 0 || request.Verb == LaunchVerb.Open) Open(request.Files);
+        else
+        {
+            ShowSpace("desk");
+            _desk.Receive(request);
+        }
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter) presenter.Restore();
         Activate();
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -487,6 +495,7 @@ public sealed partial class MainWindow : Window
         }
         ApplyTheme(settings.Theme);
         if (sessionChanged) SaveSession();
+        RecentOnTaskbar.Refresh();
     }
 
     private void OnColoursChanged(PageColours colours)

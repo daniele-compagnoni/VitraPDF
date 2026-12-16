@@ -32,7 +32,7 @@ public sealed partial class DeskView
         {
             (MergeName, ApplyMerge), (MergeTitle, ApplyMerge), (MergeAuthor, ApplyMerge), (SplitRangesBox, ApplySplit),
             (SplitName, ApplySplit), (SetTitle, ApplyTransform), (SetAuthor, ApplyTransform), (SetSubject, ApplyTransform),
-            (SetKeywords, ApplyTransform),
+            (SetKeywords, ApplyTransform), (SetWatermark, ApplyTransform),
         })
             box.KeyDown += (_, e) =>
             {
@@ -92,6 +92,9 @@ public sealed partial class DeskView
                 Fill(SetAuthor, transform.Author);
                 Fill(SetSubject, transform.Subject);
                 Fill(SetKeywords, transform.Keywords);
+                Fill(SetWatermark, transform.Watermark);
+                AddPageNumbers.IsChecked = transform.PageNumbers;
+                CompressBox.SelectedIndex = transform.Compress is { } how ? (int)how + 1 : 0;
                 break;
             default:
                 TrayFolder.Text = zone.Folder.Length == 0 ? Strings.Get("TrayNoFolder") : zone.Folder;
@@ -171,7 +174,9 @@ public sealed partial class DeskView
     {
         if (_filling || _history.Current.Zone(ZoneKind.Transform) is not { } zone) return;
         var options = new TransformOptions(Math.Max(TurnBox.SelectedIndex, 0), ClearMetadata.IsChecked == true,
-            SetTitle.Text.Trim(), SetAuthor.Text.Trim(), SetSubject.Text.Trim(), SetKeywords.Text.Trim());
+            SetTitle.Text.Trim(), SetAuthor.Text.Trim(), SetSubject.Text.Trim(), SetKeywords.Text.Trim(),
+            SetWatermark.Text.Trim(), AddPageNumbers.IsChecked == true,
+            CompressBox.SelectedIndex > 0 ? (Compression)(CompressBox.SelectedIndex - 1) : null);
         if (options != (zone.Transform ?? new TransformOptions()))
             Alter(state => state.ChangeZone(ZoneKind.Transform, z => z with { Transform = options }));
     }
@@ -465,6 +470,7 @@ public sealed partial class DeskView
                 if (inputs.Count == 0) text = Strings.Get("TransformEmpty");
                 else if (trouble is not null) text = trouble;
                 else if (transform == new TransformOptions() && TransformPassword.Password.Length == 0) text = Strings.Get("TransformNothing");
+                else if (!WinAnsi.CanShow(transform.Watermark)) text = Strings.Get("NumbersLetters");
                 else if (inputs.FirstOrDefault(n => !Allows(n.Item.Path, transform)) is { } barred)
                     text = string.Format(Strings.Get("InputForbids"), Path.GetFileName(barred.Item.Path));
                 else

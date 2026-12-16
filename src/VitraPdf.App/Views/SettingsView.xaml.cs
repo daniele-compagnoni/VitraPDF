@@ -20,6 +20,11 @@ public sealed partial class SettingsView : UserControl
         TimestampBox.Text = settings.TimestampServer ?? "";
         VersionText.Text = typeof(SettingsView).Assembly.GetName().Version?.ToString(3) ?? "";
         ShowRegistration();
+        if (Packaging.IsPackaged) // the package registers itself
+        {
+            OpenWithCard.Visibility = Visibility.Collapsed;
+            DefaultCard.Description = Strings.Get("SettingsDefaultPackaged");
+        }
     }
 
     public event EventHandler<AppSettings>? Changed;

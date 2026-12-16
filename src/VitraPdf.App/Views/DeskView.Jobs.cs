@@ -45,12 +45,14 @@ public sealed partial class DeskView
         Notice.IsOpen = false; // what was said about the last one
         _partials.Clear();
         Busy.Visibility = Visibility.Visible;
+        var started = DateTime.UtcNow;
         Ring.IsActive = true;
         BusyText.Text = Strings.Get(doing);
         RunButton.IsEnabled = DeskBox.IsEnabled = DeskMenu.IsEnabled = false;
         try
         {
             await work(job.Token);
+            Notifications.Finished(started, "NotifyDeskDone");
         }
         catch (OperationCanceledException)
         {
@@ -284,7 +286,7 @@ public sealed partial class DeskView
             var name = OutputName.Make(Strings.Get("TransformedName"), Stem(path), Today);
             var written = NewPartial();
             var job = new EditJob(path, source.Password, [], pages.Select(p => new PageSlot(0, p, options.Turn)).ToArray(), written,
-                Properties: about, Security: Protection(TransformPassword));
+                Properties: about, Security: Protection(TransformPassword), Finish: options.Finish);
             if (!await WriteAsync(job, Path.GetFileName(path), cancel)) return;
             var result = KeepResult(written, name);
             if (password.Length > 0 || source.Password is not null) _passwords[result] = password.Length > 0 ? password : source.Password!;

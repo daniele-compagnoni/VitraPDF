@@ -99,6 +99,13 @@ Dependencies point inward to `Core`, so engines can be replaced and logic tested
 - Save As of a signed document with nothing changed copies its bytes, since rewriting would break its signatures.
 - A visual signature is an ordinary stamp annotation holding a picture with a transparency mask. It is edited, previewed and flattened like any annotation and proves nothing by itself.
 
+**Finished copies**
+
+- Cropping, page numbers, headers, footers, watermarks and reducing the size never change the open document. They write a copy, as flattening does, and open it.
+- They are one optional step (`Finish`) at the end of the ordinary edit job, so the Reader and the Desk's Transform zone share them and they run in the edit worker.
+- Text is drawn in a form XObject whose coordinates are the page as it is shown, so rotated and already cropped pages need no special cases.
+- Reducing the size packs objects and re-encodes large pictures with the JPEG codec that is part of Windows (`PictureShrinker`). Masks, CMYK and other unusual pictures are left as they are, and a picture is only replaced if it gets clearly smaller.
+
 Desk results are real files in a private workspace folder (`results` in the data folder), which is why they can be dragged straight into Explorer. Unsaved results survive a restart; one that no desk shows any more is removed after 14 days.
 
 Merge and split start from an empty document and insert the inputs into it, using the same code as page editing. Restrictions of an encrypted input are put on the result.
@@ -108,12 +115,27 @@ Merge and split start from an empty document and insert the inputs into it, usin
 - A second copy of the app hands its files to the first over a named pipe, limited to the current user, and exits before loading any UI.
 - UI errors go to one guard, which logs them and offers to carry on. **Queue UI work with `App.Post`, not `TryEnqueue`:** an error in a bare queued callback ends the process with no log. A custom synchronisation context does the same for code after `await`.
 - Logs never contain file names or paths.
-- "Open with" registration is per user and the app never makes itself the default. The MSIX package takes over in Phase 11.
+- The app never makes itself the default reader. The unpackaged build offers a per-user "Open with" registration; the MSIX package registers itself.
 - Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index; the app project copies them.
 - **Native build trap:** an element declared only in XAML can come back to code as its base type (a `Border` as `FrameworkElement`), so type checks fail silently. Code that needs an element in an item template uses a class of its own. Test with the published build.
 - `VITRAPDF_DATA` moves the data folder, so tests do not touch real settings. `VITRAPDF_PRINT_TO` sends print jobs into a file, for testing. In debug builds, `VITRAPDF_CRASH_TEST` = `event`, `async` or `queued` shows the crash screen.
 
-## 6. Data
+## 6. Windows integration
+
+`tools\package.ps1` builds the MSIX from the same native build, plus `assets\msix`.
+
+| Feature | How | Needs the package |
+|---|---|---|
+| Open PDFs, choose as default | File type association | No (per-user registration otherwise) |
+| Right-click: Open, Add to Desk, Merge | `VitraPdf.ShellExtension`, a NativeAOT DLL with three `IExplorerCommand` classes. It only starts the app with `--desk`, `--merge` or nothing, and the file names | Yes |
+| Share a document | `DataTransferManager` for the window | No |
+| Receive a shared PDF | Share target; the file is copied to `received` in the data folder, then opened | Yes |
+| Recent files on the taskbar button | `JumpList`, rebuilt from the history, and empty when no history is kept | Yes |
+| "Your copy is ready" | Toast, only for jobs over 5 seconds and only while another app is in front | Yes |
+
+Requests from Explorer reach a running copy over the same named pipe as files to open (`LaunchRequest`).
+
+## 7. Data
 
 Stored under `%LOCALAPPDATA%\VitraPDF` (packaged builds use the package's equivalent).
 
@@ -136,7 +158,7 @@ A document is known by its path. A renamed or moved file is recognised by a fing
 
 Settings and library can be exported and imported as a backup (not built yet).
 
-## 7. Testing
+## 8. Testing
 
 - A corpus of awkward PDFs: huge, broken, encrypted, signed, scanned, forms, right-to-left, mixed page sizes. Personal documents never go into the repository.
 - Round-trip tests: after every operation, reopen the output and check pages, text and metadata.

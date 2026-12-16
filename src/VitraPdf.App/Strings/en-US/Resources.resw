@@ -31,6 +31,7 @@
   <data name="FileTypeName" xml:space="preserve"><value>PDF document</value></data>
   <data name="SettingsDefault.Header" xml:space="preserve"><value>Open PDFs with VitraPDF by default</value></data>
   <data name="SettingsDefault.Description" xml:space="preserve"><value>Windows lets only you choose this. Add VitraPDF above first.</value></data>
+  <data name="SettingsDefaultPackaged" xml:space="preserve"><value>Windows lets only you choose this.</value></data>
   <data name="DefaultButton.Content" xml:space="preserve"><value>Choose in Windows Settings</value></data>
   <data name="SettingsPrivacy.Text" xml:space="preserve"><value>Privacy and diagnostics</value></data>
   <data name="SettingsLogs.Header" xml:space="preserve"><value>Log files</value></data>
@@ -842,4 +843,92 @@
   <data name="SettingsTimestamp.Description" xml:space="preserve"><value>Optional. A server that confirms when you signed, used only when you sign with a certificate. Leave empty to stay offline.</value></data>
   <data name="TimestampBox.PlaceholderText" xml:space="preserve"><value>https://</value></data>
   <data name="TimestampBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Timestamp server</value></data>
+  <data name="CropItem.Text" xml:space="preserve"><value>Crop pages…</value></data>
+  <data name="NumbersItem.Text" xml:space="preserve"><value>Add page numbers or a watermark…</value></data>
+  <data name="ReduceItem.Text" xml:space="preserve"><value>Reduce file size…</value></data>
+  <data name="ImagesItem.Text" xml:space="preserve"><value>Export pages as images…</value></data>
+  <data name="TextItem.Text" xml:space="preserve"><value>Export text…</value></data>
+  <data name="CmdCrop" xml:space="preserve"><value>Crop pages…</value></data>
+  <data name="CmdNumbers" xml:space="preserve"><value>Add page numbers or a watermark…</value></data>
+  <data name="CmdReduce" xml:space="preserve"><value>Reduce file size…</value></data>
+  <data name="CmdImages" xml:space="preserve"><value>Export pages as images…</value></data>
+  <data name="CmdText" xml:space="preserve"><value>Export text…</value></data>
+  <data name="CmdShare" xml:space="preserve"><value>Share…</value></data>
+  <data name="ShareItem.Text" xml:space="preserve"><value>Share…</value></data>
+  <data name="ShareSaveTitle" xml:space="preserve"><value>Save your changes first?</value></data>
+  <data name="ShareSaveText" xml:space="preserve"><value>What is shared is the file as it is saved.</value></data>
+  <data name="ShareSaveContinue" xml:space="preserve"><value>Save and share</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="FinishWorking" xml:space="preserve"><value>Making the copy…</value></data>
+  <data name="FinishFailed" xml:space="preserve"><value>That copy could not be made. Your document has not been changed.</value></data>
+  <data name="NumbersTitle" xml:space="preserve"><value>Page numbers and watermark</value></data>
+  <data name="NumbersPlace" xml:space="preserve"><value>Page numbers</value></data>
+  <data name="NumbersNone" xml:space="preserve"><value>No page numbers</value></data>
+  <data name="CornerTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="CornerTopCentre" xml:space="preserve"><value>Top centre</value></data>
+  <data name="CornerTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="CornerBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="CornerBottomCentre" xml:space="preserve"><value>Bottom centre</value></data>
+  <data name="CornerBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="NumbersStyle" xml:space="preserve"><value>Style</value></data>
+  <data name="NumbersLong" xml:space="preserve"><value>Page {page} of {pages}</value></data>
+  <data name="NumbersFirst" xml:space="preserve"><value>Start at</value></data>
+  <data name="NumbersSkip" xml:space="preserve"><value>Leave numbers, header and footer off the first page</value></data>
+  <data name="NumbersHeader" xml:space="preserve"><value>Header (optional)</value></data>
+  <data name="NumbersFooter" xml:space="preserve"><value>Footer (optional)</value></data>
+  <data name="NumbersLetters" xml:space="preserve"><value>These can only be written with Western European letters.</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>Watermark (optional)</value></data>
+  <data name="WatermarkExample" xml:space="preserve"><value>For example: DRAFT</value></data>
+  <data name="WatermarkStrength" xml:space="preserve"><value>How strong</value></data>
+  <data name="WatermarkDiagonal" xml:space="preserve"><value>Diagonal</value></data>
+  <data name="NumberedName" xml:space="preserve"><value>numbered</value></data>
+  <data name="WatermarkedName" xml:space="preserve"><value>watermarked</value></data>
+  <data name="CroppedName" xml:space="preserve"><value>cropped</value></data>
+  <data name="ReducedName" xml:space="preserve"><value>smaller</value></data>
+  <data name="CropTitle" xml:space="preserve"><value>Crop pages</value></data>
+  <data name="CropLeft" xml:space="preserve"><value>Left (%)</value></data>
+  <data name="CropTop" xml:space="preserve"><value>Top (%)</value></data>
+  <data name="CropRight" xml:space="preserve"><value>Right (%)</value></data>
+  <data name="CropBottom" xml:space="preserve"><value>Bottom (%)</value></data>
+  <data name="CropWhich" xml:space="preserve"><value>Pages</value></data>
+  <data name="CropAll" xml:space="preserve"><value>All pages</value></data>
+  <data name="CropThis" xml:space="preserve"><value>Only page {0}</value></data>
+  <data name="CropChosen" xml:space="preserve"><value>The {0} selected pages</value></data>
+  <data name="CropNote" xml:space="preserve"><value>Cropping hides what is outside the frame. It does not remove it from the file.</value></data>
+  <data name="ReduceTitle" xml:space="preserve"><value>Reduce file size</value></data>
+  <data name="ReduceHow" xml:space="preserve"><value>How much</value></data>
+  <data name="ReduceLossless" xml:space="preserve"><value>Nothing looks different</value></data>
+  <data name="ReduceBalanced" xml:space="preserve"><value>Balanced: good for reading and printing</value></data>
+  <data name="ReduceSmall" xml:space="preserve"><value>Smallest: good for reading on a screen</value></data>
+  <data name="ReduceBefore" xml:space="preserve"><value>Now</value></data>
+  <data name="ReduceAfter" xml:space="preserve"><value>Smaller copy</value></data>
+  <data name="ReduceWorking" xml:space="preserve"><value>Trying it…</value></data>
+  <data name="ReduceResult" xml:space="preserve"><value>{0} → {1}, {2}% smaller</value></data>
+  <data name="ReduceNoGain" xml:space="preserve"><value>This would not make the file smaller.</value></data>
+  <data name="ImagesTitle" xml:space="preserve"><value>Export pages as images</value></data>
+  <data name="ImagesWhich" xml:space="preserve"><value>Pages</value></data>
+  <data name="ImagesKind" xml:space="preserve"><value>Format</value></data>
+  <data name="ImagesSharpness" xml:space="preserve"><value>Resolution</value></data>
+  <data name="Images96" xml:space="preserve"><value>Screen (96 dpi)</value></data>
+  <data name="Images150" xml:space="preserve"><value>Good (150 dpi)</value></data>
+  <data name="Images300" xml:space="preserve"><value>Print (300 dpi)</value></data>
+  <data name="ImagesChoose" xml:space="preserve"><value>Choose a folder…</value></data>
+  <data name="ImagesWorking" xml:space="preserve"><value>Exporting page {0} of {1}…</value></data>
+  <data name="ImagesDone" xml:space="preserve"><value>{0} images saved.</value></data>
+  <data name="ImagesDoneOne" xml:space="preserve"><value>1 image saved.</value></data>
+  <data name="ImagesOpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="TextFileType" xml:space="preserve"><value>Text</value></data>
+  <data name="TextDone" xml:space="preserve"><value>The text was saved.</value></data>
+  <data name="TextNone" xml:space="preserve"><value>This document has no text to export. Scanned pages are pictures.</value></data>
+  <data name="NotifyCopyReady" xml:space="preserve"><value>Your copy is ready.</value></data>
+  <data name="NotifyImagesReady" xml:space="preserve"><value>Your images are ready.</value></data>
+  <data name="NotifyDeskDone" xml:space="preserve"><value>Your documents on the Desk are ready.</value></data>
+  <data name="JumpListRecent" xml:space="preserve"><value>Recent</value></data>
+  <data name="TransformWatermark.Header" xml:space="preserve"><value>Watermark</value></data>
+  <data name="TransformNumbers.Content" xml:space="preserve"><value>Number the pages</value></data>
+  <data name="TransformReduce.Header" xml:space="preserve"><value>Reduce file size</value></data>
+  <data name="TransformReduceNone.Content" xml:space="preserve"><value>No</value></data>
+  <data name="TransformReduceLossless.Content" xml:space="preserve"><value>Nothing looks different</value></data>
+  <data name="TransformReduceBalanced.Content" xml:space="preserve"><value>Balanced</value></data>
+  <data name="TransformReduceSmall.Content" xml:space="preserve"><value>Smallest</value></data>
 </root>

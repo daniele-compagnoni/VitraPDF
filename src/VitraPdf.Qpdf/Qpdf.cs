@@ -187,8 +187,34 @@ internal sealed unsafe partial class Qpdf : IDisposable
         }
     }
 
+    /// <summary>A stream's bytes exactly as they are stored.</summary>
+    public byte[] RawStreamData(uint stream)
+    {
+        byte* buffer = null;
+        nuint length = 0;
+        int filtered = 0;
+        qpdf_oh_get_stream_data(_q, stream, 0 /* qpdf_dl_none */, &filtered, &buffer, &length);
+        Check();
+        try
+        {
+            return new ReadOnlySpan<byte>(buffer, checked((int)length)).ToArray();
+        }
+        finally
+        {
+            qpdf_oh_free_buffer(&buffer);
+        }
+    }
+
+    public void ReplaceStreamData(uint stream, byte[] data, string filter)
+    {
+        fixed (byte* bytes = data)
+            qpdf_oh_replace_stream_data(_q, stream, bytes, (nuint)data.Length, NewName(filter), qpdf_oh_new_null(_q));
+        Check();
+    }
+
     /// <param name="change">New protection, or none to remove it. Null leaves it as it was.</param>
-    public void Save(string path, SecurityChange? change, bool preserveStreams = true)
+    /// <param name="compact">Pack objects together and compress what is not compressed yet.</param>
+    public void Save(string path, SecurityChange? change, bool preserveStreams = true, bool compact = false)
     {
         qpdf_init_write(_q, path);
         Check();
@@ -198,7 +224,13 @@ internal sealed unsafe partial class Qpdf : IDisposable
                 1 /* screen readers always */, change.Copy ? 1 : 0, change.Assemble ? 1 : 0, change.Comment ? 1 : 0,
                 change.FillForms ? 1 : 0, change.Modify ? 1 : 0, change.Print ? 0 : 2 /* qpdf_r3p_none */, 1);
         // Leaves streams as they are, so XMP metadata stays readable by simple tools.
-        if (preserveStreams) qpdf_set_stream_data_mode(_q, 1);
+        if (compact)
+        {
+            qpdf_set_object_stream_mode(_q, 2 /* qpdf_o_generate */);
+            qpdf_set_compress_streams(_q, 1);
+            qpdf_set_decode_level(_q, 1 /* qpdf_dl_generalized */);
+        }
+        else if (preserveStreams) qpdf_set_stream_data_mode(_q, 1);
         qpdf_write(_q);
         Check();
     }
@@ -266,6 +298,9 @@ internal sealed unsafe partial class Qpdf : IDisposable
     [LibraryImport(Dll)] private static partial uint qpdf_get_root(nint q);
     [LibraryImport(Dll)] private static partial uint qpdf_get_trailer(nint q);
     [LibraryImport(Dll)] private static partial void qpdf_set_stream_data_mode(nint q, int mode);
+    [LibraryImport(Dll)] private static partial void qpdf_set_object_stream_mode(nint q, int mode);
+    [LibraryImport(Dll)] private static partial void qpdf_set_compress_streams(nint q, int value);
+    [LibraryImport(Dll)] private static partial void qpdf_set_decode_level(nint q, int level);
     [LibraryImport(Dll)] private static partial int qpdf_oh_get_generation(nint q, uint o);
     [LibraryImport(Dll)] private static partial void qpdf_replace_object(nint q, int id, int generation, uint o);
     [LibraryImport(Dll, StringMarshalling = StringMarshalling.Utf8)] private static partial int qpdf_oh_has_key(nint q, uint o, string key);

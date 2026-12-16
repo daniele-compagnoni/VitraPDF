@@ -4,7 +4,7 @@
 
 A personal, native Windows 11 PDF reader, manager and editor, with a free-form **Desk** for merging, splitting and mixing many PDFs.
 
-**Status:** Phase 10 built: visual signatures (drawn, typed or from a picture), certificate signatures from Windows or a `.pfx` file with an optional timestamp, and checking the signatures a file carries. Before it, annotations (highlight, underline, strikethrough, notes, pen, shapes, text, stamps) with a Notes list, form filling and flattening, and a Library of watched folders and added files, read in the background and searched by the words inside them, with favourites, reading status, tags, collections and saved searches, duplicates, renaming by pattern with undo, relinking, and a command palette (Ctrl+K). Editing works too: rotating, reordering, deleting, duplicating, extracting and inserting pages with undo; document information and XMP; outline editing, attachments and page labels; passwords and permissions ([measurements](docs/benchmarks.md)). It reads as before: search, outline, bookmarks, printing and more. The Desk has its canvas: documents as cards to move, stack, spread into pages and drag in and out, on several saved desks. Its zones merge, split and change documents, and an out tray saves them to a folder.
+**Status:** Phase 11 done: an MSIX package with Explorer right-click entries, Share, taskbar recents and notifications; cropping, page numbers, headers, footers and watermarks; reducing file size; exporting pages as images or text. Before it, visual signatures (drawn, typed or from a picture), certificate signatures from Windows or a `.pfx` file with an optional timestamp, and checking the signatures a file carries. Before it, annotations (highlight, underline, strikethrough, notes, pen, shapes, text, stamps) with a Notes list, form filling and flattening, and a Library of watched folders and added files, read in the background and searched by the words inside them, with favourites, reading status, tags, collections and saved searches, duplicates, renaming by pattern with undo, relinking, and a command palette (Ctrl+K). Editing works too: rotating, reordering, deleting, duplicating, extracting and inserting pages with undo; document information and XMP; outline editing, attachments and page labels; passwords and permissions ([measurements](docs/benchmarks.md)). It reads as before: search, outline, bookmarks, printing and more. The Desk has its canvas: documents as cards to move, stack, spread into pages and drag in and out, on several saved desks. Its zones merge, split and change documents, and an out tray saves them to a folder.
 
 ## Build
 
@@ -14,6 +14,7 @@ Needs Windows 11, the .NET 10 SDK and Visual Studio 2026 with the WinUI and C++ 
 .\build.ps1          # build and test
 .\build.ps1 -Run     # build, test and start the app
 .\build.ps1 -Publish # also make the native build in artifacts\publish
+.\tools\package.ps1  # make the MSIX package; add -Install to try it, -Uninstall to remove it
 ```
 
 If Windows blocks the script, run `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
