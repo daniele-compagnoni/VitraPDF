@@ -1,24 +1,69 @@
+<div align="center">
+
+<img src="assets/msix/Square150x150Logo.png" width="112" alt="VitraPDF logo">
+
 # VitraPDF
 
-A fast, native PDF reader, organiser and editor for Windows 11, with a free-form **Desk** for merging, splitting and mixing many PDFs.
+### The PDF app Windows 11 should have come with.
 
-Free and open source. No account, no telemetry, no cloud.
+Read, merge, split, edit, annotate and sign your PDFs in one fast, native app.<br>
+**Free. Open source. No account, no ads, no uploads.**
 
-**[Download for Windows 11](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-setup.exe)** · [Portable version](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-portable.zip) · [All releases](https://github.com/daniele-compagnoni/VitraPDF/releases)
+[![Download for Windows 11](https://img.shields.io/badge/Download_for_Windows_11-2F4B8F?style=for-the-badge)](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-setup.exe)
 
-![A PDF open in VitraPDF, with two more documents in tabs](docs/screenshots/reader.png)
+[Portable version](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-portable.zip) · [All releases](https://github.com/daniele-compagnoni/VitraPDF/releases) · [Features](#-your-pdfs-on-a-desk) · [Install](#install)
 
-![The Desk, with five PDFs laid out as cards](docs/screenshots/desk.png)
+<img src="docs/screenshots/reader.png" alt="A PDF open in VitraPDF, with two more documents in tabs">
 
-## Features
+</div>
 
-- **Read.** Opens in under half a second on a normal laptop. Search, text selection, outline, bookmarks, tabs, single-page, continuous and book layouts, night and sepia, printing.
-- **Arrange on the Desk.** Put documents on an endless canvas as cards, spread them into pages, stack and reorder them. Drop them on a zone to merge, split or change them.
-- **Edit pages.** Rotate, reorder, delete, duplicate, extract and insert, with undo. Crop, add page numbers, headers, footers and watermarks.
-- **Annotate and fill in.** Highlights, notes, pen, shapes, text and stamps. Fill in forms and flatten them.
-- **Sign.** Draw or type a signature, or sign with a certificate from Windows or a `.pfx` file. Check the signatures a file already carries.
-- **Organise.** A library of your folders, searchable by the words inside the files, with tags, collections, reading status and duplicate detection.
-- **And the rest.** Edit metadata, XMP, outlines and attachments. Set passwords. Reduce file size. Export pages as images or text.
+---
+
+You want to put three pages of a contract in front of an invoice and send it as one file. That shouldn't take a subscription, or uploading your contract to a website you've never heard of.
+
+With VitraPDF it takes a few seconds, and the files never leave your computer.
+
+## 🗂️ Your PDFs, on a desk
+
+This is what makes VitraPDF different. Drop your documents on an endless canvas and handle them **like paper**: spread them into pages, move them around, stack them, pull out the ones you need.
+
+Then drop them on a zone. **Merge** ten files into one. **Split** a book into chapters. **Transform** a whole pile at once. Changed your mind? Ctrl+Z.
+
+<div align="center">
+<img src="docs/screenshots/desk.png" alt="The Desk, with five PDFs laid out as cards">
+</div>
+
+## ⚡ Fast enough that you stop noticing it
+
+Built natively for Windows 11. No browser engine pretending to be an app.
+
+| | |
+|---|---|
+| From double-click to a sharp first page | **about 0.35 s** |
+| Opening another PDF while it's running | **about 0.1 s** |
+| Merging 20 files, 1,000 pages of text | **well under a second** once warmed up |
+| Dragging 200 pages around the Desk | **237 frames per second** |
+
+<sub>Measured on the laptop it was built on, with a 240 Hz display. Heavy files take longer. [Method and full results](docs/benchmarks.md).</sub>
+
+## ✨ Everything else you'd expect, and some you wouldn't
+
+- 📖 **Read in comfort.** Tabs, instant search, bookmarks, book layout, night and sepia modes. It remembers where you left off.
+- ✂️ **Fix that PDF.** Rotate, reorder, delete and insert pages. Crop them, number them, add a watermark, shrink the file so it fits in an email.
+- 🖊️ **Mark it up.** Highlight, underline, leave notes, draw with a pen, add shapes and stamps.
+- 📝 **Fill it in.** Complete forms on screen, and flatten them so the answers stay put.
+- ✍️ **Sign it.** Draw or type your signature, or sign with a real digital certificate. Got a signed file? See whether it was changed afterwards.
+- 🔎 **Find it again.** Point the Library at your folders and search *inside* every PDF at once. Tag them, group them, spot the duplicates.
+- 🔒 **Control it.** Add a password, set permissions, edit the title, author and the rest of the metadata.
+- ⌨️ **Fly through it.** Press **Ctrl+K** and type what you want to do.
+
+## 🛡️ Private by design
+
+- **Nothing is uploaded.** VitraPDF goes online only if you ask for a timestamp when signing.
+- **No account, no telemetry, no ads.** There is nothing to sign up for.
+- **Careful with strangers' files.** PDFs are read and drawn in separate processes with restricted rights.
+- **Careful with yours.** A file changes only when you save over it, and VitraPDF declines to save over a file it detects as damaged.
+- **You can check all of this.** The code is right here.
 
 ## Install
 
@@ -36,13 +81,6 @@ Get-FileHash .\VitraPDF-x64-setup.exe
 To open PDFs with VitraPDF by default, choose it in Windows **Settings > Apps > Default apps**.
 
 To remove it, use **Settings > Apps > Installed apps**. Your library and settings stay in `%LOCALAPPDATA%\VitraPDF`; delete that folder if you do not want to keep them.
-
-## Privacy and safety
-
-- Everything happens on your computer. VitraPDF connects to the internet only if you ask for a timestamp when signing.
-- Your library, settings and logs are stored in `%LOCALAPPDATA%\VitraPDF`.
-- PDFs are read and drawn in separate processes that run with restricted rights.
-- A file changes only when you save over it, and VitraPDF declines to save over a file it detects as damaged.
 
 ## Good to know
 
