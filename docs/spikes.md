@@ -1,6 +1,6 @@
 # Phase 1 spikes
 
-Throwaway experiments that answer one question each. Code is in `spikes/`.
+Throwaway experiments that answer one question each. The code was removed before 1.0; to run it, check out the `phase-1` tag (`git checkout phase-1`).
 
 | # | Question | Answer |
 |---|---|---|
@@ -110,7 +110,7 @@ The specification is at <https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfsta
 
 ### What we have to write ourselves
 
-The C API has no helpers for outlines, link targets or forms. The spike built them from the low-level object functions, in about 200 lines ([Pages.cs](../spikes/qpdf/Pages.cs)). No C++ wrapper was needed.
+The C API has no helpers for outlines, link targets or forms. The spike built them from the low-level object functions, in about 200 lines ([Pages.cs](https://github.com/daniele-compagnoni/VitraPDF/blob/phase-1/spikes/qpdf/Pages.cs)). No C++ wrapper was needed.
 
 | Merging pages alone | With our code |
 |---|---|
@@ -157,7 +157,7 @@ The folder is the one used for spike 1, after it has run once.
 
 **Setup:** WinUI 3 (Windows App SDK 2.7.2), Release build. 2560 x 1600 display at **240 Hz**, so one frame is 4.2 ms. Window 1319 x 795 effective pixels. Cards carry real page thumbnails, a name, a page count and a shadow.
 
-**The condition:** while anything moves, hand the movement to the compositor and feed it one shared value ([Motion.cs](../spikes/desk/Motion.cs)). Write final positions back when the gesture ends. Win2D is not needed.
+**The condition:** while anything moves, hand the movement to the compositor and feed it one shared value ([Motion.cs](https://github.com/daniele-compagnoni/VitraPDF/blob/phase-1/spikes/desk/Motion.cs)). Write final positions back when the gesture ends. Win2D is not needed.
 
 ### Frames per second
 
@@ -230,7 +230,7 @@ Add `--bench <file>` to run the measurements (about four minutes; keep the windo
 
 ### Recommendation
 
-Use **our own writer**, behind an interface. It is about 250 lines ([OwnSigner.cs](../spikes/signing/OwnSigner.cs)) on two things we already depend on. Before Phase 10 it needs encrypted-file support; until then it refuses them.
+Use **our own writer**, behind an interface. It is about 250 lines ([OwnSigner.cs](https://github.com/daniele-compagnoni/VitraPDF/blob/phase-1/spikes/signing/OwnSigner.cs)) on two things we already depend on. Before Phase 10 it needs encrypted-file support; until then it refuses them.
 
 Both libraries are young and mostly one person's work (SimpleSign created May 2026, miPDFlib October 2026). miPDFlib is the better fallback. Neither library's source was reviewed.
 
@@ -274,7 +274,7 @@ It built with no warnings, and every library worked.
 **Not tested under NativeAOT:** the Desk's composition and drag-out code, more complex XAML bindings and controls, and the two signing libraries. Publish with NativeAOT from Phase 2 on, so problems show up early.
 ### Trap
 
-Publishing an unpackaged WinUI app leaves out the compiled XAML (`.xbf`) and resource index (`.pri`). The published app crashes on start. A short rule in [aot.csproj](../spikes/aot/aot.csproj) copies them; the real app will need it.
+Publishing an unpackaged WinUI app leaves out the compiled XAML (`.xbf`) and resource index (`.pri`). The published app crashes on start. A short rule in [aot.csproj](https://github.com/daniele-compagnoni/VitraPDF/blob/phase-1/spikes/aot/aot.csproj) copies them; the real app will need it.
 
 ### Run it
 

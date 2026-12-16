@@ -48,6 +48,7 @@ try {
     Invoke-Dotnet publish src\VitraPdf.ShellExtension --configuration Release -p:Platform=x64 --output $extension
     Copy-Item (Join-Path $extension 'VitraPdf.ShellExtension.dll') $stage
     Get-ChildItem $stage -Recurse -Filter *.pdb | Remove-Item
+    Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt $stage
 
     # A packaged app's strings and XAML are looked up in resources.pri.
     Copy-Item (Join-Path $stage 'VitraPDF.pri') (Join-Path $stage 'resources.pri')

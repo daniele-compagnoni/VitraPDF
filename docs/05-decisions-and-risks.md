@@ -16,7 +16,7 @@
 |---|---|
 | Licence | MIT |
 | Languages | English first, Italian once strings are stable |
-| Distribution | GitHub Releases, then Microsoft Store and `winget` |
+| Distribution | 1.0 on GitHub Releases as a per-user setup program and a portable zip; then `winget`, then the Microsoft Store |
 | Updates | Through the Store or `winget`; no custom updater |
 | Desk zone names | Plain English (Merge, Split, Transform, Out tray) |
 | Merging a restricted file | Warn and ask before dropping its restrictions (decide by Phase 7) |
@@ -31,8 +31,8 @@
 | A later feature breaks under NativeAOT | Rework, or fall back to ReadyToRun | Publish with NativeAOT from Phase 2 on |
 | Explorer context menu needs packaged COM code | Extra complexity | Isolated project, late phase, app works without it |
 | Feature scope is large | Never finishing | Each phase ships something usable; pause points in the roadmap |
-| Unsigned installers trigger SmartScreen warnings | Poor first impression for others | Store distribution or a code-signing service |
-| "Vitra" is an existing furniture brand | Possible naming objection | Trademark check before publishing |
+| Unsigned installers trigger SmartScreen warnings | Poor first impression for others | 1.0 ships unsigned, with checksums and the warning explained in the README. Microsoft Store (which signs the package) next |
+| "Vitra" is an existing furniture brand | Possible naming objection | Checked in Phase 13: no product called VitraPDF found. Vitra AG holds VITRA marks, including class 42 (software design services). This was a web search, not legal advice; get a proper check before a Store listing or anything commercial |
 
 ## Honest limits
 - Apps cannot make themselves the default PDF reader. You choose it once in Windows Settings.
@@ -50,6 +50,6 @@
 - Page numbers, headers, footers and watermarks use Helvetica and take Western European characters only.
 - Reducing the size does not work out how large each picture is drawn: it assumes a picture could fill its page. A small logo saved at a huge resolution shrinks less than it could.
 - The right-click entries, receiving from Share, taskbar recents and notifications need the MSIX package. The plain build has none of them.
-- The MSIX is not code-signed yet, so it installs only with Developer Mode (`tools\package.ps1 -Install`). Signing belongs to Phase 13.
+- Nothing is code-signed yet. The setup program shows a SmartScreen warning, and the MSIX installs only with Developer Mode (`tools\package.ps1 -Install`), so releases do not carry it.
 - A file is called damaged, and not saved over, on qpdf's word or a page count that differs. Damage that both engines read without complaint, and read differently, is not noticed.
 - A screen reader hears a page as its plain text, in the order the file stores it. The structure of tagged PDFs (headings, tables, picture descriptions) is not passed on.
