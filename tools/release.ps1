@@ -35,7 +35,7 @@ try {
     Get-ChildItem $app -Recurse -Filter *.pdb | Remove-Item
     Copy-Item LICENSE, THIRD-PARTY-NOTICES.txt $app
 
-    $zip = Join-Path $output "VitraPDF-$version-x64-portable.zip"
+    $zip = Join-Path $output "VitraPDF-x64-portable.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::CreateFromDirectory($app, $zip, 'Optimal', $false)
 

@@ -4,6 +4,8 @@ A fast, native PDF reader, organiser and editor for Windows 11, with a free-form
 
 Free and open source. No account, no telemetry, no cloud.
 
+**[Download for Windows 11](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-setup.exe)** · [Portable version](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-portable.zip) · [All releases](https://github.com/daniele-compagnoni/VitraPDF/releases)
+
 ![A PDF open in VitraPDF, with two more documents in tabs](docs/screenshots/reader.png)
 
 ![The Desk, with five PDFs laid out as cards](docs/screenshots/desk.png)
@@ -22,13 +24,13 @@ Free and open source. No account, no telemetry, no cloud.
 
 You need Windows 11 on an x64 PC. Get the latest version from [Releases](https://github.com/daniele-compagnoni/VitraPDF/releases/latest):
 
-- **`VitraPDF-<version>-x64-setup.exe`** installs it for your account, with a Start menu entry. It does not need administrator rights.
-- **`VitraPDF-<version>-x64-portable.zip`** needs no installing: unzip it anywhere and run `VitraPDF.exe`.
+- **[VitraPDF-x64-setup.exe](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-setup.exe)** installs it for your account, with a Start menu entry. It does not need administrator rights.
+- **[VitraPDF-x64-portable.zip](https://github.com/daniele-compagnoni/VitraPDF/releases/latest/download/VitraPDF-x64-portable.zip)** needs no installing: unzip it anywhere and run `VitraPDF.exe`.
 
 The downloads are not code-signed yet, so the first time Windows SmartScreen says it *protected your PC*. Choose **More info**, then **Run anyway**. To check that a download is the file that was published, compare it with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\VitraPDF-1.0.0-x64-setup.exe
+Get-FileHash .\VitraPDF-x64-setup.exe
 ```
 
 To open PDFs with VitraPDF by default, choose it in Windows **Settings > Apps > Default apps**.

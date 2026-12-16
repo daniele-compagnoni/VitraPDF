@@ -32,6 +32,8 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        var icon = Path.Combine(AppContext.BaseDirectory, "VitraPDF.ico");
+        if (File.Exists(icon)) AppWindow.SetIcon(icon);
         var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
         AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(1200 * scale), (int)(800 * scale)));
         if (AppWindow.Presenter is OverlappedPresenter presenter)

@@ -8,6 +8,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <UseWinUI>true</UseWinUI>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\VitraPDF.ico</ApplicationIcon>
     <DefaultLanguage>en-US</DefaultLanguage>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishAot>true</PublishAot>
@@ -33,6 +34,10 @@
     <ProjectReference Include="..\VitraPdf.Qpdf\VitraPdf.Qpdf.csproj" />
     <ProjectReference Include="..\VitraPdf.Signing\VitraPdf.Signing.csproj" />
     <ProjectReference Include="..\VitraPdf.Library\VitraPdf.Library.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The window loads its taskbar and Alt+Tab icon from this file. -->
+    <Content Include="..\..\assets\VitraPDF.ico" Link="VitraPDF.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index,
        and the published app then crashes on start. Copy them across. -->
