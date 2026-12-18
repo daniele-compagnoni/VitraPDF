@@ -1,6 +1,8 @@
 name: Release
 
 # A v* tag builds, tests and drafts a GitHub Release. Running it by hand does the same without the draft.
+# Both also make the store-package artifact: the .msix to upload to Partner Center. It is unsigned, as the
+# Microsoft Store signs it, so it is kept out of the GitHub Release.
 on:
   push:
     tags: ['v*']
@@ -34,6 +36,18 @@ jobs:
         with:
           name: release
           path: artifacts/release/
+      - name: Make the Microsoft Store package
+        shell: powershell
+        run: |
+          .\tools\package.ps1
+          if ((Get-Content assets\msix\identity.json -Raw | ConvertFrom-Json).publisher -eq 'CN=VitraPDF') {
+            Write-Host '::warning::assets/msix/identity.json still has the development values. Partner Center will reject this package.'
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-package
+          path: artifacts/*.msix
+          if-no-files-found: error
 
   # A second, fresh machine: nothing from the build is on it except the files a user would download.
   clean-install:

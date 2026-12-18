@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Windows needs to know to install VitraPDF. tools\package.ps1 fills in the version. -->
+<!-- What Windows needs to know to install VitraPDF. tools\package.ps1 fills in the version, and the
+     identity from identity.json. -->
 <Package
     xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
     xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -9,11 +10,11 @@
     xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
     IgnorableNamespaces="uap rescap com desktop4 desktop5">
 
-  <Identity Name="VitraPDF" Publisher="CN=VitraPDF" Version="$VERSION$" ProcessorArchitecture="x64" />
+  <Identity Name="$IDENTITY_NAME$" Publisher="$PUBLISHER$" Version="$VERSION$" ProcessorArchitecture="x64" />
 
   <Properties>
     <DisplayName>VitraPDF</DisplayName>
-    <PublisherDisplayName>VitraPDF</PublisherDisplayName>
+    <PublisherDisplayName>$PUBLISHER_DISPLAY_NAME$</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
