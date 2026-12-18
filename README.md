@@ -116,7 +116,7 @@ C#, .NET 10 compiled with NativeAOT, WinUI 3, [PDFium](https://pdfium.googlesour
 | [Decisions and risks](docs/05-decisions-and-risks.md) | What is settled, open or risky |
 | [Measurements](docs/benchmarks.md) | How fast it is, against the targets |
 
-See also [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the [Changelog](CHANGELOG.md).
+See also [Privacy](PRIVACY.md), [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the [Changelog](CHANGELOG.md).
 
 ## The name
 

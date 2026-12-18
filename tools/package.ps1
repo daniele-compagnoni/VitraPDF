@@ -4,6 +4,8 @@
 .EXAMPLE
     .\tools\package.ps1
     Makes artifacts\VitraPDF-<version>-x64.msix. It is not signed, so Windows will not install it as it is.
+    It is the file to upload to the Microsoft Store, which signs it. Who the package says it is comes
+    from assets\msix\identity.json: copy the values from Partner Center, under Product identity.
 .EXAMPLE
     .\tools\package.ps1 -Install
     Also installs the build for your account, straight from artifacts\package. Needs Developer Mode.
@@ -19,9 +21,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $stage = Join-Path $root 'artifacts\package'
+$identity = Get-Content (Join-Path $root 'assets\msix\identity.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 if ($Uninstall) {
-    Get-AppxPackage -Name VitraPDF | Remove-AppxPackage
+    Get-AppxPackage -Name $identity.name | Remove-AppxPackage
     Write-Host 'VitraPDF is not installed.'
     return
 }
@@ -35,9 +38,9 @@ Push-Location $root
 try {
     if (-not (Test-Path native\qpdf\qpdf30.dll)) { & .\tools\get-qpdf.ps1 }
     # A development install runs from this folder, so it has to go before the folder can.
-    if (Get-AppxPackage -Name VitraPDF | Where-Object InstallLocation -eq $stage) {
+    if (Get-AppxPackage -Name $identity.name | Where-Object InstallLocation -eq $stage) {
         if (-not $Install) { throw 'VitraPDF is installed from artifacts\package. Run with -Uninstall first, or with -Install to replace it.' }
-        Get-AppxPackage -Name VitraPDF | Remove-AppxPackage -PreserveApplicationData
+        Get-AppxPackage -Name $identity.name | Remove-AppxPackage -PreserveApplicationData
     }
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 
@@ -56,7 +59,17 @@ try {
     Copy-Item assets\msix\*.png (Join-Path $stage 'Assets')
 
     $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version + '.0'
-    $manifest = (Get-Content assets\msix\AppxManifest.xml -Raw -Encoding UTF8).Replace('$VERSION$', $version)
+    $manifest = Get-Content assets\msix\AppxManifest.xml -Raw -Encoding UTF8
+    $values = @{
+        '$VERSION$'                = $version
+        '$IDENTITY_NAME$'          = $identity.name
+        '$PUBLISHER$'              = $identity.publisher
+        '$PUBLISHER_DISPLAY_NAME$' = $identity.publisherDisplayName
+    }
+    foreach ($key in $values.Keys) {
+        if (-not $values[$key]) { throw "assets\msix\identity.json is missing a value for $key" }
+        $manifest = $manifest.Replace($key, [Security.SecurityElement]::Escape($values[$key]))
+    }
     [IO.File]::WriteAllText((Join-Path $stage 'AppxManifest.xml'), $manifest)
 
     $packages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
