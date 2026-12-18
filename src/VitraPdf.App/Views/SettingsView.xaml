@@ -67,6 +67,12 @@
             <toolkit:SettingsCard Header="VitraPDF">
                 <TextBlock x:Name="VersionText" IsTextSelectionEnabled="True" />
             </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SettingsPrivacyPolicy">
+                <HyperlinkButton x:Uid="PrivacyPolicyLink" NavigateUri="https://github.com/daniele-compagnoni/VitraPDF/blob/main/PRIVACY.md" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SettingsLicences">
+                <Button x:Uid="LicencesButton" Click="OnShowLicences" />
+            </toolkit:SettingsCard>
         </StackPanel>
         </Grid>
     </ScrollViewer>

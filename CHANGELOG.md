@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings > About links to the privacy policy and shows the licences
+
 ## 1.0.0
 
 The first public release, for Windows 11 on x64.

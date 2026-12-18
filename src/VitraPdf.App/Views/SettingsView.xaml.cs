@@ -99,6 +99,40 @@ public sealed partial class SettingsView : UserControl
         if (await dialog.ShowAsync() == ContentDialogResult.Primary) ClearHistoryRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    private async void OnShowLicences(object sender, RoutedEventArgs e)
+    {
+        // The notices are long, so they go into a list, which only lays out what is in view.
+        var list = new ListView { SelectionMode = ListViewSelectionMode.None, Height = 420 };
+        foreach (var part in Licences())
+            list.Items.Add(new TextBlock { Text = part, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true });
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            RequestedTheme = ActualTheme,
+            Title = Strings.Get("LicencesTitle"),
+            Content = list,
+            CloseButtonText = Strings.Get("LicencesClose"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
+    }
+
+    /// <summary>VitraPDF's licence, then those of what it ships, in pieces of a few lines.</summary>
+    private static IEnumerable<string> Licences()
+    {
+        try
+        {
+            return new[] { "LICENSE", "THIRD-PARTY-NOTICES.txt" }
+                .SelectMany(name => File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, name)).Chunk(20))
+                .Select(lines => string.Join('\n', lines))
+                .ToList();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            return [Strings.Get("LicencesMissing")];
+        }
+    }
+
     private void ShowRegistration() =>
         RegisterButton.Content = Strings.Get(FileRegistration.IsRegistered ? "RegisterRemove" : "RegisterAdd");
 

@@ -38,6 +38,9 @@
   <ItemGroup>
     <!-- The window loads its taskbar and Alt+Tab icon from this file. -->
     <Content Include="..\..\assets\VitraPDF.ico" Link="VitraPDF.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Shown under Settings, About. -->
+    <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- Publishing an unpackaged WinUI app leaves out its compiled XAML and resource index,
        and the published app then crashes on start. Copy them across. -->
