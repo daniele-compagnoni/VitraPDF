@@ -48,14 +48,14 @@ Built natively for Windows 11. No browser engine pretending to be an app.
 
 ## ✨ Everything else you'd expect, and some you wouldn't
 
-- 📖 **Read in comfort.** Tabs, instant search, bookmarks, book layout, night and sepia modes. It remembers where you left off.
+- 📖 **Read in comfort.** Tabs, instant search, bookmarks that name themselves, book layout, night and sepia modes. It remembers where you left off.
 - ✂️ **Fix that PDF.** Rotate, reorder, delete and insert pages. Crop them, number them, add a watermark, shrink the file so it fits in an email.
 - 🖊️ **Mark it up.** Highlight, underline, leave notes, draw with a pen, add shapes and stamps.
 - 📝 **Fill it in.** Complete forms on screen, and flatten them so the answers stay put.
 - ✍️ **Sign it.** Draw or type your signature, or sign with a real digital certificate. Got a signed file? See whether it was changed afterwards.
 - 🔎 **Find it again.** Point the Library at your folders and search *inside* every PDF at once. Tag them, group them, spot the duplicates.
 - 🔒 **Control it.** Add a password, set permissions, edit the title, author and the rest of the metadata.
-- ⌨️ **Fly through it.** Press **Ctrl+K** and type what you want to do.
+- ⌨️ **Fly through it.** Press **Ctrl+K** and type what you want to do. New here? Press **F1** for the built-in guide, or take the three-minute tour on a practice document.
 
 ## 🛡️ Private by design
 

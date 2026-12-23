@@ -1095,7 +1095,6 @@ Passwords and permissions are in the same panel.</value></data>
   <data name="IntroBar.Title" xml:space="preserve"><value>New in VitraPDF 1.1</value></data>
   <data name="IntroBar.Message" xml:space="preserve"><value>Smart bookmarks that name themselves, where-you-left-off, page arrows in every layout, pictures in sticky notes, and drag-to-combine on the Desk. A short tour shows the main ideas.</value></data>
   <data name="IntroTour.Content" xml:space="preserve"><value>Take the tour</value></data>
-  <data name="IntroBar.CloseButtonText" xml:space="preserve"><value>Got it</value></data>
   <data name="SettingsHelp.Text" xml:space="preserve"><value>Help</value></data>
   <data name="SettingsTour.Header" xml:space="preserve"><value>Tour</value></data>
   <data name="SettingsTour.Description" xml:space="preserve"><value>Walk through the main features again, on a practice document.</value></data>
