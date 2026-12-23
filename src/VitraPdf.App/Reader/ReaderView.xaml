@@ -17,7 +17,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <ToggleButton x:Name="PanelButton" x:Uid="PanelButton" Click="OnPanelClick"><FontIcon Glyph="&#xE89F;" FontSize="16" /></ToggleButton>
@@ -49,7 +49,7 @@
                 </DropDownButton>
                 <Button x:Uid="ZoomInButton" Click="OnZoomIn"><FontIcon Glyph="&#xE710;" FontSize="14" /></Button>
             </StackPanel>
-            <StackPanel x:Name="RightTools" Grid.Column="2" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+            <StackPanel x:Name="RightTools" Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="12,0,0,0" HorizontalAlignment="Right">
                 <DropDownButton x:Name="ViewButton" x:Uid="ViewButton">
                     <FontIcon Glyph="&#xE7C3;" FontSize="16" />
                     <DropDownButton.Flyout>

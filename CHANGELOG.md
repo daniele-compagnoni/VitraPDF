@@ -6,6 +6,7 @@
 - Previous and next page arrows in the toolbar, in every layout. Left and Right turn the page whenever nothing scrolls sideways, and in one-page view the wheel and arrow keys carry on from the end of a page to the next without a stall. Alt+Right no longer turns the page as well as going forward
 - Dragging a card over another on the Desk lifts the card underneath, rings it and offers to combine them. Letting go opens a menu of suggestions: stack them in name order (so "Part 2" comes before "Part 10"), stack them the other way round, add to an existing stack, or place them side by side. Closing the menu leaves everything where it was
 - Sticky notes can carry an image: add one from a file or paste it from the clipboard when making or editing a note, and it shows under the words when the note is opened. The picture is kept inside the note in the PDF; other programs show the note's words only
+- The reader toolbar no longer squeezes the View button into a sliver beside the zoom controls
 
 ## 1.0.0
 
