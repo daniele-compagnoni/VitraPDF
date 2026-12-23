@@ -26,6 +26,8 @@ public sealed partial class DeskCardView : ContentControl
         UseSystemFocusVisuals = true;
         Shadow = _shadow ??= new ThemeShadow();
         Translation = new Vector3(0, 0, Resting);
+        CenterPoint = new Vector3((float)DeskState.CardWidth / 2, (float)DeskState.CardHeight / 2, 0);
+        ScaleTransition = new Vector3Transition();
     }
 
     public int Id { get; }
@@ -62,6 +64,9 @@ public sealed partial class DeskCardView : ContentControl
     }
 
     internal void Lift(bool lifted) => Translation = new Vector3((float)X, (float)Y, lifted ? Lifted : Resting);
+
+    /// <summary>Swells a little when something being dragged would be dropped onto it.</summary>
+    internal void Offer(bool offered) => Scale = offered ? new Vector3(1.06f, 1.06f, 1) : Vector3.One;
 
     internal void AskSelect(bool add) => SelectionAsked?.Invoke(this, add);
 

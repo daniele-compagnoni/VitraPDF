@@ -44,6 +44,7 @@ public sealed partial class DeskCanvas : Grid
     {
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent); // or presses on empty space go nowhere
         _overlay.Children.Add(_band);
+        SetUpPairing();
         Children.Add(_world);
         Children.Add(_overlay);
 
@@ -327,7 +328,9 @@ public sealed partial class DeskCanvas : Grid
                     return;
                 }
                 DragTo(dx / _zoom, dy / _zoom);
-                LightUnder(new Point(_grabbed!.X + dx / _zoom + DeskState.CardWidth / 2, _grabbed.Y + dy / _zoom + DeskState.CardHeight / 2));
+                var centre = new Point(_grabbed!.X + dx / _zoom + DeskState.CardWidth / 2, _grabbed.Y + dy / _zoom + DeskState.CardHeight / 2);
+                LightUnder(centre);
+                OfferTo(dx / _zoom, dy / _zoom, centre);
                 break;
             case Gesture.Band:
                 UpdateBand(position);
@@ -347,8 +350,12 @@ public sealed partial class DeskCanvas : Grid
         var grabbed = _grabbed;
         var at = e.GetCurrentPoint(this).Position;
         var zone = _zone?.Kind;
-        EndGesture(keep: true);
+        var offered = _gesture == Gesture.Cards ? _offered : null;
+        var dropped = offered is null ? null : _selected.Order().ToArray();
+        EndGesture(keep: offered is null);
         ReleasePointerCapture(e.Pointer);
+        if (offered is not null && dropped is not null)
+            PairDropped?.Invoke(offered.Id, dropped, new Point(offered.X * _zoom + _panX + DeskState.CardWidth * _zoom / 2, offered.Y * _zoom + _panY + DeskState.CardHeight * _zoom));
         if (click && grabbed is not null) Select([grabbed.Id]);
         if (menu) MenuAsked?.Invoke(at, zone);
     }
@@ -366,6 +373,7 @@ public sealed partial class DeskCanvas : Grid
         _gesture = Gesture.None;
         _band.Visibility = Visibility.Collapsed;
         LightUnder(null);
+        Withdraw();
         if (gesture == Gesture.Cards) EndDrag(keep);
         else if (gesture == Gesture.Zone) EndDrag(keep, _zone);
         else if (gesture == Gesture.Resize && _zone is { } sized)

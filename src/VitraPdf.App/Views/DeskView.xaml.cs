@@ -40,6 +40,7 @@ public sealed partial class DeskView : UserControl
         Surface.ZoneMoved += (kind, dx, dy) => Change(state => state.MoveZone(kind, dx, dy), deliver: false);
         Surface.ZoneResized += (kind, width, height) => Change(state => state.ResizeZone(kind, width, height), deliver: false);
         SetUpPanel();
+        SetUpPairing();
         Surface.DraggedOut += DragOut;
         Surface.CameraChanged += () =>
         {

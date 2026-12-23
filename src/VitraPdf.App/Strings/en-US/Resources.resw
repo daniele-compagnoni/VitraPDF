@@ -406,6 +406,13 @@
   <data name="MenuSpread" xml:space="preserve"><value>Spread into pages</value></data>
   <data name="MenuShowInFolder" xml:space="preserve"><value>Show in Explorer</value></data>
   <data name="MenuStack" xml:space="preserve"><value>Stack (Ctrl+G)</value></data>
+  <data name="PairHint" xml:space="preserve"><value>Drop to combine</value></data>
+  <data name="PairSeveral" xml:space="preserve"><value>{0} files</value></data>
+  <data name="PairStackOf" xml:space="preserve"><value>Stack of {0}</value></data>
+  <data name="PairStackThen" xml:space="preserve"><value>Stack: {0}, then {1}</value></data>
+  <data name="PairStackInOrder" xml:space="preserve"><value>Stack in name order: {0}, then {1}</value></data>
+  <data name="PairAddToStack" xml:space="preserve"><value>Add {0} to {1}</value></data>
+  <data name="PairBeside" xml:space="preserve"><value>Place side by side</value></data>
   <data name="MenuUnstack" xml:space="preserve"><value>Unstack (Ctrl+Shift+G)</value></data>
   <data name="MenuRenameStack" xml:space="preserve"><value>Rename stack…</value></data>
   <data name="MenuAlign" xml:space="preserve"><value>Align</value></data>
