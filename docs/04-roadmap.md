@@ -148,6 +148,15 @@ Small throwaway experiments, before any real code depends on them.
 
 ---
 
+## Release 1.1: keeping your place, and learning the app
+
+Done, tag `v1.1.0`. What it added is in `CHANGELOG.md`:
+1. Notices that close by themselves, page arrows and seamless page turning in every layout.
+2. Smart bookmarks and a Where you left off entry; pictures in sticky notes.
+3. The Desk: drop one card on another to combine them, and draw a rectangle to make a zone.
+4. A searchable guide (F1), a nine-step tour over a practice document, and a one-time introduction on Home.
+5. A review of design, colour and accessibility (`02-design.md`, section 7).
+
 ## Later ideas
 OCR, true redaction, long-term signature validation and e-ID, document comparison, automation from watched folders, ARM64 build, local AI summaries.
 

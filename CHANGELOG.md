@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.1.0 (in progress)
+## 1.1.0 (23 December 2026)
+
+A release about keeping your place and learning your way around: a guide and a tour in the app, smarter bookmarks, pictures in notes, and quicker work on the Desk.
 
 - Notices close by themselves: successes after a few seconds, warnings a little later. Errors, progress and notices with a button stay until dealt with
 - Previous and next page arrows in the toolbar, in every layout. Left and Right turn the page whenever nothing scrolls sideways, and in one-page view the wheel and arrow keys carry on from the end of a page to the next without a stall. Alt+Right no longer turns the page as well as going forward

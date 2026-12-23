@@ -65,6 +65,10 @@ Built natively for Windows 11. No browser engine pretending to be an app.
 - **Careful with yours.** A file changes only when you save over it, and VitraPDF declines to save over a file it detects as damaged.
 - **You can check all of this.** The code is right here.
 
+## What is new in 1.1
+
+Smart bookmarks that name themselves and a *Where you left off* entry, pictures in sticky notes, page arrows in every layout, dropping one card on another on the Desk to combine them, drawing a rectangle there to make a zone, and a guide with a three-minute tour built into the app. The full list is in the [changelog](CHANGELOG.md).
+
 ## Install
 
 You need Windows 11 on an x64 PC. Get the latest version from [Releases](https://github.com/daniele-compagnoni/VitraPDF/releases/latest):
