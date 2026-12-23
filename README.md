@@ -69,6 +69,11 @@ Built natively for Windows 11. No browser engine pretending to be an app.
 
 Smart bookmarks that name themselves and a *Where you left off* entry, pictures in sticky notes, page arrows in every layout, dropping one card on another on the Desk to combine them, drawing a rectangle there to make a zone, and a guide with a three-minute tour built into the app. The full list is in the [changelog](CHANGELOG.md).
 
+<div align="center">
+<img src="docs/screenshots/tour-4.png" alt="A tour note pointing at the sticky note tool" width="48%">
+<img src="docs/screenshots/guide.png" alt="The in-app guide, with its chapters and a search box" width="48%">
+</div>
+
 ## Install
 
 You need Windows 11 on an x64 PC. Get the latest version from [Releases](https://github.com/daniele-compagnoni/VitraPDF/releases/latest):
