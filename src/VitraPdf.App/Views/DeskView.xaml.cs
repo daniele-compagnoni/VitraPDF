@@ -21,6 +21,7 @@ public sealed partial class DeskView : UserControl
     public DeskView()
     {
         InitializeComponent();
+        NoticeLife.Attach(Notice);
         Surface.BandStyle = (Style)Resources["BandStyle"];
         Surface.Moved += (dx, dy) => Change(state => state.Move(Surface.Selection, dx, dy));
         Surface.SelectionChanged += () =>

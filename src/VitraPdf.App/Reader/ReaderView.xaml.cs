@@ -40,6 +40,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         _colours = colours;
         _document = DocumentRef.For(path);
         InitializeComponent();
+        NoticeLife.Attach(Notice);
         PanelTabs.SelectedItem = PagesTab;
         ShowChoices();
         AddShortcuts();

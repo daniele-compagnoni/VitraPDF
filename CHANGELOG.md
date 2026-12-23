@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (in progress)
+
+- Notices close by themselves: successes after a few seconds, warnings a little later. Errors, progress and notices with a button stay until dealt with
+
 ## 1.0.0
 
 The first public release, for Windows 11 on x64.

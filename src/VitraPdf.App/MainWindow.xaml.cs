@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(bool hasFiles)
     {
         InitializeComponent();
+        NoticeLife.Attach(Notice);
 
         SystemBackdrop = new MicaBackdrop();
         ExtendsContentIntoTitleBar = true;

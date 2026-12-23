@@ -38,6 +38,7 @@ public sealed partial class LibraryView : UserControl
     public LibraryView()
     {
         InitializeComponent();
+        NoticeLife.Attach(Notice);
         _place = new Place(PlaceKind.All, "", LibraryQuery.All);
         OrderBox.SelectedIndex = 0;
 
