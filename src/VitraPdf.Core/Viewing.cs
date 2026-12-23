@@ -92,6 +92,13 @@ public sealed class DocumentLayout
         return new PageBox(left, top, right - left, bottom - top);
     }
 
+    /// <summary>The first page of the row after (1) or before (-1) the one holding a page; the page itself at either end.</summary>
+    public int Step(int page, int direction)
+    {
+        int row = Math.Clamp(_rowOfPage[page] + Math.Sign(direction), 0, _rows.Count - 1);
+        return row == _rowOfPage[page] ? page : _rows[row].First;
+    }
+
     /// <returns>The first page of the first row that ends below <paramref name="y"/>, or of the last row.</returns>
     public int PageAt(double y) => _rows[RowAt(y)].First;
 

@@ -33,8 +33,10 @@
                 </Button>
             </StackPanel>
             <StackPanel x:Name="Tools" Grid.Column="1" Orientation="Horizontal" Spacing="4" IsHitTestVisible="False" Opacity="0.4">
+                <Button x:Name="PreviousPageButton" x:Uid="PreviousPageButton" IsEnabled="False" Click="OnPreviousPage"><FontIcon Glyph="&#xE70E;" FontSize="14" /></Button>
                 <TextBox x:Name="PageBox" x:Uid="PageBox" Width="64" TextAlignment="Right" KeyDown="OnPageBoxKey" />
-                <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock x:Name="PageCountText" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <Button x:Name="NextPageButton" x:Uid="NextPageButton" IsEnabled="False" Click="OnNextPage" Margin="0,0,12,0"><FontIcon Glyph="&#xE70D;" FontSize="14" /></Button>
                 <Button x:Uid="ZoomOutButton" Click="OnZoomOut"><FontIcon Glyph="&#xE738;" FontSize="14" /></Button>
                 <DropDownButton x:Name="ZoomButton" x:Uid="ZoomButton" MinWidth="88">
                     <DropDownButton.Flyout>

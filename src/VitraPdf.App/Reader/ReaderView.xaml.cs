@@ -181,6 +181,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
             : new DocumentLayout(_pages.Select(p => p.Turned(_turn)).ToArray(), _mode);
         Surface.Width = _layout.Width;
         Surface.Height = _layout.Height;
+        ShowStepButtons();
     }
 
     private PageBox BoxOf(int page) => _layout![Single ? 0 : page];
@@ -322,6 +323,7 @@ public sealed partial class ReaderView : UserControl, IDisposable
         if (page == _current) return;
         _current = page;
         if (PageBox.FocusState == FocusState.Unfocused) PageBox.Text = $"{page + 1}";
+        ShowStepButtons();
         SelectThumbnail();
         if (ShownSection == Section.Labels) FillInspector(); // it speaks of this page
     }
@@ -381,9 +383,29 @@ public sealed partial class ReaderView : UserControl, IDisposable
 
     private void GoTo(int page) => Jump(new Place(Math.Clamp(page, 0, Math.Max(_pages.Count - 1, 0)), 0));
 
+    /// <summary>Goes to the page, or the row of two pages, before or after this one. Where a layout has several on view, from the first.</summary>
     private void Turn1(int step)
     {
-        if (Single && _layout is not null) Show(new Place(_current + step, 0));
+        if (_layout is null || !_placed || _pages.Count == 0) return;
+        int to = Single ? Math.Clamp(_current + step, 0, _pages.Count - 1) : _layout.Step(_current, step);
+        if (to != _current) Show(new Place(to, 0));
+    }
+
+    private void ShowStepButtons()
+    {
+        bool ready = _layout is not null && _pages.Count > 0;
+        PreviousPageButton.IsEnabled = ready && _current > 0;
+        NextPageButton.IsEnabled = ready && (Single ? _current < _pages.Count - 1 : _layout!.Step(_current, 1) != _current);
+    }
+
+    private void OnPreviousPage(object sender, RoutedEventArgs e) => StepByButton(-1);
+
+    private void OnNextPage(object sender, RoutedEventArgs e) => StepByButton(1);
+
+    private void StepByButton(int step)
+    {
+        Turn1(step);
+        Scroller.Focus(FocusState.Programmatic); // so the arrow keys carry on from here
     }
 
     // ---- events ----
@@ -498,29 +520,48 @@ public sealed partial class ReaderView : UserControl, IDisposable
     private void OnScrollerKey(object sender, KeyRoutedEventArgs e)
     {
         if (OnMarkKey(e.Key)) e.Handled = true;
-        if (e.Handled || !Single || _layout is null) return;
+        if (e.Handled || _layout is null) return;
+        bool fitsAcross = Scroller.ScrollableWidth <= 1, plain = !Held(VirtualKey.Menu) && !Held(VirtualKey.Control);
+        // Sideways, with nothing to scroll that way, always means another page, in any layout.
+        int sideways = !fitsAcross || !plain ? 0 : e.Key switch { VirtualKey.Right => 1, VirtualKey.Left => -1, _ => 0 };
+        if (sideways != 0)
+        {
+            e.Handled = true;
+            Turn1(sideways);
+            return;
+        }
+        if (!Single) return;
         bool atTop = Scroller.VerticalOffset <= 1, atEnd = Scroller.VerticalOffset >= Scroller.ScrollableHeight - 1;
-        bool fitsAcross = Scroller.ScrollableWidth <= 1;
         int step = e.Key switch
         {
             VirtualKey.PageDown or VirtualKey.Down when atEnd => 1,
             VirtualKey.PageUp or VirtualKey.Up when atTop => -1,
-            VirtualKey.Right when fitsAcross => 1,
-            VirtualKey.Left when fitsAcross && !Held(VirtualKey.Menu) => -1,
             _ => 0,
         };
         if (step == 0) return;
         e.Handled = true;
         // Paging backwards lands at the end of the previous page.
-        if (step < 0 && e.Key is VirtualKey.PageUp or VirtualKey.Up && _current > 0) Show(new Place(_current - 1, 0.999));
+        if (step < 0 && _current > 0) Show(new Place(_current - 1, 0.999));
         else Turn1(step);
     }
 
+    private long _lastTurned;
+
+    /// <summary>
+    /// In single-page view the wheel carries on from the end of a page to the next, and back. One notch
+    /// turns one page: the rest of a free-spinning wheel is let go by.
+    /// </summary>
     private void OnWheel(object sender, PointerRoutedEventArgs e)
     {
-        if (!Single || _layout is null || Scroller.ScrollableHeight > 1 || Held(VirtualKey.Control)) return;
+        if (!Single || _layout is null || Held(VirtualKey.Control)) return;
         var delta = e.GetCurrentPoint(Scroller).Properties.MouseWheelDelta;
-        if (delta != 0) Turn1(-Math.Sign(delta));
+        if (delta == 0) return;
+        int step = -Math.Sign(delta);
+        bool atEdge = step > 0 ? Scroller.VerticalOffset >= Scroller.ScrollableHeight - 1 : Scroller.VerticalOffset <= 1;
+        if (!atEdge || Environment.TickCount64 - _lastTurned < 350) return;
+        _lastTurned = Environment.TickCount64;
+        if (step < 0 && _current > 0) Show(new Place(_current - 1, 0.999));
+        else Turn1(step);
     }
 
     private static bool Held(VirtualKey key) =>

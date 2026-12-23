@@ -99,3 +99,37 @@ public class ViewingTests
         Assert.Equal(8, cache.Bytes);
     }
 }
+
+public class PageStepTests
+{
+    private static readonly PageSize Page = new(600, 750);
+
+    [Fact]
+    public void Single_column_steps_one_page_and_stops_at_the_ends()
+    {
+        var layout = new DocumentLayout([Page, Page, Page]);
+        Assert.Equal(1, layout.Step(0, 1));
+        Assert.Equal(1, layout.Step(2, -1));
+        Assert.Equal(0, layout.Step(0, -1));
+        Assert.Equal(2, layout.Step(2, 1));
+    }
+
+    [Fact]
+    public void Pairs_step_a_whole_row_at_a_time()
+    {
+        var layout = new DocumentLayout([Page, Page, Page, Page, Page], LayoutMode.TwoPages);
+        Assert.Equal(2, layout.Step(1, 1));
+        Assert.Equal(0, layout.Step(3, -1));
+        Assert.Equal(4, layout.Step(3, 1));
+        Assert.Equal(4, layout.Step(4, 1));
+    }
+
+    [Fact]
+    public void A_book_starts_with_its_cover_alone()
+    {
+        var layout = new DocumentLayout([Page, Page, Page, Page], LayoutMode.Book);
+        Assert.Equal(1, layout.Step(0, 1));
+        Assert.Equal(3, layout.Step(2, 1));
+        Assert.Equal(0, layout.Step(1, -1));
+    }
+}
