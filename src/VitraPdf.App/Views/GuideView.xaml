@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="VitraPdf.App.Views.GuideView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer x:Name="Scroller">
+        <Grid Padding="32,24">
+            <StackPanel MaxWidth="860" HorizontalAlignment="Stretch" Spacing="12">
+                <TextBlock x:Uid="GuideTitle" FontFamily="Georgia" FontSize="36" AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock x:Uid="GuideIntro" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <AutoSuggestBox x:Name="Search" x:Uid="GuideSearch" QueryIcon="Find" TextChanged="OnSearchChanged" />
+                    <Button x:Name="TourButton" x:Uid="GuideTourButton" Grid.Column="1" Visibility="Collapsed" Style="{ThemeResource AccentButtonStyle}" Click="OnTour" />
+                </Grid>
+                <ItemsControl x:Name="Chapters" x:Uid="GuideChapters">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <StackPanel x:Name="Body" Spacing="12" Margin="0,8,0,0" />
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

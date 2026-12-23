@@ -46,6 +46,7 @@ public sealed partial class MainWindow : Window
         _home = new HomeView();
         _home.OpenRequested += (_, _) => PickFiles();
         _home.FileRequested += path => Open([path]);
+        ConnectGuide();
         _settingsView = new SettingsView();
         _settingsView.Changed += OnSettingsChanged;
         _settingsView.ClearHistoryRequested += (_, _) => ClearHistory();
@@ -394,10 +395,11 @@ public sealed partial class MainWindow : Window
         {
             "library" => _library,
             "desk" => _desk,
+            "guide" => _guide,
             "settings" => _settingsView,
             _ => _home,
         };
-        Rail.SelectedItem = name == "settings" ? Rail.SettingsItem : Rail.MenuItems.OfType<NavigationViewItem>().First(i => (string)i.Tag == name);
+        Rail.SelectedItem = name == "settings" ? Rail.SettingsItem : Rail.MenuItems.Concat(Rail.FooterMenuItems).OfType<NavigationViewItem>().First(i => (string)i.Tag == name);
         Title = "VitraPDF";
     }
 

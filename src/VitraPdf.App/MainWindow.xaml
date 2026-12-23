@@ -18,6 +18,7 @@
             <KeyboardAccelerator Modifiers="Control,Shift" Key="Tab" Invoked="OnPreviousTabKey" />
             <KeyboardAccelerator Key="F11" Invoked="OnFullScreenKey" />
             <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="OnPaletteKey" />
+            <KeyboardAccelerator Key="F1" Invoked="OnGuideKey" />
         </Grid.KeyboardAccelerators>
 
         <!-- Title bar: the mark, then the tabs, then room to drag the window. -->
@@ -51,6 +52,11 @@
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xF0E2;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Uid="RailGuide" Tag="guide">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE897;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
 
             <Grid>
                 <Grid.RowDefinitions>

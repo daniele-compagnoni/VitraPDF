@@ -951,4 +951,122 @@
   <data name="TransformReduceLossless.Content" xml:space="preserve"><value>Nothing looks different</value></data>
   <data name="TransformReduceBalanced.Content" xml:space="preserve"><value>Balanced</value></data>
   <data name="TransformReduceSmall.Content" xml:space="preserve"><value>Smallest</value></data>
+  <data name="RailGuide.Content" xml:space="preserve"><value>Guide</value></data>
+  <data name="CmdGuide" xml:space="preserve"><value>Open the guide</value></data>
+  <data name="CmdTour" xml:space="preserve"><value>Take the tour</value></data>
+  <data name="GuideTitle.Text" xml:space="preserve"><value>Guide</value></data>
+  <data name="GuideIntro.Text" xml:space="preserve"><value>Everything VitraPDF does, in a few lines each. Press Try it to do the thing right now.</value></data>
+  <data name="GuideSearch.PlaceholderText" xml:space="preserve"><value>Search the guide</value></data>
+  <data name="GuideSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Search the guide</value></data>
+  <data name="GuideTourButton.Content" xml:space="preserve"><value>Take the 3-minute tour</value></data>
+  <data name="GuideChapters.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Chapters</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Try it</value></data>
+  <data name="GuideNoResults" xml:space="preserve"><value>Nothing in the guide matches that.</value></data>
+  <data name="GuideResults" xml:space="preserve"><value>Matches</value></data>
+  <data name="GuideSample" xml:space="preserve"><value>Opened a practice document for you to try this on.</value></data>
+  <data name="GuideNeedsDocument" xml:space="preserve"><value>That needs a document. Open one, then try again.</value></data>
+
+  <data name="Guide_Read_Title" xml:space="preserve"><value>Read like a book</value></data>
+  <data name="Guide_Read_Promise" xml:space="preserve"><value>Open a PDF the way you left it: on the same page, at the same zoom.</value></data>
+  <data name="Guide_Read_Resume_Title" xml:space="preserve"><value>It remembers your place</value></data>
+  <data name="Guide_Read_Resume_Body" xml:space="preserve"><value>Close a document and open it next week: VitraPDF returns to the page, zoom and layout you were reading. After reopening, Where you left off waits at the top of the bookmarks panel, so you can wander through the document and jump straight back.</value></data>
+  <data name="Guide_Read_Tabs_Title" xml:space="preserve"><value>Several documents, one window</value></data>
+  <data name="Guide_Read_Tabs_Body" xml:space="preserve"><value>Every document gets a tab. Drop a PDF anywhere on the window to open it, or drag a tab down onto the Desk. Your tabs come back the next time you start.</value></data>
+  <data name="Guide_Read_Layouts_Title" xml:space="preserve"><value>Layouts and colours</value></data>
+  <data name="Guide_Read_Layouts_Body" xml:space="preserve"><value>The View menu switches between continuous scrolling, one page at a time, two pages, and a book with its cover alone. Sepia and Night modes rest your eyes, and F11 goes full screen.</value></data>
+  <data name="Guide_Read_Turning_Title" xml:space="preserve"><value>Turning pages</value></data>
+  <data name="Guide_Read_Turning_Body" xml:space="preserve"><value>Use the arrows beside the page number, the Left and Right keys, or the wheel. In one-page view a long page carries on into the next. Type a number in the page box to go to a page, and Alt+Left returns to where you jumped from.</value></data>
+  <data name="Guide_Read_Search_Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Guide_Read_Search_Body" xml:space="preserve"><value>Search finds every match in the document and highlights it. F3 moves to the next one and Shift+F3 to the one before.</value></data>
+
+  <data name="Guide_Mark_Title" xml:space="preserve"><value>Leave a ribbon where you stopped</value></data>
+  <data name="Guide_Mark_Promise" xml:space="preserve"><value>Bookmarks that name themselves, and an outline you can edit.</value></data>
+  <data name="Guide_Mark_SmartBookmark_Title" xml:space="preserve"><value>Smart bookmarks</value></data>
+  <data name="Guide_Mark_SmartBookmark_Body" xml:space="preserve"><value>Press Ctrl+D anywhere. The bookmark is named after the section you are in, taken from the document's own outline. Without an outline it uses the first words at that spot, and failing that the page number.</value></data>
+  <data name="Guide_Mark_BookmarkDetails_Title" xml:space="preserve"><value>Colours and notes</value></data>
+  <data name="Guide_Mark_BookmarkDetails_Body" xml:space="preserve"><value>Edit a bookmark in the side panel to rename it, give it a colour or write a note on it. Bookmarks belong to you, not to the file, so they never change the PDF.</value></data>
+  <data name="Guide_Mark_Outline_Title" xml:space="preserve"><value>The outline</value></data>
+  <data name="Guide_Mark_Outline_Body" xml:space="preserve"><value>The Outline tab shows the document's table of contents. You can add entries, rename them, move them with Alt and the arrow keys, and save them into the file.</value></data>
+  <data name="Guide_Mark_BackForward_Title" xml:space="preserve"><value>Back and forward</value></data>
+  <data name="Guide_Mark_BackForward_Body" xml:space="preserve"><value>After following a link or jumping to a bookmark, Alt+Left takes you back to where you were, and Alt+Right forward again, like a browser.</value></data>
+
+  <data name="Guide_Write_Title" xml:space="preserve"><value>Write on it like paper</value></data>
+  <data name="Guide_Write_Promise" xml:space="preserve"><value>Highlight, draw, type, and stick notes with pictures on any page.</value></data>
+  <data name="Guide_Write_Highlight_Title" xml:space="preserve"><value>Highlight, underline, strike through</value></data>
+  <data name="Guide_Write_Highlight_Body" xml:space="preserve"><value>Select some text and press a markup button on the Annotate bar. Pick a colour first, or change it later from the right-click menu of the mark.</value></data>
+  <data name="Guide_Write_Pen_Title" xml:space="preserve"><value>Draw with a pen</value></data>
+  <data name="Guide_Write_Pen_Body" xml:space="preserve"><value>Draw freehand with a mouse, touch or a pen. Lines, arrows, rectangles and ellipses are there too.</value></data>
+  <data name="Guide_Write_TextBox_Title" xml:space="preserve"><value>Type anywhere, and stamps</value></data>
+  <data name="Guide_Write_TextBox_Body" xml:space="preserve"><value>Click or drag with the Text tool and type straight onto the page. Stamps such as Approved go on in one click, and you can make your own.</value></data>
+  <data name="Guide_Write_StickyNote_Title" xml:space="preserve"><value>Sticky notes</value></data>
+  <data name="Guide_Write_StickyNote_Body" xml:space="preserve"><value>Choose the Sticky note tool, click on the page and write. The note stays as a small icon; click it any time to read, edit or delete it.</value></data>
+  <data name="Guide_Write_NoteImages_Title" xml:space="preserve"><value>Pictures in notes</value></data>
+  <data name="Guide_Write_NoteImages_Body" xml:space="preserve"><value>A note can carry a picture as well as words. Press Add image to pick a file, or copy a picture anywhere and press Paste image. The picture shows when you open the note and is saved inside it. Other PDF programs show the note's words only.</value></data>
+  <data name="Guide_Write_AllNotes_Title" xml:space="preserve"><value>Every note in one list</value></data>
+  <data name="Guide_Write_AllNotes_Body" xml:space="preserve"><value>The Notes tab in the side panel lists every note and mark in the document, with its page and author. Click one to go there.</value></data>
+  <data name="Guide_Write_Forms_Title" xml:space="preserve"><value>Fill in forms</value></data>
+  <data name="Guide_Write_Forms_Body" xml:space="preserve"><value>Click a form field and type. When you are done, Save a flattened copy from the Edit pages menu makes the answers part of the page.</value></data>
+
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Change anything</value></data>
+  <data name="Guide_Change_Promise" xml:space="preserve"><value>Pages, properties, metadata: nothing in the file is out of reach.</value></data>
+  <data name="Guide_Change_Pages_Title" xml:space="preserve"><value>Pages</value></data>
+  <data name="Guide_Change_Pages_Body" xml:space="preserve"><value>The Edit pages menu rotates, duplicates, deletes and reorders pages, inserts pages from another file or a blank one, and extracts pages to a new file. Drag thumbnails in the side panel to rearrange them.</value></data>
+  <data name="Guide_Change_Info_Title" xml:space="preserve"><value>Everything the file says about itself</value></data>
+  <data name="Guide_Change_Info_Body" xml:space="preserve"><value>Document information (F9) shows and edits the title, author, subject and keywords, the raw XMP, attachments and page labels. Nothing changes on disk until you save.</value></data>
+  <data name="Guide_Change_Finish_Title" xml:space="preserve"><value>Finishing touches</value></data>
+  <data name="Guide_Change_Finish_Body" xml:space="preserve"><value>Crop pages, add page numbers or a watermark, shrink the file so it fits in an email, or export pages as images or the text as a file. All are in the Edit pages menu.</value></data>
+  <data name="Guide_Change_Undo_Title" xml:space="preserve"><value>Undo, and saving</value></data>
+  <data name="Guide_Change_Undo_Body" xml:space="preserve"><value>Every edit can be undone and redone. Changes stay in the window until you press Save, and a dot on the tab shows there is something unsaved. Settings can keep the old file beside the new one as a backup.</value></data>
+
+  <data name="Guide_Protect_Title" xml:space="preserve"><value>Sign and protect</value></data>
+  <data name="Guide_Protect_Promise" xml:space="preserve"><value>Sign a document, check someone else's signature, lock it with a password.</value></data>
+  <data name="Guide_Protect_VisualSignature_Title" xml:space="preserve"><value>Sign with your handwriting</value></data>
+  <data name="Guide_Protect_VisualSignature_Body" xml:space="preserve"><value>In the Sign menu, draw your signature, type it, or import a picture of it. Place it on the page and drag to size it. It is saved for next time.</value></data>
+  <data name="Guide_Protect_CertificateSignature_Title" xml:space="preserve"><value>Sign with a certificate</value></data>
+  <data name="Guide_Protect_CertificateSignature_Body" xml:space="preserve"><value>A real digital signature uses your certificate, either one installed in Windows or a .pfx file, and can add a trusted timestamp. Anyone can then tell whether the document was changed after you signed.</value></data>
+  <data name="Guide_Protect_CheckSignatures_Title" xml:space="preserve"><value>Check a signature</value></data>
+  <data name="Guide_Protect_CheckSignatures_Body" xml:space="preserve"><value>Open a signed PDF and look under Signatures in Document information (F9). VitraPDF says who signed, when, and whether anything changed afterwards.</value></data>
+  <data name="Guide_Protect_Passwords_Title" xml:space="preserve"><value>Passwords and permissions</value></data>
+  <data name="Guide_Protect_Passwords_Body" xml:space="preserve"><value>Under Password and permissions in Document information (F9), set a password to open the file, and say whether people may print, copy or edit it. The encryption is AES-256.</value></data>
+
+  <data name="Guide_Desk_Title" xml:space="preserve"><value>Work with files like paper</value></data>
+  <data name="Guide_Desk_Promise" xml:space="preserve"><value>An endless desk where documents are cards you can spread, stack, merge and split.</value></data>
+  <data name="Guide_Desk_DeskStart_Title" xml:space="preserve"><value>Put files on the desk</value></data>
+  <data name="Guide_Desk_DeskStart_Body" xml:space="preserve"><value>Drag PDFs onto the Desk from Explorer, drag a tab down onto it, or press Add files. A card only points at your file, so nothing moves or changes on disk.</value></data>
+  <data name="Guide_Desk_DeskSpread_Title" xml:space="preserve"><value>Spread a document into pages</value></data>
+  <data name="Guide_Desk_DeskSpread_Body" xml:space="preserve"><value>Right-click a card and choose Spread to lay its pages out as separate cards. Pick pages up, move them between documents, and put them in a new order.</value></data>
+  <data name="Guide_Desk_DeskCombine_Title" xml:space="preserve"><value>Drop one card on another</value></data>
+  <data name="Guide_Desk_DeskCombine_Body" xml:space="preserve"><value>Drag a card over another and it lights up. Let go and a menu offers what makes sense: stack them in name order (so Part 2 comes before Part 10), stack them the other way round, or place them side by side. Close the menu to change nothing.</value></data>
+  <data name="Guide_Desk_DeskZones_Title" xml:space="preserve"><value>Zones: merge, split, transform</value></data>
+  <data name="Guide_Desk_DeskZones_Body" xml:space="preserve"><value>The Zones menu adds areas that act on the cards inside them. Merge joins documents into one file, Split cuts one into parts, Transform turns, numbers, watermarks or shrinks a whole pile at once and makes changed copies, and the out tray saves whatever you drop in it.</value></data>
+  <data name="Guide_Desk_DeskUndo_Title" xml:space="preserve"><value>Change your mind</value></data>
+  <data name="Guide_Desk_DeskUndo_Body" xml:space="preserve"><value>Every move on the Desk can be undone and redone. Stacks come apart again with Unstack, and your desk is waiting for you when you come back.</value></data>
+
+  <data name="Guide_Find_Title" xml:space="preserve"><value>Find things, and go fast</value></data>
+  <data name="Guide_Find_Promise" xml:space="preserve"><value>Search inside every PDF at once, and do anything from the keyboard.</value></data>
+  <data name="Guide_Find_LibrarySearch_Title" xml:space="preserve"><value>The Library</value></data>
+  <data name="Guide_Find_LibrarySearch_Body" xml:space="preserve"><value>Point the Library at your folders and it searches inside every PDF at once. Tag documents, group them into collections, and let it spot duplicates.</value></data>
+  <data name="Guide_Find_Palette_Title" xml:space="preserve"><value>The command palette</value></data>
+  <data name="Guide_Find_Palette_Body" xml:space="preserve"><value>Press Ctrl+K and type what you want to do, or the name of a document. Every command in the app is there, with its shortcut beside it.</value></data>
+  <data name="Guide_Find_Shortcuts_Title" xml:space="preserve"><value>Shortcuts worth knowing</value></data>
+  <data name="Guide_Find_Shortcuts_Body" xml:space="preserve"><value>Ctrl+O open, Ctrl+F find, Ctrl+G go to page, Ctrl+D bookmark, Ctrl+S save, Ctrl+Z undo, F4 side panel, F9 document information, F11 full screen, Ctrl+0 fit page, Ctrl+2 fit width, F1 this guide.</value></data>
+
+  <data name="SampleTitle" xml:space="preserve"><value>Welcome to VitraPDF</value></data>
+  <data name="SamplePage1Heading" xml:space="preserve"><value>Welcome to VitraPDF</value></data>
+  <data name="SamplePage1Body" xml:space="preserve"><value>This is a practice document. Mark it up, move its pages and break it however you like: it is a temporary copy, and your own files are never touched.
+Each page shows one idea. The outline on the left lists them, and Ctrl+D will use those titles to name your bookmarks.</value></data>
+  <data name="SamplePage2Heading" xml:space="preserve"><value>1. Read like a book</value></data>
+  <data name="SamplePage2Body" xml:space="preserve"><value>Close this document and open it again: you will be on the page you left. Try the arrows beside the page number, or turn pages with the Left and Right keys.
+Open the View menu and try the book layout, or the sepia and night colours.</value></data>
+  <data name="SamplePage3Heading" xml:space="preserve"><value>2. Write on it like paper</value></data>
+  <data name="SamplePage3Body" xml:space="preserve"><value>Select a sentence on this page and highlight it. Draw something with the pen. Then place a sticky note, and add a picture to it: paste one from the clipboard or pick a file.
+Click the note afterwards to see its picture.</value></data>
+  <data name="SamplePage4Heading" xml:space="preserve"><value>3. Change anything</value></data>
+  <data name="SamplePage4Body" xml:space="preserve"><value>Open Document information with F9 and change the title or the author. Use the Edit pages menu to rotate this page or move it.
+Nothing is written to disk until you save, and Ctrl+Z undoes any of it.</value></data>
+  <data name="SamplePage5Heading" xml:space="preserve"><value>4. Sign and protect</value></data>
+  <data name="SamplePage5Body" xml:space="preserve"><value>The Sign menu lets you draw, type or import a signature and place it on a page. A signature from a certificate can also be added, and any signed document can be checked under Signatures in Document information.
+Passwords and permissions are in the same panel.</value></data>
+  <data name="SamplePage6Heading" xml:space="preserve"><value>5. Work on the Desk</value></data>
+  <data name="SamplePage6Body" xml:space="preserve"><value>Send this document to the Desk with the command palette (Ctrl+K). There, spread it into pages, stack cards, drop one on another, and use the Merge, Split and Transform zones to work with files like paper.</value></data>
 </root>

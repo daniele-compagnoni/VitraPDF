@@ -70,7 +70,7 @@
                         </MenuFlyout>
                     </DropDownButton.Flyout>
                 </DropDownButton>
-                <DropDownButton x:Uid="PageMenuButton">
+                <DropDownButton x:Name="PageMenuButton" x:Uid="PageMenuButton">
                     <FontIcon Glyph="&#xE70F;" FontSize="16" />
                     <DropDownButton.Flyout>
                         <MenuFlyout Placement="Bottom">
