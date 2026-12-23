@@ -39,6 +39,18 @@ public sealed record SignaturePicture(int Width, int Height, byte[] Colour, byte
         return new SignaturePicture(w, h, Deflate(colour), Deflate(alpha));
     }
 
+    /// <summary>A picture from samples as a PDF image holds them.</summary>
+    /// <param name="colour">RGB, a byte each, not compressed.</param>
+    /// <param name="alpha">One byte of opacity per pixel, not compressed; null for opaque.</param>
+    /// <returns>Null when the samples are not the size the sides say.</returns>
+    public static SignaturePicture? FromSamples(int width, int height, byte[] colour, byte[]? alpha)
+    {
+        if (width is < 1 or > 8192 || height is < 1 or > 8192) return null;
+        long pixels = (long)width * height;
+        if (colour.Length != pixels * 3 || (alpha is not null && alpha.Length != pixels)) return null;
+        return new SignaturePicture(width, height, Deflate(colour), Deflate(alpha ?? Enumerable.Repeat((byte)255, (int)pixels).ToArray()));
+    }
+
     /// <summary>Back to premultiplied BGRA, to show on screen.</summary>
     public byte[] ToBgra()
     {

@@ -757,6 +757,13 @@
   <data name="MarkColour" xml:space="preserve"><value>Colour</value></data>
   <data name="DeleteMark" xml:space="preserve"><value>Delete</value></data>
   <data name="NewNote" xml:space="preserve"><value>New note</value></data>
+  <data name="NoteAddImage" xml:space="preserve"><value>Add image…</value></data>
+  <data name="NoteChangeImage" xml:space="preserve"><value>Change image…</value></data>
+  <data name="NotePasteImage" xml:space="preserve"><value>Paste image</value></data>
+  <data name="NoteRemoveImage" xml:space="preserve"><value>Remove image</value></data>
+  <data name="NoteImage" xml:space="preserve"><value>Image in the note</value></data>
+  <data name="NoteWithImage" xml:space="preserve"><value>with image</value></data>
+  <data name="NoteImageFailed" xml:space="preserve"><value>That picture could not be read. Try a PNG or JPEG file.</value></data>
   <data name="NewText" xml:space="preserve"><value>New text box</value></data>
   <data name="TextCannotShow" xml:space="preserve"><value>Some of these characters cannot be shown on the page. Text boxes and stamps take Western European letters; comments take any.</value></data>
   <data name="PreviewFailed" xml:space="preserve"><value>The change is kept, but the page could not be redrawn.</value></data>

@@ -192,14 +192,20 @@ internal sealed class SignatureMaker(XamlRoot root, ElementTheme theme, Func<Fun
         return SignaturePicture.FromBgra(bitmap.PixelWidth, bitmap.PixelHeight, pixels);
     }
 
-    private static async Task<SignaturePicture?> FromFileAsync(string path, bool clearWhite)
+    internal static async Task<SignaturePicture?> FromFileAsync(string path, bool clearWhite, int mostAcross = MostAcross)
     {
         var file = await StorageFile.GetFileFromPathAsync(path);
         using var stream = await file.OpenReadAsync();
+        return await FromStreamAsync(stream, clearWhite, mostAcross);
+    }
+
+    /// <summary>A picture of any kind Windows can read, no larger than asked across and with transparency kept.</summary>
+    internal static async Task<SignaturePicture?> FromStreamAsync(Windows.Storage.Streams.IRandomAccessStream stream, bool clearWhite, int mostAcross = MostAcross)
+    {
         var decoder = await BitmapDecoder.CreateAsync(stream);
         if ((long)decoder.PixelWidth * decoder.PixelHeight > 100_000_000) return null;
 
-        double scale = Math.Min(1, (double)MostAcross / Math.Max(decoder.PixelWidth, decoder.PixelHeight));
+        double scale = Math.Min(1, (double)mostAcross / Math.Max(decoder.PixelWidth, decoder.PixelHeight));
         var transform = new BitmapTransform
         {
             ScaledWidth = (uint)Math.Max(decoder.PixelWidth * scale, 1),

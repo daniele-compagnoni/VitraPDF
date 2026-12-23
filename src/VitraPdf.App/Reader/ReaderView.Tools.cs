@@ -183,11 +183,15 @@ public sealed partial class ReaderView
         if (made.Count > 0) await ReviseMarksAsync(state => made.Aggregate(state, (all, mark) => all.Put(mark)));
     }
 
+    /// <summary>Whether clicking an annotation says something: its comment or its picture, unless its words are drawn on the page already.</summary>
+    private static bool Shows(Mark mark) => mark.Kind is not (MarkKind.Text or MarkKind.Stamp) && (mark.Text.Length > 0 || (mark.Kind == MarkKind.Note && mark.Picture is not null));
+
     private void ShowComment(Mark mark, Point at)
     {
         var panel = new StackPanel { Spacing = 8, MaxWidth = 320 };
         if (mark.Author.Length > 0) panel.Children.Add(new TextBlock { Text = mark.Author, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        panel.Children.Add(new TextBlock { Text = mark.Text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true });
+        if (mark.Text.Length > 0) panel.Children.Add(new TextBlock { Text = mark.Text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true });
+        if (mark.Picture is { } picture) panel.Children.Add(ImageOf(picture, 240));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var edit = new Button { Content = Strings.Get("EditComment") };
         var delete = new Button { Content = Strings.Get("DeleteMark") };
@@ -240,7 +244,7 @@ public sealed partial class ReaderView
 
     private bool ClickableAt(Point point) => _tool == Tool.None && Under(point) is { Inside: true } hit
         && (BoxAt(hit.Element.Page, hit.X, hit.Y) is not null
-            || MarkAt(hit.Element.Page, hit.X, hit.Y) is { Text.Length: > 0, Kind: not (MarkKind.Text or MarkKind.Stamp) });
+            || MarkAt(hit.Element.Page, hit.X, hit.Y) is { } shown && Shows(shown));
 
     /// <returns>Whether the press belongs to a tool, so that it neither selects text nor follows a link.</returns>
     private bool ToolPressed(PointerRoutedEventArgs e)
@@ -477,8 +481,8 @@ public sealed partial class ReaderView
         if (_tool == Tool.Note)
         {
             var area = AreaAt(element, x, y, Appearance.NoteSize, Appearance.NoteSize, centred: true);
-            if (await AskWordsAsync("NewNote", "", drawn: false) is not { Length: > 0 } words) return;
-            mark = Core.Mark.Added(slot.Ref, MarkKind.Note, area) with { Text = words, Colour = 0xFFD54F, Upright = element.Turn };
+            if (await AskNoteAsync("NewNote", "", null) is not { } note) return;
+            mark = Core.Mark.Added(slot.Ref, MarkKind.Note, area) with { Text = note.Text, Picture = note.Picture, Colour = 0xFFD54F, Upright = element.Turn };
         }
         else
         {
@@ -633,7 +637,7 @@ public sealed partial class ReaderView
     {
         if (LinkAt(point) is not null || Under(point) is not { Inside: true } hit) return;
         if (BoxAt(hit.Element.Page, hit.X, hit.Y) is { } box) UseField(hit.Element.Page, box);
-        else if (MarkAt(hit.Element.Page, hit.X, hit.Y) is { Text.Length: > 0, Kind: not (MarkKind.Text or MarkKind.Stamp) } mark)
+        else if (MarkAt(hit.Element.Page, hit.X, hit.Y) is { } mark && Shows(mark))
             ShowComment(mark, point);
     }
 

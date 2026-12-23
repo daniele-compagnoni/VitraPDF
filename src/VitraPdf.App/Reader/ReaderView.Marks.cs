@@ -234,6 +234,7 @@ public sealed partial class ReaderView
                 var text = mark.Text.ReplaceLineEndings(" ");
                 var where = string.Format(Strings.Get("PageName"), page + 1);
                 if (mark.Author.Length > 0) where += $" · {mark.Author}";
+                if (mark.Kind == MarkKind.Note && mark.Picture is not null) where += $" · {Strings.Get("NoteWithImage")}";
                 var row = new PanelRow(text.Length > 0 ? text : KindName(mark.Kind), text.Length > 0 ? $"{KindName(mark.Kind)} · {where}" : where) { Item = mark };
                 row.Lead(new Ellipse { Width = 10, Height = 10, Fill = BrushOf(mark.Colour), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
                 row.ContextFlyout = MarkMenu(mark);
@@ -288,6 +289,14 @@ public sealed partial class ReaderView
 
     private async void EditWords(Mark mark)
     {
+        if (mark.Kind == MarkKind.Note)
+        {
+            if (await AskNoteAsync("EditComment", mark.Text, mark.Picture) is not { } note) return;
+            // The picture is written anew only when it has changed.
+            bool pictureChanged = !ReferenceEquals(note.Picture, mark.Picture);
+            await ReviseMarksAsync(state => state.Put(mark with { Text = note.Text, Picture = note.Picture, Redraw = mark.Redraw || pictureChanged }));
+            return;
+        }
         bool drawn = mark.Kind is MarkKind.Text or MarkKind.Stamp;
         var text = await AskWordsAsync(drawn ? "EditWords" : "EditComment", mark.Text, drawn);
         if (text is null || (drawn && text.Length == 0)) return;

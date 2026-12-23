@@ -170,7 +170,26 @@ internal static class Annotations
             Text = TextOf(pdf, annotation, "/Contents"),
             Author = TextOf(pdf, annotation, "/T"),
             Upright = Find(pdf, annotation, "/VPUpright") is { } up ? (int)pdf.Int(up) & 3 : 0,
+            Picture = kind == MarkKind.Note ? ReadPicture(pdf, annotation) : null,
         };
+    }
+
+    /// <returns>The picture kept with a note, or null when it has none or it cannot be read.</returns>
+    private static SignaturePicture? ReadPicture(Qpdf pdf, uint annotation)
+    {
+        try
+        {
+            if (Find(pdf, annotation, "/VPImage") is not { } image || !pdf.IsStream(image)) return null;
+            var about = pdf.StreamDictionary(image);
+            if (Find(pdf, about, "/Width") is not { } width || Find(pdf, about, "/Height") is not { } height) return null;
+            byte[]? alpha = null;
+            if (Find(pdf, about, "/SMask") is { } mask && pdf.IsStream(mask)) alpha = pdf.StreamData(mask);
+            return SignaturePicture.FromSamples((int)pdf.Int(width), (int)pdf.Int(height), pdf.StreamData(image), alpha);
+        }
+        catch (QpdfException)
+        {
+            return null;
+        }
     }
 
     private static int Colour(float[] parts, int otherwise)
@@ -448,6 +467,12 @@ internal static class Annotations
         if (mark.Kind is MarkKind.Text or MarkKind.Stamp or MarkKind.Signature) pdf.Set(annotation, "/VPUpright", pdf.NewInt(mark.Upright));
         if (mark.Kind == MarkKind.Signature) pdf.Set(annotation, "/VPSignature", pdf.Parse("true"));
         if (mark.Kind == MarkKind.Note) pdf.Set(annotation, "/VPUpright", pdf.NewInt(mark.Upright));
+        // A note's picture is ours alone: other readers show the words and leave it be.
+        if (mark.Kind == MarkKind.Note)
+        {
+            if (mark.Picture is { } picture) pdf.Set(annotation, "/VPImage", Image(pdf, picture));
+            else pdf.Remove(annotation, "/VPImage");
+        }
 
         var normal = pdf.NewDictionary();
         pdf.Set(normal, "/N", Form(pdf, appearance));
