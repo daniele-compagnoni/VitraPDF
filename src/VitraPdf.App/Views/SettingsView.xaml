@@ -52,6 +52,14 @@
                 <ToggleSwitch x:Name="BackupSwitch" x:Uid="BackupSwitch" Toggled="OnBackupToggled" />
             </toolkit:SettingsCard>
 
+            <TextBlock x:Uid="SettingsHelp" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <toolkit:SettingsCard x:Uid="SettingsTour">
+                <Button x:Uid="ReplayTour" Click="OnReplayTour" />
+            </toolkit:SettingsCard>
+            <toolkit:SettingsCard x:Uid="SettingsGuide">
+                <Button x:Uid="OpenGuide" Click="OnOpenGuide" />
+            </toolkit:SettingsCard>
+
             <TextBlock x:Uid="SettingsPrivacy" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
             <toolkit:SettingsCard x:Uid="SettingsHistory">
                 <ToggleSwitch x:Name="HistorySwitch" x:Uid="HistorySwitch" Toggled="OnHistoryToggled" />

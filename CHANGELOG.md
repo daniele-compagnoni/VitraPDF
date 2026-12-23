@@ -10,6 +10,7 @@
 - Smart bookmarks: Ctrl+D names a bookmark after the section it is in (from the outline), else after the first words at that spot, else by its page. After reopening a document, "Where you left off" sits at the top of the bookmarks panel, so you can wander off and jump straight back
 - A Guide in the app (rail, F1 or the palette): seven chapters on reading, bookmarks, writing, changing, signing, the Desk and finding things, searchable, each topic with a Try it button. Without a document open, Try it opens a practice document made in the temporary folder
 - A guided tour of eight steps (Guide screen or the palette): coach-marks on the real buttons over a practice document, from keeping your place to the Desk. Skip it any time
+- Home offers the tour and the guide, with a one-time "New in 1.1" note that is not shown again once closed. Settings can replay the tour or open the guide
 
 ## 1.0.0
 

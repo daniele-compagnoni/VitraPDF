@@ -34,6 +34,27 @@ public sealed partial class HomeView : UserControl
 
     private void OnOpen(object sender, RoutedEventArgs e) => OpenRequested?.Invoke(this, EventArgs.Empty);
 
+    public event EventHandler? TourRequested;
+
+    public event EventHandler? GuideRequested;
+
+    /// <summary>The introduction was closed, or its tour taken, so it need not come again.</summary>
+    public event EventHandler? IntroSeen;
+
+    /// <summary>Shows the introduction to this release, until it has been seen.</summary>
+    public void OfferIntro(bool show) => IntroBar.IsOpen = show;
+
+    private void OnTour(object sender, RoutedEventArgs e)
+    {
+        IntroBar.IsOpen = false;
+        IntroSeen?.Invoke(this, EventArgs.Empty);
+        TourRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnGuide(object sender, RoutedEventArgs e) => GuideRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnIntroClosed(InfoBar sender, InfoBarClosedEventArgs args) => IntroSeen?.Invoke(this, EventArgs.Empty);
+
     /// <summary>Empties the lists, after the history was cleared.</summary>
     public void Forget()
     {

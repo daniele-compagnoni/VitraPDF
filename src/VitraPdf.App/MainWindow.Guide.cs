@@ -12,6 +12,8 @@ namespace VitraPdf.App;
 // The guide: a place to read what the app does, and buttons that do it.
 public sealed partial class MainWindow
 {
+    private const string IntroVersion = "1.1";
+
     private const string SampleName = "Welcome to VitraPDF.pdf";
 
     private readonly GuideView _guide = new();
@@ -20,6 +22,12 @@ public sealed partial class MainWindow
     {
         _guide.TryRequested += TryFromGuide;
         _guide.TourRequested += (_, _) => StartTour();
+        _home.TourRequested += (_, _) => StartTour();
+        _home.GuideRequested += (_, _) => Visit("guide");
+        _home.IntroSeen += (_, _) => Save(Program.Settings with { IntroSeen = IntroVersion });
+        _settingsView.TourRequested += (_, _) => StartTour();
+        _settingsView.GuideRequested += (_, _) => Visit("guide");
+        _home.OfferIntro(Program.Settings.IntroSeen != IntroVersion);
     }
 
     private void OnGuideKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)

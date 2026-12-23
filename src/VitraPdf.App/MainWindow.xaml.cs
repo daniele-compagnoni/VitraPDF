@@ -46,7 +46,6 @@ public sealed partial class MainWindow : Window
         _home = new HomeView();
         _home.OpenRequested += (_, _) => PickFiles();
         _home.FileRequested += path => Open([path]);
-        ConnectGuide();
         _settingsView = new SettingsView();
         _settingsView.Changed += OnSettingsChanged;
         _settingsView.ClearHistoryRequested += (_, _) => ClearHistory();
@@ -56,6 +55,7 @@ public sealed partial class MainWindow : Window
         _settingsView.AddFolderRequested += (_, _) => _library.AddFolder(Root.XamlRoot);
         _desk = new DeskView();
         _desk.OpenRequested += OpenAt;
+        ConnectGuide();
 
         ApplyTheme(Program.Settings.Theme);
         ShowSpace("home");

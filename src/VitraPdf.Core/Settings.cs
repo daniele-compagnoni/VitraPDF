@@ -31,6 +31,9 @@ public sealed record AppSettings
     /// <summary>Written into annotations as their author. Empty adds none.</summary>
     public string AuthorName { get; set; } = "";
 
+    /// <summary>The release whose introduction was shown on the home page, so that it comes once.</summary>
+    public string IntroSeen { get; set; } = "";
+
     /// <summary>Address of a timestamp server for certificate signatures. Empty asks none.</summary>
     public string TimestampServer { get; set; } = "";
 }

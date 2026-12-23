@@ -52,6 +52,27 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void TheIntroductionIsRememberedOnce()
+    {
+        var folder = Directory.CreateTempSubdirectory("vitrapdf-intro").FullName;
+        try
+        {
+            var store = new SettingsStore(folder);
+            Assert.Equal("", store.Load().IntroSeen);
+            store.Save(store.Load() with { IntroSeen = "1.1" });
+            Assert.Equal("1.1", store.Load().IntroSeen);
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void TheHomeAndSettingsHelpIsWritten()
+    {
+        var words = Words();
+        foreach (var key in new[] { "HomeTour.Content", "HomeGuide.Content", "IntroBar.Title", "IntroBar.Message", "ReplayTour.Content", "OpenGuide.Content" }) Assert.True(words.ContainsKey(key), key);
+    }
+
+    [Fact]
     public void ThePracticeDocumentStringsAreWritten()
     {
         var words = Words();

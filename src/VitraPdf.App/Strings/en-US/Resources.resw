@@ -1089,4 +1089,18 @@ Passwords and permissions are in the same panel.</value></data>
   <data name="TourStep7Body" xml:space="preserve"><value>The Desk is a table for your documents. Spread them into pages, drop one card on another to stack or place them side by side, and use the Merge, Split and Transform zones.</value></data>
   <data name="TourStep8Title" xml:space="preserve"><value>That is the tour</value></data>
   <data name="TourStep8Body" xml:space="preserve"><value>The Guide has every feature in a few lines each, with a Try it button for each. Press F1 any time.</value></data>
+  <data name="HomeTour.Content" xml:space="preserve"><value>Take the 3-minute tour</value></data>
+  <data name="HomeGuide.Content" xml:space="preserve"><value>Read the guide</value></data>
+  <data name="HomeHint.Text" xml:space="preserve"><value>Tip: Ctrl+K finds any command or document, and F1 opens the guide.</value></data>
+  <data name="IntroBar.Title" xml:space="preserve"><value>New in VitraPDF 1.1</value></data>
+  <data name="IntroBar.Message" xml:space="preserve"><value>Smart bookmarks that name themselves, where-you-left-off, page arrows in every layout, pictures in sticky notes, and drag-to-combine on the Desk. A short tour shows the main ideas.</value></data>
+  <data name="IntroTour.Content" xml:space="preserve"><value>Take the tour</value></data>
+  <data name="IntroBar.CloseButtonText" xml:space="preserve"><value>Got it</value></data>
+  <data name="SettingsHelp.Text" xml:space="preserve"><value>Help</value></data>
+  <data name="SettingsTour.Header" xml:space="preserve"><value>Tour</value></data>
+  <data name="SettingsTour.Description" xml:space="preserve"><value>Walk through the main features again, on a practice document.</value></data>
+  <data name="ReplayTour.Content" xml:space="preserve"><value>Replay the tour</value></data>
+  <data name="SettingsGuide.Header" xml:space="preserve"><value>Guide</value></data>
+  <data name="SettingsGuide.Description" xml:space="preserve"><value>Everything the app does, searchable. Press F1 anywhere.</value></data>
+  <data name="OpenGuide.Content" xml:space="preserve"><value>Open the guide</value></data>
 </root>

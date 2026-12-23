@@ -31,6 +31,14 @@ public sealed partial class SettingsView : UserControl
 
     public event EventHandler? OpenLogsRequested;
 
+    public event EventHandler? TourRequested;
+
+    public event EventHandler? GuideRequested;
+
+    private void OnReplayTour(object sender, RoutedEventArgs e) => TourRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnOpenGuide(object sender, RoutedEventArgs e) => GuideRequested?.Invoke(this, EventArgs.Empty);
+
     public event EventHandler? ClearHistoryRequested;
 
     public event EventHandler? AddFolderRequested;

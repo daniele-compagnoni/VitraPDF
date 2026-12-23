@@ -10,6 +10,14 @@
                 <TextBlock x:Name="EmptyText" x:Uid="HomeEmpty" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <Button x:Name="OpenButton" x:Uid="HomeOpen" HorizontalAlignment="Center" Style="{ThemeResource AccentButtonStyle}" Click="OnOpen" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <Button x:Uid="HomeTour" Click="OnTour" />
+                    <Button x:Uid="HomeGuide" Click="OnGuide" />
+                </StackPanel>
+                <TextBlock x:Uid="HomeHint" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <InfoBar x:Name="IntroBar" x:Uid="IntroBar" Severity="Success" IsOpen="False" IsClosable="True" Closed="OnIntroClosed">
+                    <InfoBar.ActionButton><Button x:Uid="IntroTour" Click="OnTour" /></InfoBar.ActionButton>
+                </InfoBar>
 
                 <TextBlock x:Name="ContinueHeading" x:Uid="ContinueHeading" Visibility="Collapsed" Margin="0,16,0,0"
                            Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
