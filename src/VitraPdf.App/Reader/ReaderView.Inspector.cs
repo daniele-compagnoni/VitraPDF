@@ -95,7 +95,7 @@ public sealed partial class ReaderView
     private void Line(string text, bool quiet = false)
     {
         var block = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
-        if (quiet) block.Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+        if (quiet) block.Style = (Style)Resources["QuietText"];
         InspectorBody.Children.Add(block);
     }
 

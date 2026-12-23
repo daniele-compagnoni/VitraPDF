@@ -84,6 +84,13 @@ public sealed partial class MainWindow
                 ActionButtonContent = Strings.Get(step == TourSteps ? "TourFinish" : "TourNext"),
                 CloseButtonContent = Strings.Get("TourSkip"),
             };
+            var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+            escape.Invoked += (_, args) =>
+            {
+                args.Handled = true;
+                EndTour();
+            };
+            tip.KeyboardAccelerators.Add(escape);
             tip.ActionButtonClick += (_, _) => AdvanceTour();
             tip.CloseButtonClick += (_, _) => EndTour();
             _tip = tip;

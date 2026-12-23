@@ -86,6 +86,16 @@
                 <Setter Property="FontSize" Value="12" />
                 <Setter Property="FontWeight" Value="SemiBold" />
             </Style>
+            <Style x:Key="PairRingStyle" TargetType="Rectangle">
+                <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            </Style>
+            <Style x:Key="PairChipStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            </Style>
+            <Style x:Key="PairChipTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="12" />
+            </Style>
             <Style x:Key="BandStyle" TargetType="Rectangle">
                 <Setter Property="Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
                 <Setter Property="StrokeThickness" Value="1" />

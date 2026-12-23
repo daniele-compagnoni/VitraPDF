@@ -87,9 +87,30 @@ Continue reading (large cards with progress), recent files, favourites, recent d
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+Tab | Next tab |
 | Ctrl+K | Command palette: any action or file by name |
+| F1 | The guide |
 | F4 / F9 | Left panel / inspector |
 | F11 | Full screen |
 
 ## 6. Settings
 
 A standard Windows 11 settings page with cards: appearance, reading defaults, library folders, Desk behaviour, signatures and certificates, shortcuts, privacy (history, clear data), about and licences.
+
+## 7. Design, colour and accessibility review (release 1.1)
+
+A review of the whole app against sections 1 to 4 was carried out before 1.1. It looked at the colour palette, every control for an accessible name, the way code gives colours to controls, keyboard use, and the new Guide, tour and Desk zone-drawing menu.
+
+**What was checked**
+- The palette keeps its contrast tests (4.5:1 for text on the desk and on panels). No new colours were added in 1.1: the Guide, tour, home note and zone menu use theme resources only.
+- All controls written in XAML have names for screen readers. The controls made in code (form fields, outline chevrons, zone buttons, page ranges, the XML box) were read through and have names as well.
+- Headings in the Guide are marked as headings, and each Try it button says which topic it belongs to.
+- The tour never traps the keyboard: every step has Next and Skip the tour, and Esc ends it.
+
+**What was fixed**
+- *Wrong colours when the app theme differs from Windows.* Brushes read in code from the application's resources follow the Windows theme, not the Light or Dark theme chosen in Settings, so with, for example, Dark chosen on a light Windows, some text could be dark on dark. The Guide, the Inspector's quiet text, the page-numbers dialog's error text and the Desk's drop-to-combine ring and chip now take their colours from styles with theme resources, which follow the chosen theme and high contrast.
+- The tip on the home page used the tertiary text colour, which is too faint on the cream desk. It now uses the secondary one.
+- Tour notes were placed from stale positions and did not move when the window was resized. They are now placed after layout and follow resizes.
+
+**Not done, and why**
+- A Narrator listening pass and a pass in the Windows high-contrast themes were not run. They need a person at the screen; the styles above are written to support them.
+- The page-colour brushes that mark search hits, selections and form fields sit on the page, which is white by design, so they are the same in every theme. They stay as they are.
+- The signature maker's frame (on white paper) and the crop frame (over a dimmed picture) still use the application's accent and card stroke. They keep enough contrast in both themes and were left alone.

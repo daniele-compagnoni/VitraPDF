@@ -29,13 +29,15 @@ public sealed partial class DeskCanvas
     /// <summary>Cards were let go over another: the card, the cards let go, and a point just under it.</summary>
     public event Action<int, IReadOnlyList<int>, Point>? PairDropped;
 
+    /// <summary>The ring, chip and chip text take their colours from styles, so that they follow the theme chosen in the app, which is not always the one Windows has.</summary>
+    public (Style Ring, Style Chip, Style Text) PairStyles
+    {
+        set => (_ring.Style, _chip.Style, _chipText.Style) = value;
+    }
+
     private void SetUpPairing()
     {
-        var accent = (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
-        _ring.Stroke = accent;
         _ring.Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(34, 0, 120, 212));
-        _chip.Background = accent;
-        _chipText.Foreground = (Brush)Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"];
         _chip.Child = _chipText;
         _overlay.Children.Add(_ring);
         _overlay.Children.Add(_chip);

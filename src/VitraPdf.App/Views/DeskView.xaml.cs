@@ -23,6 +23,7 @@ public sealed partial class DeskView : UserControl
         InitializeComponent();
         NoticeLife.Attach(Notice);
         Surface.BandStyle = (Style)Resources["BandStyle"];
+        Surface.PairStyles = ((Style)Resources["PairRingStyle"], (Style)Resources["PairChipStyle"], (Style)Resources["PairChipTextStyle"]);
         Surface.Moved += (dx, dy) => Change(state => state.Move(Surface.Selection, dx, dy));
         Surface.SelectionChanged += () =>
         {

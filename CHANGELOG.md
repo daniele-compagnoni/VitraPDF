@@ -12,6 +12,7 @@
 - A guided tour of nine steps (Guide screen or the palette): coach-marks on the real buttons over a practice document, from keeping your place to the Library and the Desk. Skip it any time
 - Home offers the tour and the guide, with a one-time "New in 1.1" note that is not shown again once closed. Settings can replay the tour or open the guide
 - Desk: draw a rectangle on the empty desk and a menu asks which zone to make there (Merge, Split, Transform or Out tray), taking in the cards inside it. Clicking away dismisses it like any context menu
+- Review of design, colour and accessibility (docs/02-design.md, section 7): text and Desk colours that were taken from the Windows theme now follow the theme chosen in Settings, the home tip is easier to read, and Esc ends the tour
 
 ## 1.0.0
 

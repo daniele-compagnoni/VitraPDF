@@ -139,7 +139,7 @@ public sealed partial class ReaderView
         var mark = new TextBox { Header = Strings.Get("WatermarkText"), PlaceholderText = Strings.Get("WatermarkExample") };
         var strength = new Slider { Header = Strings.Get("WatermarkStrength"), Minimum = 5, Maximum = 80, Value = 20 };
         var diagonal = new CheckBox { Content = Strings.Get("WatermarkDiagonal"), IsChecked = true };
-        var trouble = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"] };
+        var trouble = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Style = (Style)Resources["TroubleText"] };
 
         var form = Column(place, style, first, skip, header, footer, mark, strength, diagonal, trouble);
         var dialog = new ContentDialog

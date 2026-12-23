@@ -51,12 +51,7 @@ public sealed partial class GuideView : UserControl
                 var title = new TextBlock { Text = Strings.Get(GuideContent.ChapterTitle(chapter)), FontSize = 24, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Georgia") };
                 AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level2);
                 heading.Children.Add(title);
-                heading.Children.Add(new TextBlock
-                {
-                    Text = Strings.Get(GuideContent.ChapterPromise(chapter)),
-                    TextWrapping = TextWrapping.Wrap,
-                    Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
-                });
+                heading.Children.Add(new TextBlock { Text = Strings.Get(GuideContent.ChapterPromise(chapter)), Style = (Style)Resources["GuideMuted"] });
                 Body.Children.Add(heading);
                 _headings[chapter.Id] = heading;
                 foreach (var topic in chapter.Topics) Body.Children.Add(Card(chapter, topic));
@@ -66,7 +61,7 @@ public sealed partial class GuideView : UserControl
         var found = GuideContent.Search(typed, Strings.Get).ToList();
         if (found.Count == 0)
         {
-            Body.Children.Add(new TextBlock { Text = Strings.Get("GuideNoResults"), Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] });
+            Body.Children.Add(new TextBlock { Text = Strings.Get("GuideNoResults"), Style = (Style)Resources["GuideMuted"] });
             return;
         }
         foreach (var (chapter, topic) in found) Body.Children.Add(Card(chapter, topic));
@@ -93,22 +88,11 @@ public sealed partial class GuideView : UserControl
             if (topic.Keys.Length > 0)
                 row.Children.Add(new Border
                 {
-                    Padding = new Thickness(8, 3, 8, 3),
-                    CornerRadius = new CornerRadius(4),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["ControlFillColorDefaultBrush"],
+                    Style = (Style)Resources["KeyChip"],
                     Child = new TextBlock { Text = topic.Keys, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), FontSize = 12 },
                 });
             panel.Children.Add(row);
         }
-        return new Border
-        {
-            Padding = new Thickness(16, 12, 16, 12),
-            CornerRadius = new CornerRadius(8),
-            BorderThickness = new Thickness(1),
-            BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
-            Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
-            Child = panel,
-        };
+        return new Border { Style = (Style)Resources["GuideCard"], Child = panel };
     }
 }

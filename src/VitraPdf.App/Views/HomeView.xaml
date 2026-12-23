@@ -14,7 +14,7 @@
                     <Button x:Uid="HomeTour" Click="OnTour" />
                     <Button x:Uid="HomeGuide" Click="OnGuide" />
                 </StackPanel>
-                <TextBlock x:Uid="HomeHint" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <TextBlock x:Uid="HomeHint" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <InfoBar x:Name="IntroBar" x:Uid="IntroBar" Severity="Success" IsOpen="False" IsClosable="True" Closed="OnIntroClosed">
                     <InfoBar.ActionButton><Button x:Uid="IntroTour" Click="OnTour" /></InfoBar.ActionButton>
                 </InfoBar>
