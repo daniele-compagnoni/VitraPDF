@@ -15,17 +15,19 @@ public sealed partial class GuideView : UserControl
     public GuideView()
     {
         InitializeComponent();
+        var jumps = new List<Button>();
         foreach (var chapter in GuideContent.Chapters)
         {
-            var jump = new Button { Content = Strings.Get(GuideContent.ChapterTitle(chapter)) };
+            var jump = new Button { Content = Strings.Get(GuideContent.ChapterTitle(chapter)), HorizontalAlignment = HorizontalAlignment.Stretch };
             var id = chapter.Id;
             jump.Click += (_, _) =>
             {
                 Search.Text = "";
                 if (_headings.TryGetValue(id, out var heading)) heading.StartBringIntoView();
             };
-            Chapters.Items.Add(jump);
+            jumps.Add(jump);
         }
+        Chapters.ItemsSource = jumps;
         Show("");
     }
 

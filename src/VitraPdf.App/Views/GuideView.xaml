@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <UserControl
     x:Class="VitraPdf.App.Views.GuideView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -38,13 +38,15 @@
                     <AutoSuggestBox x:Name="Search" x:Uid="GuideSearch" QueryIcon="Find" TextChanged="OnSearchChanged" />
                     <Button x:Name="TourButton" x:Uid="GuideTourButton" Grid.Column="1" Style="{ThemeResource AccentButtonStyle}" Click="OnTour" />
                 </Grid>
-                <ItemsControl x:Name="Chapters" x:Uid="GuideChapters">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                <!-- A grid, so that the chapter buttons wrap on a narrow window instead of running off its edge. -->
+                <ItemsRepeater x:Name="Chapters" x:Uid="GuideChapters">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout MinItemWidth="250" MinRowSpacing="8" MinColumnSpacing="8" ItemsStretch="Fill" />
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
                 <StackPanel x:Name="Body" Spacing="12" Margin="0,8,0,0" />
             </StackPanel>
         </Grid>
     </ScrollViewer>
 </UserControl>
+
