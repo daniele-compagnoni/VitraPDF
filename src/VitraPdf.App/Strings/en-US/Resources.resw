@@ -1078,17 +1078,19 @@ Passwords and permissions are in the same panel.</value></data>
   <data name="TourStep2Title" xml:space="preserve"><value>Leave a ribbon</value></data>
   <data name="TourStep2Body" xml:space="preserve"><value>Press Ctrl+D anywhere and the bookmark names itself after the section you are in. The side panel keeps your bookmarks, with Where you left off at the top.</value></data>
   <data name="TourStep3Title" xml:space="preserve"><value>Write like on paper</value></data>
-  <data name="TourStep3Body" xml:space="preserve"><value>The Annotate bar holds highlighters, a pen, text, stamps and sticky notes.</value></data>
+  <data name="TourStep3Body" xml:space="preserve"><value>The Annotate bar holds highlighters, a pen, shapes, text, stamps and sticky notes. It opens with the Annotate button.</value></data>
   <data name="TourStep4Title" xml:space="preserve"><value>Notes can carry pictures</value></data>
   <data name="TourStep4Body" xml:space="preserve"><value>Choose the sticky note, click the page, then add an image from a file or paste one. Click the note any time to see it again.</value></data>
   <data name="TourStep5Title" xml:space="preserve"><value>Everything the file says</value></data>
   <data name="TourStep5Body" xml:space="preserve"><value>Document information (F9) edits the title, author and other properties, and also holds the password and permissions and the signature check.</value></data>
   <data name="TourStep6Title" xml:space="preserve"><value>Sign it</value></data>
   <data name="TourStep6Body" xml:space="preserve"><value>Sign with your handwriting, or with a certificate that can be checked by anyone.</value></data>
-  <data name="TourStep7Title" xml:space="preserve"><value>Work with files like paper</value></data>
-  <data name="TourStep7Body" xml:space="preserve"><value>The Desk is a table for your documents. Spread them into pages, drop one card on another to stack or place them side by side, and use the Merge, Split and Transform zones.</value></data>
-  <data name="TourStep8Title" xml:space="preserve"><value>That is the tour</value></data>
-  <data name="TourStep8Body" xml:space="preserve"><value>The Guide has every feature in a few lines each, with a Try it button for each. Press F1 any time.</value></data>
+  <data name="TourStep7Title" xml:space="preserve"><value>Find anything again</value></data>
+  <data name="TourStep7Body" xml:space="preserve"><value>The Library searches inside every PDF in the folders you choose. Tag them, group them into collections and spot duplicates.</value></data>
+  <data name="TourStep8Title" xml:space="preserve"><value>Work with files like paper</value></data>
+  <data name="TourStep8Body" xml:space="preserve"><value>The Desk is a table for your documents. Spread them into pages, drop one card on another to stack or place them side by side, and use the Merge, Split and Transform zones.</value></data>
+  <data name="TourStep9Title" xml:space="preserve"><value>That is the tour</value></data>
+  <data name="TourStep9Body" xml:space="preserve"><value>The Guide has every feature in a few lines each, with a Try it button for each. Press F1 any time.</value></data>
   <data name="HomeTour.Content" xml:space="preserve"><value>Take the 3-minute tour</value></data>
   <data name="HomeGuide.Content" xml:space="preserve"><value>Read the guide</value></data>
   <data name="HomeHint.Text" xml:space="preserve"><value>Tip: Ctrl+K finds any command or document, and F1 opens the guide.</value></data>

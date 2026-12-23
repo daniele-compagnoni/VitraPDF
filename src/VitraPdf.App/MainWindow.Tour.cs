@@ -1,3 +1,4 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using VitraPdf.App.Reader;
@@ -7,9 +8,10 @@ namespace VitraPdf.App;
 // The tour: coach-marks on the real controls, over a practice document.
 public sealed partial class MainWindow
 {
-    private const int TourSteps = 8;
+    private const int TourSteps = 9;
 
     private TeachingTip? _tip;
+    private DispatcherQueueTimer? _tourSettle;
     private int _tourStep;
 
     private void StartTour()
@@ -17,57 +19,98 @@ public sealed partial class MainWindow
         _palette.Close(restoreFocus: false);
         EndTour();
         OpenSample();
-        _tourStep = 0;
         WhenReady(_ => ShowTourStep(1));
     }
 
     private void EndTour()
     {
-        if (_tip is null) return;
-        _tip.IsOpen = false;
         _tourStep = 0;
+        RemoveTip();
     }
 
-    private FrameworkElement? TourTargetOf(int step)
+    private void RemoveTip()
     {
-        FrameworkElement? Rail(string tag) => this.Rail.MenuItems.Concat(this.Rail.FooterMenuItems)
+        if (_tip is null) return;
+        _tip.IsOpen = false;
+        Root.Children.Remove(_tip);
+        _tip = null;
+    }
+
+    /// <returns>What a step points at, and on which side of it the note sits.</returns>
+    private (FrameworkElement? Target, TeachingTipPlacementMode Side) TourTargetOf(int step)
+    {
+        FrameworkElement? OnRail(string tag) => Rail.MenuItems.Concat(Rail.FooterMenuItems)
             .OfType<NavigationViewItem>().FirstOrDefault(i => (string)i.Tag == tag);
         var reader = Page.Content as ReaderView;
         return step switch
         {
-            1 => reader?.TourTarget("page"),
-            2 => reader?.TourTarget("panel"),
-            3 => reader?.TourTarget("annotate"),
-            4 => reader?.TourTarget("tools"),
-            5 => reader?.TourTarget("info"),
-            6 => reader?.TourTarget("sign"),
-            7 => Rail("desk"),
-            _ => Rail("guide"),
+            1 => (reader?.TourTarget("page"), TeachingTipPlacementMode.Center),
+            2 => (reader?.TourTarget("panel"), TeachingTipPlacementMode.Bottom),
+            3 => (reader?.TourTarget("tools"), TeachingTipPlacementMode.Bottom),
+            4 => (reader?.TourTarget("note"), TeachingTipPlacementMode.Bottom),
+            5 => (reader?.TourTarget("info"), TeachingTipPlacementMode.Bottom),
+            6 => (reader?.TourTarget("sign"), TeachingTipPlacementMode.Bottom),
+            7 => (OnRail("library"), TeachingTipPlacementMode.Right),
+            8 => (OnRail("desk"), TeachingTipPlacementMode.Right),
+            _ => (OnRail("guide"), TeachingTipPlacementMode.Right),
         };
     }
 
     private void ShowTourStep(int step)
     {
-        if (Page.Content is not ReaderView && step < 7)
+        _tourStep = step;
+        RemoveTip();
+        if (step == 7) ShowSpace("library");
+        else if (step == 8) ShowSpace("desk");
+        else if (step < 7 && Page.Content is not ReaderView)
         {
             EndTour(); // the reader went away: stop rather than point at nothing
             return;
         }
-        if (_tip is null)
+        // Wait for the layout to settle, so that the note is put where the control really is.
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            _tip = new TeachingTip { IsLightDismissEnabled = false, PreferredPlacement = TeachingTipPlacementMode.Auto };
-            _tip.ActionButtonClick += (_, _) => AdvanceTour();
-            _tip.CloseButtonClick += (_, _) => EndTour();
-            Root.Children.Add(_tip);
-        }
-        _tourStep = step;
-        _tip.IsOpen = false;
-        _tip.Target = TourTargetOf(step);
-        _tip.Title = Strings.Get($"TourStep{step}Title");
-        _tip.Subtitle = $"{Strings.Get($"TourStep{step}Body")}\n\n{string.Format(Strings.Get("TourStepOf"), step, TourSteps)}";
-        _tip.ActionButtonContent = Strings.Get(step == TourSteps ? "TourFinish" : "TourNext");
-        _tip.CloseButtonContent = Strings.Get("TourSkip");
-        _tip.IsOpen = true;
+            if (_tourStep != step) return;
+            Root.UpdateLayout();
+            var (target, side) = TourTargetOf(step);
+            if (target is null) return;
+            var tip = new TeachingTip
+            {
+                IsLightDismissEnabled = false,
+                PreferredPlacement = side,
+                Target = target,
+                Title = Strings.Get($"TourStep{step}Title"),
+                Subtitle = $"{Strings.Get($"TourStep{step}Body")}\n\n{string.Format(Strings.Get("TourStepOf"), step, TourSteps)}",
+                ActionButtonContent = Strings.Get(step == TourSteps ? "TourFinish" : "TourNext"),
+                CloseButtonContent = Strings.Get("TourSkip"),
+            };
+            tip.ActionButtonClick += (_, _) => AdvanceTour();
+            tip.CloseButtonClick += (_, _) => EndTour();
+            _tip = tip;
+            Root.Children.Add(tip);
+            tip.IsOpen = true;
+        });
+    }
+
+    /// <summary>The window changed size: put the note where its control has gone.</summary>
+    private void OnTourWindowResized(object sender, SizeChangedEventArgs e)
+    {
+        if (_tourStep == 0) return;
+        _tourSettle ??= CreateSettleTimer();
+        _tourSettle.Stop();
+        _tourSettle.Start();
+    }
+
+    private DispatcherQueueTimer CreateSettleTimer()
+    {
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(200);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) =>
+        {
+            if (_tourStep != 0) ShowTourStep(_tourStep);
+        };
+        return timer;
     }
 
     private void AdvanceTour()

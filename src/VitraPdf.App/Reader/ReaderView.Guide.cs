@@ -16,10 +16,12 @@ public sealed partial class ReaderView
         {
             case "page": return Scroller;
             case "panel": return PanelButton;
-            case "annotate": return AnnotateButton;
             case "tools":
                 ShowAnnotate(true);
-                return AnnotateBar;
+                return ToolButtons;
+            case "note":
+                ShowAnnotate(true);
+                return ToolButtons.Children.OfType<Microsoft.UI.Xaml.Controls.Primitives.ToggleButton>().FirstOrDefault(b => (string)b.Tag == "Note");
             case "info": return InspectorButton;
             case "sign": return SignButton;
             default: return null;
