@@ -80,6 +80,7 @@ public sealed partial class MainWindow
         Add("CmdHome", () => Visit("home"));
         Add("CmdLibrary", () => Visit("library"));
         Add("CmdDesk", () => Visit("desk"));
+        Add("CmdTour", StartTour);
         Add("CmdGuide", () => Visit("guide"), "F1");
         Add("CmdSettings", () => Visit("settings"));
         if (Tabs.SelectedIndex >= 0)

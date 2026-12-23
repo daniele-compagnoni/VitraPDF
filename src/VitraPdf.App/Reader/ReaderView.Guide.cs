@@ -9,6 +9,23 @@ public sealed partial class ReaderView
     /// <summary>Whether a document is shown, so that the guide can try something on it.</summary>
     internal bool IsReady => _layout is not null;
 
+    /// <summary>The control a step of the tour points at.</summary>
+    internal FrameworkElement? TourTarget(string id)
+    {
+        switch (id)
+        {
+            case "page": return Scroller;
+            case "panel": return PanelButton;
+            case "annotate": return AnnotateButton;
+            case "tools":
+                ShowAnnotate(true);
+                return AnnotateBar;
+            case "info": return InspectorButton;
+            case "sign": return SignButton;
+            default: return null;
+        }
+    }
+
     /// <summary>Does what a "Try it" button in the guide describes, on this document.</summary>
     internal void Guide(GuideAction action)
     {

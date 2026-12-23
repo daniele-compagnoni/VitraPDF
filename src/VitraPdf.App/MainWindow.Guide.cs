@@ -16,7 +16,11 @@ public sealed partial class MainWindow
 
     private readonly GuideView _guide = new();
 
-    private void ConnectGuide() => _guide.TryRequested += TryFromGuide;
+    private void ConnectGuide()
+    {
+        _guide.TryRequested += TryFromGuide;
+        _guide.TourRequested += (_, _) => StartTour();
+    }
 
     private void OnGuideKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {

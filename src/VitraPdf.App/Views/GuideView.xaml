@@ -14,7 +14,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <AutoSuggestBox x:Name="Search" x:Uid="GuideSearch" QueryIcon="Find" TextChanged="OnSearchChanged" />
-                    <Button x:Name="TourButton" x:Uid="GuideTourButton" Grid.Column="1" Visibility="Collapsed" Style="{ThemeResource AccentButtonStyle}" Click="OnTour" />
+                    <Button x:Name="TourButton" x:Uid="GuideTourButton" Grid.Column="1" Style="{ThemeResource AccentButtonStyle}" Click="OnTour" />
                 </Grid>
                 <ItemsControl x:Name="Chapters" x:Uid="GuideChapters">
                     <ItemsControl.ItemsPanel>

@@ -44,6 +44,14 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void EveryStepOfTheTourIsWritten()
+    {
+        var words = Words();
+        for (int i = 1; i <= 8; i++) Assert.True(words.ContainsKey($"TourStep{i}Title") && words.ContainsKey($"TourStep{i}Body"));
+        foreach (var key in new[] { "TourNext", "TourFinish", "TourSkip", "TourStepOf", "CmdTour", "CmdGuide" }) Assert.True(words.ContainsKey(key), key);
+    }
+
+    [Fact]
     public void ThePracticeDocumentStringsAreWritten()
     {
         var words = Words();
