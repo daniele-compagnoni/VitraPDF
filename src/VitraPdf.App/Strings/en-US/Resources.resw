@@ -1038,7 +1038,7 @@
   <data name="Guide_Desk_DeskCombine_Title" xml:space="preserve"><value>Drop one card on another</value></data>
   <data name="Guide_Desk_DeskCombine_Body" xml:space="preserve"><value>Drag a card over another and it lights up. Let go and a menu offers what makes sense: stack them in name order (so Part 2 comes before Part 10), stack them the other way round, or place them side by side. Close the menu to change nothing.</value></data>
   <data name="Guide_Desk_DeskZones_Title" xml:space="preserve"><value>Zones: merge, split, transform</value></data>
-  <data name="Guide_Desk_DeskZones_Body" xml:space="preserve"><value>The Zones menu adds areas that act on the cards inside them. Merge joins documents into one file, Split cuts one into parts, Transform turns, numbers, watermarks or shrinks a whole pile at once and makes changed copies, and the out tray saves whatever you drop in it.</value></data>
+  <data name="Guide_Desk_DeskZones_Body" xml:space="preserve"><value>The Zones menu adds areas that act on the cards inside them, and so does drawing a rectangle on the empty desk: a menu asks which kind of zone to make there, and clicking away cancels it. Merge joins documents into one file, Split cuts one into parts, Transform turns, numbers, watermarks or shrinks a whole pile at once and makes changed copies, and the out tray saves whatever you drop in it.</value></data>
   <data name="Guide_Desk_DeskUndo_Title" xml:space="preserve"><value>Change your mind</value></data>
   <data name="Guide_Desk_DeskUndo_Body" xml:space="preserve"><value>Every move on the Desk can be undone and redone. Stacks come apart again with Unstack, and your desk is waiting for you when you come back.</value></data>
 
@@ -1104,4 +1104,6 @@ Passwords and permissions are in the same panel.</value></data>
   <data name="SettingsGuide.Header" xml:space="preserve"><value>Guide</value></data>
   <data name="SettingsGuide.Description" xml:space="preserve"><value>Everything the app does, searchable. Press F1 anywhere.</value></data>
   <data name="OpenGuide.Content" xml:space="preserve"><value>Open the guide</value></data>
+  <data name="MenuMakeZone" xml:space="preserve"><value>Make a zone here</value></data>
+  <data name="MenuMoveZoneHere" xml:space="preserve"><value>Move {0} here</value></data>
 </root>

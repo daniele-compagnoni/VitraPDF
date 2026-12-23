@@ -37,6 +37,7 @@ public sealed partial class DeskView : UserControl
             else ShowMenu(at);
         };
         Surface.ZoneChosen += ChooseZone;
+        Surface.BandDrawn += ShowBandMenu;
         Surface.ZoneMoved += (kind, dx, dy) => Change(state => state.MoveZone(kind, dx, dy), deliver: false);
         Surface.ZoneResized += (kind, width, height) => Change(state => state.ResizeZone(kind, width, height), deliver: false);
         SetUpPanel();

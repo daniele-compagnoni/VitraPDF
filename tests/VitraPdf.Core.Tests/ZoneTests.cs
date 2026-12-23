@@ -5,6 +5,27 @@ namespace VitraPdf.Core.Tests;
 
 public sealed class ZoneTests
 {
+    [Fact]
+    public void ADrawnRectangleMakesTheZoneThereAndTakesInTheCardsInsideIt()
+    {
+        var state = Cards(3); // cards at the start, on a row
+        var card = state.Cards[0];
+        var made = state.PlaceZone(ZoneKind.Split, card.X - 20, card.Y - 60, 500, 400);
+        var zone = made.Zone(ZoneKind.Split)!;
+        Assert.Equal((card.X - 20, card.Y - 60, 500d), (zone.X, zone.Y, zone.Width));
+        Assert.Equal(ZoneKind.Split, made.ZoneOf(made.Cards.First(c => c.Id == card.Id)));
+    }
+
+    [Fact]
+    public void ADrawnRectangleMovesAZoneThatIsAlreadyThere()
+    {
+        var state = Cards(1).AddZone(ZoneKind.Merge, 2000, 0).MoveInto(ZoneKind.Merge, [1]);
+        var moved = state.PlaceZone(ZoneKind.Merge, 4000, 500, 800, 500);
+        Assert.Single(moved.Zones);
+        Assert.Equal((4000d, 500d, 800d), (moved.Zone(ZoneKind.Merge)!.X, moved.Zone(ZoneKind.Merge)!.Y, moved.Zone(ZoneKind.Merge)!.Width));
+        Assert.Equal(ZoneKind.Merge, moved.ZoneOf(moved.Cards[0])); // its card went with it
+    }
+
     private static DeskState Cards(int count) =>
         DeskState.Empty.Add(Enumerable.Range(1, count).Select(i => new DeskItem($"{i}.pdf")).ToArray(), 0, 0);
 

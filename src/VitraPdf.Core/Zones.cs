@@ -75,6 +75,22 @@ public sealed partial record DeskState
         return this with { Zones = [.. Zones, new DeskZone(kind, x, y, width, DeskZone.SmallestHeight)] };
     }
 
+    /// <summary>
+    /// Puts a zone on a drawn rectangle: made there, or, if the desk has one of that kind already, moved
+    /// there with its cards. The cards whose middles lie inside it are laid into it.
+    /// </summary>
+    public DeskState PlaceZone(ZoneKind kind, double x, double y, double width, double height)
+    {
+        var state = this;
+        if (Zone(kind) is { } old) state = state.CollapseZone(kind, false).MoveZone(kind, x - old.X, y - old.Y);
+        else state = state.AddZone(kind, x, y);
+        state = state.ResizeZone(kind, width, height);
+        var inside = state.Cards.Where(c => state.ZoneOf(c) is null
+            && c.X + CardWidth / 2 >= x && c.X + CardWidth / 2 <= x + width
+            && c.Y + CardHeight / 2 >= y && c.Y + CardHeight / 2 <= y + height).Select(c => c.Id).ToArray();
+        return inside.Length == 0 ? state : state.MoveInto(kind, inside);
+    }
+
     /// <summary>Takes a zone away. Its cards stay on the desk, shown again if they were tucked in.</summary>
     public DeskState HideZone(ZoneKind kind) =>
         Zone(kind) is null ? this : this with { Zones = Zones.Where(z => z.Kind != kind).ToArray() };

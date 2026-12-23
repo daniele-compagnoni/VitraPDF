@@ -142,6 +142,40 @@ public sealed partial class DeskView
         return menu;
     }
 
+    /// <summary>A rectangle was drawn on the empty desk: asks what kind of zone to make of it.</summary>
+    private void ShowBandMenu(Windows.Foundation.Rect area, Point at)
+    {
+        EnsureLoaded();
+        var menu = new MenuFlyout();
+        menu.Items.Add(new MenuFlyoutItem { Text = Strings.Get("MenuMakeZone"), IsEnabled = false });
+        foreach (var kind in Enum.GetValues<ZoneKind>())
+        {
+            var item = new MenuFlyoutItem
+            {
+                Text = _history.Current.Zone(kind) is null ? ZoneName(kind) : string.Format(Strings.Get("MenuMoveZoneHere"), ZoneName(kind)),
+            };
+            var chosen = kind;
+            item.Click += (_, _) => PlaceZone(chosen, area);
+            menu.Items.Add(item);
+        }
+        // Whatever closes the menu, the rectangle goes with it, as with a Windows context menu.
+        menu.Closed += (_, _) => Surface.HideBand();
+        menu.ShowAt(Surface, at);
+    }
+
+    private void PlaceZone(ZoneKind kind, Windows.Foundation.Rect area)
+    {
+        EnsureLoaded();
+        _active = kind;
+        Change(state => state.PlaceZone(kind, area.X, area.Y, area.Width, area.Height));
+        RefreshPanel();
+        if (Surface.Zones.TryGetValue(kind, out var view))
+        {
+            Surface.UpdateLayout();
+            Surface.Reveal(view.Bounds);
+        }
+    }
+
     private void ShowZoneMenu(ZoneKind kind, Point at)
     {
         if (_history.Current.Zone(kind) is not { } zone) return;

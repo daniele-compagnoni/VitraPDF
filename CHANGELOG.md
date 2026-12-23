@@ -11,6 +11,7 @@
 - A Guide in the app (rail, F1 or the palette): seven chapters on reading, bookmarks, writing, changing, signing, the Desk and finding things, searchable, each topic with a Try it button. Without a document open, Try it opens a practice document made in the temporary folder
 - A guided tour of nine steps (Guide screen or the palette): coach-marks on the real buttons over a practice document, from keeping your place to the Library and the Desk. Skip it any time
 - Home offers the tour and the guide, with a one-time "New in 1.1" note that is not shown again once closed. Settings can replay the tour or open the guide
+- Desk: draw a rectangle on the empty desk and a menu asks which zone to make there (Merge, Split, Transform or Out tray), taking in the cards inside it. Clicking away dismisses it like any context menu
 
 ## 1.0.0
 

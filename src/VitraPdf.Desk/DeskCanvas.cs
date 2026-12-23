@@ -26,6 +26,7 @@ public sealed partial class DeskCanvas : Grid
     private readonly Canvas _world = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private readonly Canvas _overlay = new() { IsHitTestVisible = false };
     private readonly Rectangle _band = new() { Visibility = Visibility.Collapsed };
+    private bool _bandExtends; // drawn with Ctrl or Shift: it only adds to the selection
     private readonly Dictionary<int, DeskCardView> _cards = [];
     private readonly HashSet<int> _selected = [];
     private readonly Dictionary<ZoneKind, DeskZoneView> _zones = [];
@@ -85,6 +86,9 @@ public sealed partial class DeskCanvas : Grid
 
     /// <summary>A zone was clicked or given focus.</summary>
     public event Action<ZoneKind>? ZoneChosen;
+
+    /// <summary>A rectangle was drawn on the empty desk: where on the desk it is, and where the pointer let go.</summary>
+    public event Action<Rect, Point>? BandDrawn;
 
     /// <summary>A zone, and the cards in it, were dragged or nudged by this much.</summary>
     public event Action<ZoneKind, double, double>? ZoneMoved;
@@ -272,6 +276,7 @@ public sealed partial class DeskCanvas : Grid
         else if (card is null)
         {
             _gesture = Gesture.Band;
+            _bandExtends = extend;
             _selectedAtPress = extend ? [.. _selected] : [];
             Select(_selectedAtPress);
         }
@@ -345,6 +350,7 @@ public sealed partial class DeskCanvas : Grid
     private void OnReleased(object sender, PointerRoutedEventArgs e)
     {
         if (_gesture == Gesture.None) return;
+        var gesture = _gesture;
         bool click = _gesture == Gesture.Press && _narrowOnRelease;
         bool menu = _gesture == Gesture.Pan && _rightButton && !_narrowOnRelease;
         var grabbed = _grabbed;
@@ -352,8 +358,15 @@ public sealed partial class DeskCanvas : Grid
         var zone = _zone?.Kind;
         var offered = _gesture == Gesture.Cards ? _offered : null;
         var dropped = offered is null ? null : _selected.Order().ToArray();
+        var drawn = gesture == Gesture.Band && !_bandExtends ? new Rect(_pressed, at) : Rect.Empty;
         EndGesture(keep: offered is null);
         ReleasePointerCapture(e.Pointer);
+        if (!drawn.IsEmpty && drawn.Width >= 24 && drawn.Height >= 24)
+        {
+            ShowBand(drawn);
+            var corner = ToDesk(new Point(drawn.X, drawn.Y));
+            BandDrawn?.Invoke(new Rect(corner.X, corner.Y, drawn.Width / _zoom, drawn.Height / _zoom), at);
+        }
         if (offered is not null && dropped is not null)
             PairDropped?.Invoke(offered.Id, dropped, new Point(offered.X * _zoom + _panX + DeskState.CardWidth * _zoom / 2, offered.Y * _zoom + _panY + DeskState.CardHeight * _zoom));
         if (click && grabbed is not null) Select([grabbed.Id]);
@@ -385,14 +398,23 @@ public sealed partial class DeskCanvas : Grid
         if (gesture == Gesture.Pan) CameraChanged?.Invoke();
     }
 
-    private void UpdateBand(Point to)
+    /// <summary>Keeps the rectangle on show, while a menu asks what to make of it.</summary>
+    private void ShowBand(Rect rect)
     {
-        var rect = new Rect(_pressed, to);
         _band.Visibility = Visibility.Visible;
         Canvas.SetLeft(_band, rect.X);
         Canvas.SetTop(_band, rect.Y);
         _band.Width = rect.Width;
         _band.Height = rect.Height;
+    }
+
+    /// <summary>Takes the rectangle away again.</summary>
+    public void HideBand() => _band.Visibility = Visibility.Collapsed;
+
+    private void UpdateBand(Point to)
+    {
+        var rect = new Rect(_pressed, to);
+        ShowBand(rect);
 
         var from = ToDesk(new Point(rect.X, rect.Y));
         var inside = new Rect(from.X, from.Y, rect.Width / _zoom, rect.Height / _zoom);
