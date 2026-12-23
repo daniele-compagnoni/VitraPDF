@@ -154,7 +154,20 @@ public sealed class EngineTests : IDisposable
         // asked for first: its one line is halfway down. The first page's two lines are near its top.
         Assert.Equal(0.5, await InkHeight(copy, 0), 0.05);
         Assert.InRange(await InkHeight(copy, 1), 0.38, 0.48);
-        Assert.False(File.Exists(Path.Combine(_folder, "cancelled.pdf")) && new FileInfo(Path.Combine(_folder, "cancelled.pdf")).Length > 0);
+        Assert.False(Written(Path.Combine(_folder, "cancelled.pdf")));
+
+        // The spooler may remove the empty file of a cancelled job while it is looked at, so a missing file counts as nothing written.
+        static bool Written(string file)
+        {
+            try
+            {
+                return File.Exists(file) && new FileInfo(file).Length > 0;
+            }
+            catch (FileNotFoundException)
+            {
+                return false;
+            }
+        }
 
         static bool Ready(string file) => File.Exists(file) && new FileInfo(file).Length > 0 && File.ReadAllText(file).TrimEnd().EndsWith("%%EOF");
     }
