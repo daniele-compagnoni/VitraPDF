@@ -211,8 +211,16 @@ public sealed partial class ReaderView
         MarksList.Items.Clear();
         if (_record == 0 || Program.Library is not { } library) return;
         var bookmarks = library.Bookmarks(_record);
-        if (bookmarks.Count == 0) Empty("NoBookmarks");
+        if (bookmarks.Count == 0 && _resume is null) Empty("NoBookmarks");
         else PanelEmpty.Visibility = Visibility.Collapsed;
+
+        // Where the reader stopped last time, kept at the top for as long as this document stays open.
+        if (_resume is { } left && FromStored(left.Page) is var resumePage and >= 0)
+        {
+            var back = new PanelRow(Strings.Get("BookmarkResume"), string.Format(Strings.Get("PageName"), resumePage + 1)) { Item = new Place(resumePage, left.Down) };
+            back.Lead(new FontIcon { Glyph = "", FontSize = 12, Margin = new Thickness(0, 4, 8, 0), VerticalAlignment = VerticalAlignment.Top });
+            MarksList.Items.Add(back);
+        }
 
         foreach (var bookmark in bookmarks)
         {
@@ -249,25 +257,47 @@ public sealed partial class ReaderView
 
     private void OnBookmarkClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is PanelRow { Item: Bookmark bookmark } && FromStored(bookmark.Page) is var page and >= 0) Jump(new Place(page, bookmark.Down));
+        if (e.ClickedItem is PanelRow { Item: Place resume }) Jump(resume);
+        else if (e.ClickedItem is PanelRow { Item: Bookmark bookmark } && FromStored(bookmark.Page) is var page and >= 0) Jump(new Place(page, bookmark.Down));
     }
 
     private void OnBookmarkButton(object sender, RoutedEventArgs e) => AddBookmark();
 
-    private void AddBookmark()
+    /// <summary>A bookmark here, called by the section it is in, else by the words at that spot, else by its page.</summary>
+    private async void AddBookmark()
     {
         if (_record == 0 || _layout is null || Program.Library is not { } library) return;
         var here = Here();
-        int stored = ToStored(_current);
+        int page = _current, stored = ToStored(page);
         if (stored < 0)
         {
             Tell(InfoBarSeverity.Informational, "SaveBeforeBookmark");
             return;
         }
-        Guard(() => library.AddBookmark(_record, stored, here.Page == _current ? here.Down : 0,
-            string.Format(Strings.Get("PageName"), _current + 1)));
+        double down = here.Page == page ? here.Down : 0;
+        // Words and the outline are read from the file, which a quarter-turned page shows sideways.
+        if ((TurnOf(page) & 1) != 0) down = 0;
+        var name = await NameBookmarkAsync(page, stored, down);
+        if (_disposed) return;
+        Guard(() => library.AddBookmark(_record, stored, down, name));
         PanelTabs.SelectedItem = MarksTab;
         ShowPanel(true);
+    }
+
+    private async Task<string> NameBookmarkAsync(int page, int stored, double down)
+    {
+        var plain = string.Format(Strings.Get("PageName"), page + 1);
+        try
+        {
+            _outline ??= await Program.Renderer.OutlineAsync(_document);
+            var text = await TextOfAsync(page);
+            return BookmarkNames.Suggest(_outline, stored, down, text, plain);
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException or OperationCanceledException)
+        {
+            Log.Warning("A bookmark could not be named from the page: {Error}", error.GetType().Name);
+            return plain;
+        }
     }
 
     private async void EditBookmark(Bookmark bookmark)

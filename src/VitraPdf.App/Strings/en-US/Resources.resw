@@ -120,6 +120,7 @@
   <data name="NoResults" xml:space="preserve"><value>No matches.</value></data>
   <data name="NoOutline" xml:space="preserve"><value>This document has no outline.</value></data>
   <data name="NoBookmarks" xml:space="preserve"><value>No bookmarks yet. Press Ctrl+D to mark the page you are reading.</value></data>
+  <data name="BookmarkResume" xml:space="preserve"><value>Where you left off</value></data>
   <data name="Expand" xml:space="preserve"><value>Expand</value></data>
   <data name="Collapse" xml:space="preserve"><value>Collapse</value></data>
   <data name="BookmarkEdit" xml:space="preserve"><value>Edit bookmark</value></data>

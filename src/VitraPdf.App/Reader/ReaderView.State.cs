@@ -11,6 +11,9 @@ public sealed partial class ReaderView
     private DispatcherQueueTimer? _save;
     private long _record;
 
+    /// <summary>Where the reader was when this document was last closed, as a page of the file.</summary>
+    private Place? _resume;
+
     /// <summary>Finds what is known about the file and starts from there.</summary>
     private async Task RememberAsync(int pageCount)
     {
@@ -25,6 +28,8 @@ public sealed partial class ReaderView
             });
             _record = record;
             if (state is null) return;
+            // Only a place worth coming back to: not the very top of the first page.
+            if (state.Page > 0 || state.Down > 0.05) _resume = new Place(state.Page, state.Down);
             _current = Math.Max(state.Page, 0);
             _startDown = state.Down;
             _startZoom = Math.Clamp(state.Zoom, Zoom.Minimum, Zoom.Maximum);
